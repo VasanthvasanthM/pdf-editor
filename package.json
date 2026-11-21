@@ -1,0 +1,29 @@
+{
+  "name": "pdf-editor",
+  "version": "1.0.0",
+  "description": "Static, client-side PDF editor: sign, fill forms, add text and white out. Deploys to Cloudflare Pages with no backend.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "build": "npm run build:css && npm run build:pages && npm run build:landing && npm run build:legal && npm run build:sitemap",
+    "build:css": "tailwindcss -i src/input.css -o assets/css/app.css --minify",
+    "build:pages": "node scripts/build-pages.js",
+    "build:landing": "node scripts/build-landing.js",
+    "build:legal": "node scripts/build-legal.js",
+    "build:sitemap": "node scripts/generate-sitemap.js",
+    "watch:css": "tailwindcss -i src/input.css -o assets/css/app.css --watch",
+    "serve": "node scripts/serve.js",
+    "dev": "npm run build && npm run serve",
+    "check": "node scripts/check.js && node scripts/check-ads.js",
+    "check:ads": "node scripts/check-ads.js",
+    "check:browser": "node scripts/browser-test.js",
+    "vendor:pdfjs": "node scripts/vendor-pdfjs.js"
+  },
+  "devDependencies": {
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.0.379",
+    "puppeteer-core": "^25.18.1",
+    "tailwindcss": "^3.4.17"
+  }
+}

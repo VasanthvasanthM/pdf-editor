@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+
+# Throwaway probes that drive a real browser while debugging. They live in
+# the root because they import from ./assets, and several embed a local path.
+_*.mjs
+_*.png

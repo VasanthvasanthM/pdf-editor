@@ -1,0 +1,1682 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Component classes live here (not built as strings in JS) so Tailwind's
+   scanner always sees them and no safelist is required. */
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  .dark {
+    color-scheme: dark;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  /* A display utility (flex, inline-flex, grid) outranks the browser's default
+     [hidden] rule, which would silently un-hide anything toggled from JS. */
+  [hidden] {
+    display: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  body {
+    @apply bg-ink-50 text-ink-900 font-sans antialiased dark:bg-ink-950 dark:text-ink-100;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-indigo-500 ring-offset-2 ring-offset-white dark:ring-offset-ink-950;
+  }
+
+  /* Devanagari and Arabic need more line height to avoid clipped marks. */
+  html[lang='hi'] body,
+  html[lang='ar'] body {
+    line-height: 1.75;
+  }
+
+  /* Arabic numerals in the stat readouts stay Western for comparability with
+     the platform composers, which show Western digits. */
+  html[lang='ar'] {
+    font-feature-settings: 'ss01';
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-ink-200 bg-white shadow-sm dark:border-ink-800 dark:bg-ink-900;
+  }
+
+  .card-pad {
+    @apply p-4 sm:p-5;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-ink-700 dark:text-ink-300;
+  }
+
+  .hint {
+    @apply text-xs text-ink-500 dark:text-ink-400;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-ink-300 bg-white px-3 py-2.5 text-base text-ink-900
+      placeholder:text-ink-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30
+      dark:border-ink-700 dark:bg-ink-950 dark:text-ink-100 dark:placeholder:text-ink-500;
+  }
+
+  .select {
+    @apply input appearance-none bg-no-repeat pe-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366738e' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-position: right 0.6rem center;
+    background-size: 1.1rem 1.1rem;
+  }
+
+  /* background-position has no logical equivalent, so mirror it explicitly. */
+  [dir='rtl'] .select {
+    background-position: left 0.6rem center;
+  }
+
+  .textarea {
+    @apply input resize-y font-sans leading-relaxed;
+    min-height: 11rem;
+  }
+
+  /* 44px minimum touch target on every interactive control. */
+  .btn {
+    @apply inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-xl px-4 py-2.5
+      text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-indigo-600 text-white hover:bg-indigo-700 active:bg-indigo-800;
+  }
+
+  .btn-secondary {
+    @apply btn border border-ink-300 bg-white text-ink-800 hover:bg-ink-100
+      dark:border-ink-700 dark:bg-ink-900 dark:text-ink-200 dark:hover:bg-ink-800;
+  }
+
+  .btn-ghost {
+    @apply btn text-ink-600 hover:bg-ink-100 dark:text-ink-300 dark:hover:bg-ink-800;
+  }
+
+  .btn-icon {
+    @apply inline-flex h-11 w-11 items-center justify-center rounded-xl text-ink-600
+      hover:bg-ink-100 dark:text-ink-300 dark:hover:bg-ink-800;
+  }
+
+  .btn-icon-sm {
+    @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs
+      text-ink-500 hover:bg-ink-100 hover:text-ink-800
+      dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100;
+  }
+
+  .field-row {
+    @apply border-b border-ink-200 pb-3 last:border-0 last:pb-0 dark:border-ink-800;
+  }
+
+  .sig-item {
+    @apply flex items-center gap-2 rounded-xl border border-ink-200 bg-white p-1.5
+      dark:border-ink-800 dark:bg-ink-900;
+  }
+
+  .sig-pick {
+    @apply flex min-h-[2.75rem] flex-1 items-center justify-center overflow-hidden rounded-lg
+      px-2 hover:bg-ink-100 dark:hover:bg-ink-800;
+  }
+
+  .tab {
+    @apply btn flex-1 border border-transparent text-ink-600 hover:bg-ink-100
+      dark:text-ink-300 dark:hover:bg-ink-800;
+  }
+
+  .tab[aria-selected='true'] {
+    @apply border-ink-200 bg-white text-indigo-700 shadow-sm
+      dark:border-ink-700 dark:bg-ink-900 dark:text-indigo-300;
+  }
+
+  .chip {
+    @apply inline-flex min-h-[2.25rem] items-center gap-1.5 rounded-full border border-ink-300 bg-white
+      px-3 py-1.5 text-xs font-medium text-ink-700 transition-colors hover:bg-ink-100
+      dark:border-ink-700 dark:bg-ink-900 dark:text-ink-300 dark:hover:bg-ink-800;
+  }
+
+  .chip[aria-pressed='true'] {
+    @apply border-indigo-500 bg-indigo-50 text-indigo-700 dark:border-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-200;
+  }
+
+  .stat {
+    @apply rounded-xl border border-ink-200 bg-white px-3 py-2.5 dark:border-ink-800 dark:bg-ink-900;
+  }
+
+  .stat-value {
+    @apply block font-mono text-lg font-semibold tabular-nums text-ink-900 dark:text-ink-50;
+  }
+
+  .stat-label {
+    @apply mt-0.5 block text-[0.7rem] font-medium uppercase tracking-wide text-ink-500 dark:text-ink-400;
+  }
+
+  .meter-track {
+    @apply h-1.5 w-full overflow-hidden rounded-full bg-ink-200 dark:bg-ink-800;
+  }
+
+  .meter-bar {
+    @apply h-full rounded-full transition-[width,background-color] duration-200;
+  }
+
+  /* Status states, toggled by class name from JS. */
+  .is-ok .meter-bar {
+    @apply bg-emerald-500;
+  }
+
+  .is-near .meter-bar {
+    @apply bg-amber-500;
+  }
+
+  .is-over .meter-bar {
+    @apply bg-rose-500;
+  }
+
+  .is-ok .count-remaining {
+    @apply text-emerald-700 dark:text-emerald-400;
+  }
+
+  .is-near .count-remaining {
+    @apply text-amber-700 dark:text-amber-400;
+  }
+
+  .is-over .count-remaining {
+    @apply text-rose-700 dark:text-rose-400;
+  }
+
+  .overflow-mark {
+    @apply rounded bg-rose-500/25 text-rose-900 underline decoration-rose-500 decoration-wavy dark:text-rose-200;
+  }
+
+  .link {
+    @apply font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2
+      hover:decoration-indigo-600 dark:text-indigo-300 dark:decoration-indigo-500;
+  }
+
+  .sr-only-focusable {
+    @apply sr-only focus:not-sr-only focus:absolute focus:start-3 focus:top-3 focus:z-50
+      focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold
+      focus:text-indigo-700 focus:shadow-lg dark:focus:bg-ink-900 dark:focus:text-indigo-300;
+  }
+}
+
+
+/* An advert, with its space booked before it arrives. Plain CSS so it lands
+   the same way in every project; min-height rather than height so a taller
+   creative grows instead of being cropped. Collapsed by ads.js when the
+   loader never arrives, so a blocked ad leaves no labelled empty box. */
+.ad-slot {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 280px;
+  margin-block: 2rem;
+  overflow: hidden;
+}
+
+.ad-slot::before {
+  content: 'Advertisement';
+  display: block;
+  padding-block-end: 0.25rem;
+  font-size: 0.65rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  opacity: 0.55;
+}
+
+/* ---------------------------------------------------------------------------
+   Privacy, Terms, About and Contact.
+
+   Plain CSS rather than @apply, so this block is identical in every project in
+   the family regardless of which Tailwind classes that project defines. It
+   leans on the design tokens the stylesheet already sets, so the pages inherit
+   the site's own colours and both themes without restating either.
+   --------------------------------------------------------------------------- */
+
+.legal-page {
+  max-inline-size: 46rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  padding-block: 2rem 4rem;
+  line-height: 1.65;
+}
+
+.legal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  padding-block-end: 1rem;
+  border-block-end: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 15%, transparent);
+}
+
+.legal-home {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.legal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: 0.875rem;
+  opacity: 0.8;
+}
+
+.legal-main h1 {
+  margin-block: 1.75rem 0.5rem;
+  font-size: clamp(1.6rem, 4vw, 2.1rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.legal-main h2 {
+  margin-block: 1.75rem 0.4rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.legal-main p {
+  margin-block: 0 0.75rem;
+}
+
+.legal-updated {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.legal-back {
+  margin-block-start: 2.5rem;
+}
+
+.legal-foot {
+  margin-block-start: 3rem;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px solid currentColor;
+  border-color: color-mix(in srgb, currentColor 15%, transparent);
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.legal-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-block-start: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+
+/* ---------------------------------------------------------------------------
+   The document view.
+
+   Plain CSS rather than @apply: these rules are driven by data attributes the
+   viewer and the placement code set, and several need values Tailwind has no
+   utility for (the chequerboard behind a page, the resize cursor on one
+   corner). Keeping them together also keeps the stacking order in one place,
+   which is what stops a placement disappearing behind a page canvas.
+   --------------------------------------------------------------------------- */
+
+.page-shell {
+  position: relative;
+  flex: none;
+  margin-inline: auto;
+  margin-block-end: 1rem;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 18%), 0 8px 24px rgb(0 0 0 / 10%);
+}
+
+/* Until a page has rendered, a faint stripe says "something is coming here"
+   rather than leaving a white rectangle that looks like a blank page. */
+.page-shell:not([data-rendered]) {
+  background-image: repeating-linear-gradient(
+    135deg,
+    #f3f4f6 0 10px,
+    #e9ebef 10px 20px
+  );
+}
+
+.page-shell[data-failed] {
+  background: #fff5f5;
+}
+
+.page-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.page-overlay {
+  position: absolute;
+  inset: 0;
+  /* Above the canvas, below the toolbar. */
+  z-index: 1;
+}
+
+/* The cursor is the only affordance saying a click will place something, so
+   it changes with the active tool. */
+#pages[data-tool='sign'] .page-overlay,
+#pages[data-tool='fill'] .page-overlay,
+#pages[data-tool='text'] .page-overlay {
+  cursor: crosshair;
+}
+
+.placement {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  box-sizing: border-box;
+  border: 1px dashed transparent;
+  cursor: move;
+  touch-action: none;
+  overflow: visible;
+}
+
+.placement:hover,
+.placement:focus-visible {
+  border-color: color-mix(in srgb, #6366f1 60%, transparent);
+}
+
+.placement[data-selected='true'] {
+  border-color: #6366f1;
+  border-style: solid;
+  box-shadow: 0 0 0 3px rgb(99 102 241 / 22%);
+}
+
+.placement-text {
+  display: block;
+  inline-size: 100%;
+  line-height: 1.18;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.placement-fill,
+.placement-canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+
+.placement-check {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  font-size: 0.9em;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+/* Handles are only shown for the selected placement: showing them on every
+   one turns a filled form into a page of blue squares. */
+.placement-handle,
+.placement-remove {
+  position: absolute;
+  display: none;
+  z-index: 2;
+}
+
+.placement[data-selected='true'] .placement-handle,
+.placement[data-selected='true'] .placement-remove {
+  display: block;
+}
+
+.placement-handle {
+  inset-block-end: -6px;
+  inset-inline-end: -6px;
+  inline-size: 14px;
+  block-size: 14px;
+  border: 2px solid #fff;
+  border-radius: 3px;
+  background: #6366f1;
+  cursor: nwse-resize;
+}
+
+.placement-remove {
+  inset-block-start: -11px;
+  inset-inline-end: -11px;
+  inline-size: 22px;
+  block-size: 22px;
+  border: 0;
+  border-radius: 999px;
+  background: #e11d48;
+  color: #fff;
+  font-size: 11px;
+  line-height: 22px;
+  text-align: center;
+  cursor: pointer;
+}
+
+/* The signature pad. A dashed box with a baseline, because a blank rectangle
+   gives no clue that it is meant to be drawn in. */
+.sig-pad {
+  display: block;
+  inline-size: 100%;
+  block-size: 9rem;
+  border: 2px dashed #b0b8c9;
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(to right, transparent 8%, #d5d9e2 8%, #d5d9e2 92%, transparent 92%)
+      no-repeat 0 72%/100% 1px,
+    #fff;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.dark .sig-pad {
+  border-color: #424a5e;
+  background:
+    linear-gradient(to right, transparent 8%, #394050 8%, #394050 92%, transparent 92%)
+      no-repeat 0 72%/100% 1px,
+    #fff;
+}
+
+.toast-error {
+  background: #9f1239;
+  color: #fff;
+}
+
+.dark .toast-error {
+  background: #fecdd3;
+  color: #4c0519;
+}
+
+/* The busy curtain. Covers the document rather than the whole page, so the
+   toolbar stays readable and the user can see what is happening. */
+.busy-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  gap: 0.75rem;
+  background: rgb(246 247 249 / 82%);
+  backdrop-filter: blur(2px);
+}
+
+.dark .busy-curtain {
+  background: rgb(23 26 34 / 82%);
+}
+
+.spinner {
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 3px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  opacity: 0.55;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The text layer.
+
+   One box per line of the document's own text, sitting over the rendered page
+   so a line can be clicked and retyped. Invisible until hovered: the document
+   has to look like the document, not like a form.
+   --------------------------------------------------------------------------- */
+
+.text-line {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  cursor: text;
+  /* Sits above the page canvas, below any placement the user has added. */
+  z-index: 1;
+}
+
+.text-line:hover {
+  background: rgb(99 102 241 / 12%);
+  border-color: rgb(99 102 241 / 45%);
+}
+
+.text-line:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 1px;
+}
+
+.text-line[data-selected='true'] {
+  background: rgb(99 102 241 / 18%);
+  border-color: #6366f1;
+}
+
+/* A line that has been retyped keeps a quiet marker, so it is possible to see
+   at a glance what was changed before downloading. */
+.text-line[data-edited='true'] {
+  background: rgb(16 185 129 / 14%);
+  border-color: rgb(16 185 129 / 55%);
+}
+
+/* Text this release cannot re-encode — a composite font, or a subset missing
+   the glyphs. Shown as not-allowed rather than hidden, so the reason can be
+   explained when it is clicked. */
+.text-line[data-locked='true'] {
+  cursor: not-allowed;
+}
+
+.text-line[data-locked='true']:hover {
+  background: rgb(245 158 11 / 14%);
+  border-color: rgb(245 158 11 / 50%);
+}
+
+#pages[data-tool='edit'] .page-overlay {
+  cursor: default;
+}
+
+
+/* ===========================================================================
+   The editor shell.
+
+   An Acrobat-shaped workspace: a command bar across the top, a tool catalogue
+   on the starting edge, a floating tool strip over the document, a page rail
+   on the ending edge, and the document filling what is left.
+
+   Plain CSS rather than @apply throughout, for the same reason the document
+   view above it is: these rules are driven by data attributes the tool code
+   sets, several need values Tailwind has no utility for, and keeping the
+   stacking order in one place is what stops a flyout opening behind a page.
+
+   Everything here is written with logical properties — inline-start, not
+   left — because the Arabic build mirrors the whole chrome, and a single
+   physical `left` is enough to strand a toolbar off the edge of that layout.
+   =========================================================================== */
+
+.app-shell {
+  --topbar-h: 3.25rem;
+  --rail-w: 3.25rem;
+  --panel-w: 17.5rem;
+
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-rows: var(--topbar-h) 1fr;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'bar bar bar'
+    'panel stage rail';
+  background: #eceef2;
+  overscroll-behavior: contain;
+}
+
+.dark .app-shell {
+  background: #171a22;
+}
+
+/* ---------------------------------------------------------------------------
+   Command bar
+   --------------------------------------------------------------------------- */
+
+.topbar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.5rem;
+  border-block-end: 1px solid #d5d9e2;
+  background: #fff;
+}
+
+.dark .topbar {
+  border-color: #394050;
+  background: #242936;
+}
+
+.topbar-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.topbar-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: 2.25rem;
+  padding-inline: 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.topbar-tab:hover {
+  background: #eceef2;
+}
+
+.dark .topbar-tab:hover {
+  background: #394050;
+}
+
+.topbar-tab[aria-expanded='true'],
+.topbar-tab[aria-pressed='true'] {
+  background: #eef2ff;
+  color: #4338ca;
+}
+
+.dark .topbar-tab[aria-expanded='true'],
+.dark .topbar-tab[aria-pressed='true'] {
+  background: rgb(99 102 241 / 22%);
+  color: #c7d2fe;
+}
+
+/* An underline rather than a fill for the open catalogue tab, which is how
+   the reference distinguishes "this panel is open" from "this is a button". */
+.topbar-tab[data-active='true'] {
+  color: #4338ca;
+}
+
+.topbar-tab[data-active='true']::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0.75rem;
+  inset-block-end: -1px;
+  block-size: 2px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.dark .topbar-tab[data-active='true'] {
+  color: #a5b4fc;
+}
+
+.topbar-spacer {
+  flex: 1 1 auto;
+  min-inline-size: 0.5rem;
+}
+
+.topbar-group {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.topbar-divider {
+  inline-size: 1px;
+  block-size: 1.5rem;
+  background: #d5d9e2;
+}
+
+.dark .topbar-divider {
+  background: #394050;
+}
+
+.bar-btn {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  flex: none;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #515c75;
+  cursor: pointer;
+}
+
+.bar-btn:hover:not(:disabled) {
+  background: #eceef2;
+  color: #242936;
+}
+
+.dark .bar-btn {
+  color: #b0b8c9;
+}
+
+.dark .bar-btn:hover:not(:disabled) {
+  background: #394050;
+  color: #f6f7f9;
+}
+
+.bar-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.bar-btn svg {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+}
+
+/* Undo and redo are the one pair whose direction is meaningful, so they
+   mirror with the document rather than with the writing direction. */
+[dir='rtl'] .bar-btn[data-mirror] svg {
+  transform: scaleX(-1);
+}
+
+.bar-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: 2.25rem;
+  padding-inline: 0.875rem;
+  border: 1px solid #b0b8c9;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bar-cta:hover {
+  background: #eceef2;
+}
+
+.dark .bar-cta {
+  border-color: #515c75;
+}
+
+.dark .bar-cta:hover {
+  background: #394050;
+}
+
+.bar-cta-primary {
+  border-color: transparent;
+  background: #4f46e5;
+  color: #fff;
+}
+
+.bar-cta-primary:hover {
+  background: #4338ca;
+}
+
+.dark .bar-cta-primary:hover {
+  background: #6366f1;
+}
+
+.bar-file {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-inline-size: 0;
+  padding-inline: 0.5rem;
+}
+
+.bar-file-name {
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bar-file-meta {
+  font-size: 0.6875rem;
+  opacity: 0.65;
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------------------
+   The tool catalogue, on the starting edge
+   --------------------------------------------------------------------------- */
+
+.alltools {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  inline-size: var(--panel-w);
+  border-inline-end: 1px solid #d5d9e2;
+  background: #fff;
+}
+
+.dark .alltools {
+  border-color: #394050;
+  background: #242936;
+}
+
+.alltools-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-block: 0.75rem;
+  padding-inline: 1rem 0.5rem;
+}
+
+.alltools-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.alltools-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0 0.5rem 1rem;
+  margin: 0;
+  list-style: none;
+}
+
+.alltools-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding-inline: 0.625rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.alltools-item:hover {
+  background: #eceef2;
+}
+
+.dark .alltools-item:hover {
+  background: #394050;
+}
+
+.alltools-item[aria-current='true'] {
+  background: #eef2ff;
+  color: #4338ca;
+  font-weight: 600;
+}
+
+.dark .alltools-item[aria-current='true'] {
+  background: rgb(99 102 241 / 20%);
+  color: #c7d2fe;
+}
+
+.alltools-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  flex: none;
+  border-radius: 0.375rem;
+  color: #4f46e5;
+}
+
+.dark .alltools-icon {
+  color: #a5b4fc;
+}
+
+.alltools-icon svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+/* The panel is a sheet over the document on a phone, not a column beside it:
+   at 400px a 280px column leaves no document. */
+@media (max-width: 52rem) {
+  .alltools {
+    position: absolute;
+    inset-block: var(--topbar-h) 0;
+    inset-inline-start: 0;
+    z-index: 25;
+    inline-size: min(var(--panel-w), 88vw);
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 35%);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The stage: the document and everything floating over it
+   --------------------------------------------------------------------------- */
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  min-inline-size: 0;
+  display: grid;
+}
+
+.stage-scroll {
+  overflow: auto;
+  padding: 1.5rem 1rem 6rem;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* A visible band at the top of the document, as the reference has: it reads
+   as "the page sits on a surface" rather than the page being the surface. */
+.stage-band {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  block-size: 0.5rem;
+  margin-block-start: -1.5rem;
+  background: #1e5e8c;
+}
+
+/* ---------------------------------------------------------------------------
+   The floating tool strip
+   --------------------------------------------------------------------------- */
+
+.toolstrip {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.375rem 0.25rem;
+  border-radius: 0.75rem;
+  background: #2b2f38;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 28%);
+}
+
+/* The grab bar, which is also the drag handle. */
+.toolstrip-grip {
+  inline-size: 1.5rem;
+  block-size: 0.1875rem;
+  margin-block-end: 0.25rem;
+  border-radius: 999px;
+  background: #6b7280;
+  cursor: grab;
+}
+
+.toolstrip-grip:active {
+  cursor: grabbing;
+}
+
+.toolstrip-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #e5e7eb;
+  cursor: pointer;
+}
+
+.toolstrip-btn:hover {
+  background: #3b414d;
+}
+
+.toolstrip-btn[aria-pressed='true'] {
+  background: #2563eb;
+  color: #fff;
+}
+
+.toolstrip-btn svg {
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+
+/* The corner wedge that says a button has a submenu. */
+.toolstrip-btn[data-flyout]::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 3px;
+  inset-inline-end: 3px;
+  inline-size: 0;
+  block-size: 0;
+  border-inline-start: 4px solid transparent;
+  border-block-end: 4px solid currentColor;
+  opacity: 0.8;
+}
+
+.toolstrip-sep {
+  inline-size: 1.25rem;
+  block-size: 1px;
+  margin-block: 0.25rem;
+  background: #4b5563;
+}
+
+/* The live colour swatch under a drawing tool. */
+.toolstrip-swatch {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  margin-block: 0.25rem;
+  padding: 0;
+  border: 2px solid #4b5563;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+/* --- Flyouts ------------------------------------------------------------- */
+
+.flyout {
+  position: absolute;
+  z-index: 16;
+  min-inline-size: 11.5rem;
+  padding: 0.375rem;
+  border-radius: 0.625rem;
+  background: #2b2f38;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+}
+
+.flyout-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  inline-size: 100%;
+  min-block-size: 2.25rem;
+  padding-inline: 0.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #e5e7eb;
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.flyout-item:hover {
+  background: #3b414d;
+}
+
+.flyout-item svg {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  flex: none;
+  opacity: 0.9;
+}
+
+.flyout-label {
+  flex: 1 1 auto;
+}
+
+/* The tick marking the active member of a group. */
+.flyout-check {
+  visibility: hidden;
+  color: #60a5fa;
+}
+
+.flyout-item[aria-checked='true'] .flyout-check {
+  visibility: visible;
+}
+
+.flyout-sep {
+  block-size: 1px;
+  margin-block: 0.25rem;
+  background: #4b5563;
+}
+
+/* ---------------------------------------------------------------------------
+   The page rail, on the ending edge
+   --------------------------------------------------------------------------- */
+
+.rightrail {
+  grid-area: rail;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  inline-size: var(--rail-w);
+  padding-block: 0.5rem;
+  border-inline-start: 1px solid #d5d9e2;
+  background: #fff;
+  overflow-y: auto;
+}
+
+.dark .rightrail {
+  border-color: #394050;
+  background: #242936;
+}
+
+.rail-btn {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  flex: none;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: #515c75;
+  cursor: pointer;
+}
+
+.rail-btn:hover:not(:disabled) {
+  background: #eceef2;
+  color: #242936;
+}
+
+.dark .rail-btn {
+  color: #b0b8c9;
+}
+
+.dark .rail-btn:hover:not(:disabled) {
+  background: #394050;
+  color: #f6f7f9;
+}
+
+.rail-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.rail-btn svg {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+}
+
+.rail-sep {
+  inline-size: 1.5rem;
+  block-size: 1px;
+  margin-block: 0.375rem;
+  background: #d5d9e2;
+}
+
+.dark .rail-sep {
+  background: #394050;
+}
+
+.rail-page {
+  inline-size: 2.25rem;
+  padding-block: 0.25rem;
+  border: 1px solid #d5d9e2;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.dark .rail-page {
+  border-color: #515c75;
+}
+
+.rail-count {
+  font-size: 0.6875rem;
+  opacity: 0.6;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The rail is a horizontal bar along the bottom on a phone, where a vertical
+   column of twelve buttons would not fit beside the page. */
+@media (max-width: 52rem) {
+  .app-shell {
+    grid-template-rows: var(--topbar-h) 1fr auto;
+    grid-template-areas:
+      'bar bar bar'
+      'panel stage stage'
+      'rail rail rail';
+  }
+
+  .rightrail {
+    flex-direction: row;
+    inline-size: 100%;
+    padding-inline: 0.5rem;
+    border-inline-start: 0;
+    border-block-start: 1px solid #d5d9e2;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .dark .rightrail {
+    border-color: #394050;
+  }
+
+  .rail-sep {
+    inline-size: 1px;
+    block-size: 1.5rem;
+    margin-block: 0;
+    margin-inline: 0.375rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   The selection popup, over a run of the document's own text
+   --------------------------------------------------------------------------- */
+
+.selpopup {
+  position: absolute;
+  z-index: 20;
+  min-inline-size: 13rem;
+  padding: 0.375rem;
+  border-radius: 0.625rem;
+  background: #2b2f38;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+}
+
+.selpopup-row {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding-block-end: 0.375rem;
+  margin-block-end: 0.375rem;
+  border-block-end: 1px solid #4b5563;
+}
+
+.selpopup-btn {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: #e5e7eb;
+  cursor: pointer;
+}
+
+.selpopup-btn:hover {
+  background: #3b414d;
+}
+
+.selpopup-btn svg {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+}
+
+/* ---------------------------------------------------------------------------
+   Objects on the page
+
+   One absolutely-positioned element per placement, sized in CSS pixels from
+   the model's PDF points. The model is the truth; these are a view of it.
+   --------------------------------------------------------------------------- */
+
+.obj {
+  position: absolute;
+  box-sizing: border-box;
+  touch-action: none;
+  cursor: move;
+}
+
+.obj[data-locked='true'] {
+  cursor: default;
+}
+
+.obj:hover::before,
+.obj[data-selected='true']::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border: 1px solid rgb(99 102 241 / 70%);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.obj[data-selected='true']::before {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgb(99 102 241 / 18%);
+}
+
+.obj-canvas,
+.obj-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Text objects are edited in place, so the element itself is the input. */
+.obj-text {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  line-height: 1.18;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: none;
+  cursor: text;
+}
+
+.obj[data-editing='true'] {
+  cursor: text;
+}
+
+.obj[data-editing='true']::before {
+  border-color: #4f46e5;
+  border-style: solid;
+}
+
+/* Handles, shown only on the selected object: showing them on every one turns
+   a filled form into a page of blue squares. */
+.obj-handle {
+  position: absolute;
+  display: none;
+  inline-size: 12px;
+  block-size: 12px;
+  border: 2px solid #fff;
+  border-radius: 3px;
+  background: #6366f1;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+  z-index: 2;
+}
+
+.obj[data-selected='true'] .obj-handle {
+  display: block;
+}
+
+.obj-handle[data-handle='nw'] {
+  inset-block-start: -6px;
+  inset-inline-start: -6px;
+  cursor: nwse-resize;
+}
+
+.obj-handle[data-handle='ne'] {
+  inset-block-start: -6px;
+  inset-inline-end: -6px;
+  cursor: nesw-resize;
+}
+
+.obj-handle[data-handle='sw'] {
+  inset-block-end: -6px;
+  inset-inline-start: -6px;
+  cursor: nesw-resize;
+}
+
+.obj-handle[data-handle='se'] {
+  inset-block-end: -6px;
+  inset-inline-end: -6px;
+  cursor: nwse-resize;
+}
+
+/* The endpoint handles of a line or arrow, round to say they move a point
+   rather than a corner. */
+.obj-handle[data-handle='p1'],
+.obj-handle[data-handle='p2'] {
+  border-color: #6366f1;
+  border-radius: 999px;
+  background: #fff;
+  cursor: move;
+}
+
+.obj-rotate {
+  position: absolute;
+  inset-block-start: -28px;
+  inset-inline-start: calc(50% - 7px);
+  display: none;
+  inline-size: 14px;
+  block-size: 14px;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #10b981;
+  cursor: grab;
+  z-index: 2;
+}
+
+.obj[data-selected='true'] .obj-rotate {
+  display: block;
+}
+
+/* The floating bar of options for whatever is selected. */
+.objbar {
+  position: absolute;
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.5rem;
+  background: #2b2f38;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 32%);
+}
+
+.objbar-btn {
+  display: grid;
+  place-items: center;
+  inline-size: 1.875rem;
+  block-size: 1.875rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: #e5e7eb;
+  cursor: pointer;
+}
+
+.objbar-btn:hover {
+  background: #3b414d;
+}
+
+.objbar-btn svg {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.objbar select,
+.objbar input[type='number'] {
+  min-block-size: 1.875rem;
+  padding-inline: 0.375rem;
+  border: 1px solid #4b5563;
+  border-radius: 0.375rem;
+  background: #1f2329;
+  color: #e5e7eb;
+  font-size: 0.75rem;
+}
+
+.objbar input[type='color'] {
+  inline-size: 1.875rem;
+  block-size: 1.875rem;
+  padding: 2px;
+  border: 1px solid #4b5563;
+  border-radius: 0.375rem;
+  background: #1f2329;
+  cursor: pointer;
+}
+
+.objbar-sep {
+  inline-size: 1px;
+  block-size: 1.25rem;
+  background: #4b5563;
+}
+
+/* While a draw tool is live the page takes a crosshair and the document's own
+   text stops intercepting the pointer, or a drag that starts on a word
+   selects text instead of drawing. */
+.page-overlay[data-drawing='true'] {
+  cursor: crosshair;
+}
+
+.page-shell[data-drawing='true'] .text-line {
+  pointer-events: none;
+}
+
+/* The rubber band shown while dragging out a new shape. */
+.drawband {
+  position: absolute;
+  z-index: 3;
+  border: 1px dashed #4f46e5;
+  background: rgb(79 70 229 / 10%);
+  pointer-events: none;
+}
+
+/* A mark made before its page was turned. The element keeps the bounding box
+   the rotated mark occupies; this holder carries the mark itself at its own
+   size, spun back to the orientation it was drawn in. */
+.obj-spin {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  transform-origin: center;
+}
+
+/* ---------------------------------------------------------------------------
+   The page panel.
+
+   One column rather than a grid: the panel is narrow, and a single column
+   makes "between this page and the next" an unambiguous target for a drag,
+   which a grid does not.
+   --------------------------------------------------------------------------- */
+
+/* The panel column already scrolls, so this does not: nesting a second
+   scroller inside it gives two scrollbars and a list that cannot be reached
+   with the outer one. */
+.pages-panel {
+  display: block;
+}
+
+.pages-hint {
+  padding-inline: 0.75rem;
+  padding-block-end: 0.5rem;
+  margin: 0;
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+
+.thumb-list {
+  position: relative;
+  padding: 0 0.75rem 1rem;
+  margin: 0;
+  list-style: none;
+}
+
+.thumb {
+  position: relative;
+  margin-block-end: 0.625rem;
+  border-radius: 0.5rem;
+}
+
+.thumb[data-dragging='true'] {
+  opacity: 0.4;
+}
+
+/* A fixed height, not one the page's aspect ratio decides.
+
+   Letting the canvas size the row made a portrait page 364px tall in a 280px
+   column, so two thumbnails filled the panel and the list could not be
+   scanned at all — which is the one thing a page panel is for. */
+.thumb-face {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 8.5rem;
+  padding: 0;
+  border: 2px solid #d5d9e2;
+  border-radius: 0.5rem;
+  background: #fff;
+  cursor: grab;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.dark .thumb-face {
+  border-color: #394050;
+  background: #eceef2;
+}
+
+.thumb-face:active {
+  cursor: grabbing;
+}
+
+.thumb[data-current='true'] .thumb-face {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgb(79 70 229 / 22%);
+}
+
+.thumb-canvas {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  inline-size: auto;
+  block-size: auto;
+}
+
+.thumb-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding-block-start: 0.25rem;
+}
+
+.thumb-num {
+  flex: 1 1 auto;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.thumb-act {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: #515c75;
+  cursor: pointer;
+}
+
+.thumb-act:hover {
+  background: #eceef2;
+  color: #242936;
+}
+
+.dark .thumb-act {
+  color: #b0b8c9;
+}
+
+.dark .thumb-act:hover {
+  background: #394050;
+  color: #f6f7f9;
+}
+
+/* The line showing where a dragged page will land. */
+.thumb-drop {
+  position: absolute;
+  inset-inline: 0.75rem;
+  block-size: 3px;
+  margin-block-start: -5px;
+  border-radius: 2px;
+  background: #4f46e5;
+  pointer-events: none;
+}

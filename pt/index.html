@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="pt" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Editor de PDF grátis — Assine, preencha formulários e edite PDFs no navegador</title>
+    <meta name="description" content="Assine um PDF, preencha um formulário, adicione ou cubra texto e ajuste páginas, tudo dentro do seu navegador. Nada é enviado, sem cadastro, sem limite de páginas e sem marca d&#39;água." />
+    <meta name="keywords" content="editor de pdf, assinar pdf, preencher formulário pdf, adicionar texto ao pdf, editar pdf, preencher formulário digitalizado, editor de pdf sem upload, editor de pdf offline" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#f6f7f9" />
+    <meta name="color-scheme" content="light dark" />
+
+    <link rel="canonical" href="https://pdf-editor.pages.dev/pt/" />
+    <link rel="alternate" hreflang="en" href="https://pdf-editor.pages.dev/" />
+    <link rel="alternate" hreflang="es" href="https://pdf-editor.pages.dev/es/" />
+    <link rel="alternate" hreflang="pt" href="https://pdf-editor.pages.dev/pt/" />
+    <link rel="alternate" hreflang="fr" href="https://pdf-editor.pages.dev/fr/" />
+    <link rel="alternate" hreflang="hi" href="https://pdf-editor.pages.dev/hi/" />
+    <link rel="alternate" hreflang="id" href="https://pdf-editor.pages.dev/id/" />
+    <link rel="alternate" hreflang="ar" href="https://pdf-editor.pages.dev/ar/" />
+    <link rel="alternate" hreflang="x-default" href="https://pdf-editor.pages.dev/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Editor de PDF" />
+    <meta property="og:title" content="Editor de PDF que nunca envia seu arquivo" />
+    <meta property="og:description" content="Assine um PDF, preencha um formulário, adicione ou cubra texto e ajuste páginas, tudo dentro do seu navegador. Nada é enviado, sem cadastro, sem limite de páginas e sem marca d&#39;água." />
+    <meta property="og:url" content="https://pdf-editor.pages.dev/pt/" />
+    <meta property="og:image" content="https://pdf-editor.pages.dev/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Assine, preencha e edite no navegador" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:locale:alternate" content="hi_IN" />
+    <meta property="og:locale:alternate" content="id_ID" />
+    <meta property="og:locale:alternate" content="ar_AR" />
+
+    <!-- Twitter card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Editor de PDF que nunca envia seu arquivo" />
+    <meta name="twitter:description" content="Assine um PDF, preencha um formulário, adicione ou cubra texto e ajuste páginas, tudo dentro do seu navegador. Nada é enviado, sem cadastro, sem limite de páginas e sem marca d&#39;água." />
+    <meta name="twitter:image" content="https://pdf-editor.pages.dev/assets/og-image.png" />
+    <meta name="twitter:image:alt" content="Assine, preencha e edite no navegador" />
+
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+    <link rel="manifest" href="../assets/site.webmanifest" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=1b920080" />
+
+    <!--
+      The renderer is a megabyte and is needed the moment a file is opened, so
+      it is fetched at low priority during idle time rather than on demand.
+    -->
+    <link rel="modulepreload" href="../assets/vendor/pdfjs/pdf.mjs" />
+
+    <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Editor de PDF",
+    "alternateName": "Editor de PDF grátis — Assine, preencha formulários e edite PDFs no navegador",
+    "url": "https://pdf-editor.pages.dev/pt/",
+    "description": "Assine um PDF, preencha um formulário, adicione ou cubra texto e ajuste páginas, tudo dentro do seu navegador. Nada é enviado, sem cadastro, sem limite de páginas e sem marca d'água.",
+    "applicationCategory": "UtilitiesApplication",
+    "applicationSubCategory": "PDF editor",
+    "operatingSystem": "Any browser",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "pt",
+    "isAccessibleForFree": true,
+    "isFamilyFriendly": true,
+    "dateModified": "2026-11-21",
+    "image": "https://pdf-editor.pages.dev/assets/og-image.png",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "Assinar um PDF",
+      "Preencher um formulário PDF",
+      "Preencher um formulário PDF digitalizado",
+      "Adicionar texto a um PDF",
+      "Cobrir texto num PDF"
+    ],
+    "permissions": "none",
+    "storageRequirements": "Local browser storage only"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "inLanguage": "pt",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Meu arquivo realmente não é enviado?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Realmente. Carregue esta página, ponha o dispositivo em modo avião e depois abra e edite um PDF: funciona. O código de edição roda no seu navegador e não existe servidor para onde mandar um arquivo. Você pode confirmar na aba de rede do seu navegador: nenhuma requisição leva seu documento."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Por que nada acontece quando tento editar o texto do meu PDF?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Quase sempre porque a página é uma imagem em vez de texto — uma digitalização ou uma foto. Não há texto nela para editar, então não há nada que a ferramenta possa selecionar. Este editor diz qual das três razões possíveis se aplica ao seu arquivo, no painel ao lado do documento, e depois oferece o caminho que funciona: colocar seu próprio texto em cima."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "O formulário não me deixa digitar. Isso dá para resolver?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sim. Um formulário em que você não consegue digitar ou não tem campos reais — porque é uma digitalização — ou tem campos que seu leitor não mostra. De qualquer forma, aqui você pode colocar texto e marcas direto na página, e o resultado é indistinguível para quem receber. Se o arquivo tiver campos reais, eles aparecem listados ao lado do documento e são preenchidos corretamente, com a aparência reconstruída para que qualquer leitor de PDF mostre suas respostas."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "A pessoa para quem eu enviar pode mudar minhas respostas?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Não se você deixar “Fixar as respostas” ativado, que é o padrão. Isso desenha suas respostas permanentemente na página e remove o formulário, então não sobra nada para editar. Desligue se quiser que quem receber possa continuar preenchendo."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Existe limite de páginas, de tamanho de arquivo ou de quantas vezes posso usar?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Não. Sem limite diário, sem teto de páginas, sem marca d'água e sem cadastro. O único limite real é a memória do seu próprio dispositivo em documentos muito grandes, e você é avisado antes de isso virar problema."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Ele guarda uma cópia do meu documento?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Só no seu próprio dispositivo, só enquanto você está trabalhando nele, e só para que uma atualização acidental não destrua seu trabalho. É excluída automaticamente depois de um dia, você pode excluí-la na hora com o botão “Esquecer tudo”, e pode desligar o recurso por completo. Nada nunca é enviado para lugar algum."
+        }
+      }
+    ]
+  }
+]
+    </script>
+
+    <!-- Theme is applied before first paint to avoid a flash of the wrong palette. -->
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('pdfedit.state.v1');
+          var pref = raw ? JSON.parse(raw).theme : 'system';
+          var dark =
+            pref === 'dark' ||
+            ((pref === 'system' || !pref) &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) {
+            document.documentElement.classList.add('dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#171a22');
+          }
+        } catch (e) {
+          /* storage blocked: the light palette is a fine default */
+        }
+      })();
+    </script>
+
+
+
+
+    <script type="application/json" id="i18n-dict">{"meta.title":"Editor de PDF grátis — Assine, preencha formulários e edite PDFs no navegador","meta.description":"Assine um PDF, preencha um formulário, adicione ou cubra texto e ajuste páginas, tudo dentro do seu navegador. Nada é enviado, sem cadastro, sem limite de páginas e sem marca d'água.","meta.ogTitle":"Editor de PDF que nunca envia seu arquivo","meta.keywords":"editor de pdf, assinar pdf, preencher formulário pdf, adicionar texto ao pdf, editar pdf, preencher formulário digitalizado, editor de pdf sem upload, editor de pdf offline","app.name":"Editor de PDF","app.tagline":"Assine, preencha e edite no navegador","skip.toContent":"Ir para o conteúdo","lang.label":"Idioma","theme.system":"Tema: acompanhar o sistema","theme.light":"Tema: claro","theme.dark":"Tema: escuro","nav.toolsLabel":"Ferramentas de edição","hero.h1":"Assine e preencha um PDF sem enviá-lo","hero.sub":"Abra um PDF, assine, preencha o formulário, corrija um número ou cubra uma linha e baixe o resultado. Tudo acontece dentro desta aba — desligue o wi-fi depois de a página carregar e continua funcionando.","hero.privacy":"Seu arquivo nunca sai deste dispositivo","hero.noLimits":"Sem limite de páginas ou tamanho","hero.noSignin":"Sem cadastro, sem marca d'água","storage.note":"Este navegador está bloqueando o armazenamento local, então suas configurações e assinaturas não podem ser lembradas entre visitas. Todo o resto funciona normalmente.","drop.title":"Solte um PDF aqui","drop.hint":"Ou escolha um do seu dispositivo. Ele é aberto nesta aba e nunca enviado para nenhum lugar.","drop.choose":"Escolher um PDF","job.sign.title":"Assinar e devolver","job.sign.body":"Desenhe sua assinatura com o dedo ou o mouse, digite-a, ou fotografe uma feita no papel. Fica salva para a próxima vez e é colocada como traço vetorial real, não como uma imagem borrada.","job.fill.title":"Preencher um formulário","job.fill.body":"Os campos reais são detectados e preenchidos corretamente, com a aparência reconstruída para que qualquer leitor mostre suas respostas — não apenas o Acrobat.","job.text.title":"Corrigir um número ou um erro de digitação","job.text.body":"Coloque texto novo onde quiser, ou cubra o texto antigo com um bloco da mesma cor e digite de novo. Dez fontes integradas, sem precisar incorporar nada.","job.scan.title":"Preencher um formulário digitalizado","job.scan.body":"Um documento digitalizado não tem campos para preencher, então isso é dito com clareza e a ferramenta muda para colocar texto e marcas com um clique. Este é o caso que a maioria das ferramentas gratuitas simplesmente não resolve.","restore.heading":"Continue de onde parou","restore.text":"{name} estava aberto neste dispositivo há cerca de {hours} h, com suas edições não salvas.","restore.open":"Abrir de novo","restore.discard":"Excluir","restore.done":"Seu trabalho foi restaurado.","restore.discarded":"A cópia guardada foi excluída deste dispositivo.","tool.sign":"Assinar","tool.fill":"Preencher","tool.text":"Texto","tool.edit":"Editar texto","hint.sign":"Escolha ou desenhe uma assinatura e depois clique na página onde ela deve ficar.","hint.fill":"Preencha os campos abaixo, ou clique na página para colocar texto e marcas à mão.","hint.text":"Digite seu texto e clique na página para colocá-lo. Troque para cobrir se quiser esconder o que está lá.","hint.edit":"Clique em qualquer linha de texto da página para reescrevê-la.","sign.draw":"Desenhe","sign.padLabel":"Área para desenhar a assinatura — desenhe com o dedo, o mouse ou uma caneta digital","sign.use":"Usar esta","sign.save":"Salvar","sign.undoStroke":"Desfazer traço","sign.vectorNote":"Assinaturas desenhadas são guardadas como curvas, não como imagem, então ficam nítidas em qualquer tamanho e na impressão.","sign.type":"Digite","sign.typeLabel":"Seu nome","sign.typePlaceholder":"ex.: Alex Taylor","sign.typeFace":"Estilo","sign.faceCursive":"Manuscrito","sign.faceFormal":"Formal","sign.facePlain":"Simples","sign.upload":"Fotografe","sign.uploadHint":"Assine um papel branco e tire uma foto. O papel é removido para que só a tinta fique na página.","sign.choosePhoto":"Escolher uma foto","sign.removeBackground":"Remover o fundo de papel","sign.saved":"Suas assinaturas salvas","sign.savedEmpty":"Nada salvo ainda. As assinaturas que você salvar ficam apenas neste dispositivo.","sign.savedNote":"Guardadas neste navegador, nunca enviadas. Você pode remover qualquer uma a qualquer momento.","sign.savedImage":"Assinatura salva","sign.useSaved":"Usar esta assinatura","sign.remove":"Remover esta assinatura","sign.ready":"Agora clique na página onde a assinatura deve ficar.","sign.pickFirst":"Primeiro desenhe, digite ou escolha uma assinatura.","action.clear":"Limpar","action.undo":"Desfazer","action.redo":"Refazer","action.zoomIn":"Aumentar zoom","action.zoomOut":"Diminuir zoom","action.fit":"Ajustar","action.closeFile":"Fechar","action.save":"Salvar e revisar","action.download":"Baixar","action.print":"Imprimir","action.back":"Continuar editando","action.gotIt":"Entendi","action.removePlacement":"Remover este item","form.heading":"Campos do formulário","form.count":"Campos: {count}","form.noFields":"Este PDF não tem campos preenchíveis.","form.noFieldsHelp":"Isso normalmente significa que ele é digitalizado ou nunca foi criado como formulário. Use a caixa abaixo para colocar texto e marcas direto na página — o resultado fica igual para quem receber.","form.choose":"Escolher…","form.unnamed":"Campo sem nome","form.required":"obrigatório","form.readOnly":"somente leitura","form.onPage":"Página {page}","form.signatureField":"Este é um campo de assinatura digital. Use a ferramenta Assinar para colocar uma assinatura visível.","fill.manual":"Colocar à mão","fill.manualHint":"Para um documento digitalizado, ou um formulário cujos campos estão no lugar errado. Clique na página para deixar este texto ou uma marca onde você quiser.","fill.modeText":"Texto","fill.modeCheck":"Marca","fill.textLabel":"O que colocar","text.heading":"Adicionar ou cobrir texto","text.modeAdd":"Adicionar texto","text.modeWhiteout":"Cobrir","text.valueLabel":"Texto","text.face":"Fonte","text.color":"Cor","text.size":"Tamanho","text.whiteoutColor":"Cor da cobertura","text.whiteoutHint":"Escolha a cor do papel atrás do texto que você quer esconder e depois digite em cima. Note que isso esconde o texto antigo da vista, mas não o apaga do arquivo.","placeholder.text":"Digite aqui","explain.heading":"O que é este arquivo","explain.scanned":"Este PDF é uma imagem de uma página.","explain.scanned.detail":"Ele foi digitalizado ou fotografado, então não há texto nele para editar — e é por isso que outros editores parecem não fazer nada quando você clica em Editar. Você ainda pode colocar seu próprio texto, marcas e assinatura em qualquer lugar.","explain.font-not-embedded":"Parte do texto usa uma fonte que o arquivo não carrega.","explain.font-not-embedded.detail":"Redigitar mudaria o desenho das letras, então editar esse texto no lugar é recusado em vez de substituído em silêncio. Adicionar texto novo e cobrir texto antigo funcionam normalmente.","explain.subset":"O texto é editável, com limites.","explain.subset.detail":"As fontes deste arquivo foram reduzidas apenas aos caracteres que ele já usa, então um caractere que não aparece em nenhum lugar do documento não pode ser desenhado com elas. Adicionar seu próprio texto não é afetado.","explain.editable":"Este PDF tem texto real e editável.","explain.editable.detail":"Você pode adicionar texto, cobrir texto e preencher os campos que ele tiver.","explain.fact.scannedPages":"Páginas que são apenas imagem: {count}","explain.fact.textPages":"Páginas com texto real: {count}","explain.fact.fontMissing":"Pelo menos uma fonte é citada mas não está incluída no arquivo.","explain.fact.subset":"As fontes estão reduzidas, então faltam alguns caracteres nelas.","explain.fact.hasForm":"Campos de formulário preenchíveis encontrados: {count}","explain.fact.noForm":"Nenhum campo preenchível — coloque o texto à mão.","explain.fact.truncated":"Análise limitada às primeiras {count} páginas.","save.heading":"Salvar","save.flatten":"Fixar as respostas","save.flattenHint":"Desenha as respostas do formulário permanentemente na página para que quem receber não consiga alterá-las.","save.strip":"Remover dados ocultos","save.stripHint":"Retira o nome do autor, o nome do programa e as datas que o arquivo original carregava.","save.pending":"Alterações não salvas: {count}","save.nothing":"Nada para salvar ainda.","summary.heading":"O que mudou","summary.intro":"Antes de baixar, veja exatamente o que foi escrito no arquivo.","summary.pages":"Páginas alteradas","summary.fields":"Campos preenchidos","summary.placements":"Itens colocados","summary.flattened":"Campos fixados","summary.metadata":"Dados ocultos","summary.removed":"Removidos","summary.kept":"Mantidos","summary.size":"Tamanho do arquivo","summary.none":"Nenhuma","reject.script":"{name}: o valor foi salvo mas não pôde ser desenhado, porque texto em {script} precisa de uma fonte que esta versão não consegue adicionar.","reject.tooLong":"{name}: o valor é maior do que o campo permite ({limit} caracteres).","reject.readOnly":"{name}: este campo é somente leitura e não foi tocado.","reject.notAnOption":"{name}: esse valor não é uma das opções que este campo permite.","reject.other":"{name}: não foi possível preencher este campo.","note.reflow":"Uma página de PDF não quebra texto automaticamente. Deixar um texto mais longo não vai empurrar o resto da página para baixo, e encurtá-lo não vai subir nada: cada pedaço de texto fica exatamente onde é colocado.","viewer.note":"Clique em um item para selecioná-lo, arraste para movê-lo, arraste o canto para redimensionar e use as setas para ajustá-lo ponto a ponto.","doc.meta":"Páginas: {pages} · {size}","unit.bytes":"{count} B","placement.text":"Texto colocado","placement.image":"Imagem colocada","placement.whiteout":"Bloco de cobertura","placement.ink":"Assinatura colocada","placement.check":"Marca colocada","script.devanagari":"hindi e outras escritas devanágari","script.arabic":"árabe","script.hebrew":"hebraico","script.cyrillic":"cirílico","script.greek":"grego","script.thai":"tailandês","script.han":"chinês","script.hiragana":"japonês","script.katakana":"japonês","script.hangul":"coreano","script.other":"este","busy.opening":"Abrindo seu PDF…","busy.saving":"Escrevendo seu PDF…","busy.reading-image":"Lendo a imagem…","warn.large-document":"Este é um documento grande, então as páginas são mostradas com menos nitidez para manter a aba estável. O arquivo que você baixar não é afetado.","error.unsupported-browser":"Este navegador não tem recursos que o editor precisa. Use uma versão atual do Chrome, Edge, Firefox ou Safari.","error.empty-file":"Esse arquivo está vazio.","error.not-a-pdf":"Isso não é um PDF.","error.open-failed":"Não foi possível abrir este PDF. Ele pode estar danificado.","error.encrypted":"Este PDF está protegido por senha. Remover a senha não faz parte desta versão.","error.no-catalog":"Este PDF está danificado de um jeito que não pode ser reparado — falta o índice dele.","error.no-pages":"Este PDF não contém páginas.","error.too-many-pages":"Este PDF tem páginas demais para ser aberto com segurança.","error.place-failed":"Não foi possível colocar isso na página.","error.save-failed":"Não foi possível escrever o arquivo. Suas edições continuam aqui, então você pode tentar de novo.","error.print-failed":"Este navegador não abriu a caixa de impressão. Baixe o arquivo e imprima a partir dele.","error.restore-failed":"Não foi possível ler a cópia guardada, então ela foi descartada.","error.signature-not-saved":"Não foi possível salvar essa assinatura — ela é grande demais para o armazenamento deste navegador. Você ainda pode usá-la neste documento.","error.unsupported-image":"Este navegador não consegue ler essa imagem. PNG e JPEG sempre funcionam; fotos HEIC de iPhone normalmente não.","error.image-failed":"Não foi possível ler essa imagem.","error.script-in-field":"Nesta versão não é possível desenhar texto em {script} dentro de um campo de formulário. Os caracteres {characters} não têm fonte com que serem desenhados.","error.script-in-text":"Nesta versão não é possível adicionar texto em {script}. Os caracteres {characters} não têm fonte com que serem desenhados.","error.startup":"O editor não conseguiu iniciar. Recarregar a página normalmente resolve.","confirm.close":"Você tem edições que não foram salvas. Fechar este documento mesmo assim?","confirm.forget":"Isso exclui deste dispositivo suas assinaturas salvas, suas configurações e qualquer trabalho guardado. Continuar?","privacy.heading":"O que fica no seu dispositivo","privacy.body":"Seu PDF é aberto, lido e reescrito por código que roda nesta aba do navegador. Não há upload, nem conta, nem cópia em servidor — este site é um conjunto de arquivos estáticos. As únicas coisas escritas no seu dispositivo são suas configurações, as assinaturas que você salvar e, se deixar ativado, o documento que está editando, para que uma atualização acidental não destrua seu trabalho.","privacy.keepWork":"Guardar o trabalho não salvo neste dispositivo","privacy.keepWorkHint":"Guarda neste navegador o documento aberto e suas edições para que uma atualização ou uma falha não as perca. Excluído automaticamente depois de um dia.","privacy.forget":"Esquecer tudo","privacy.forgotten":"Tudo o que este site havia guardado foi excluído deste dispositivo.","privacy.workOff":"O trabalho não salvo não será mais guardado, e a cópia armazenada foi excluída.","a11y.opened":"{name} aberto — páginas: {pages}","a11y.placed":"Item colocado na página {page}","a11y.downloaded":"Seu PDF editado foi baixado.","about.heading":"Por que este não envia seu arquivo","about.body1":"Todos os editores de PDF online conhecidos mandam seu documento para um servidor, processam lá e devolvem. É por isso que todos limitam o que você pode fazer: cada arquivo custa tempo de computação para eles, então você recebe duas ou três tarefas por dia, um limite de tamanho, um teto de páginas, uma marca d'água acima de certo tamanho, ou uma barreira de cadastro. Esta ferramenta não tem nenhum desses limites pelo mesmo motivo — não há conta de servidor para pagar, porque o trabalho acontece no seu próprio dispositivo.","about.body2":"Isso importa mais justamente nos documentos com que as pessoas tomam mais cuidado: um contrato, um contrato de aluguel, um extrato bancário, a digitalização de um passaporte, um formulário médico. São os arquivos que você preferiria não entregar a uma empresa cuja política de retenção você não leu. Aqui não há nada para ler — carregue a página, desligue o wi-fi, e o editor continua funcionando, algo que nenhuma ferramenta baseada em servidor pode afirmar.","about.body3":"O que você ganha em lugar de limites: documentos ilimitados, páginas ilimitadas, nenhum teto de tamanho além do que a memória do seu dispositivo permite, resolução de imagem preservada, sem marca d'água e sem conta.","limits.heading":"O que esta versão não faz","limits.body":"Dito com clareza, porque descobrir no meio do trabalho é pior do que saber antes.","limits.latin":"O texto que você adicionar precisa estar no alfabeto latino. Hindi, árabe e outras escritas exigem modelagem e incorporação de fontes que não estão nesta versão — o editor as detecta e avisa, em vez de escrever uma fileira de quadrados vazios.","limits.reflow":"Editar o texto que já está no arquivo é limitado de propósito. Uma página de PDF não tem parágrafos para refluir, então as opções honestas são adicionar texto novo e cobrir o antigo, e as duas funcionam bem. Edição com refluxo completo é algo que até o Acrobat faz mal.","limits.esign":"Colocar uma imagem de assinatura não é uma assinatura eletrônica com validade auditável. É o que quase todo mundo entende por assinar um PDF, mas não é prova de identidade no nível do DocuSign.","limits.memory":"Documentos muito grandes são limitados pela memória do seu dispositivo, não por uma regra daqui. Você será avisado antes de um arquivo virar problema, em vez de perder a aba sem explicação.","faq.heading":"Perguntas","faq.q1":"Meu arquivo realmente não é enviado?","faq.a1":"Realmente. Carregue esta página, ponha o dispositivo em modo avião e depois abra e edite um PDF: funciona. O código de edição roda no seu navegador e não existe servidor para onde mandar um arquivo. Você pode confirmar na aba de rede do seu navegador: nenhuma requisição leva seu documento.","faq.q2":"Por que nada acontece quando tento editar o texto do meu PDF?","faq.a2":"Quase sempre porque a página é uma imagem em vez de texto — uma digitalização ou uma foto. Não há texto nela para editar, então não há nada que a ferramenta possa selecionar. Este editor diz qual das três razões possíveis se aplica ao seu arquivo, no painel ao lado do documento, e depois oferece o caminho que funciona: colocar seu próprio texto em cima.","faq.q3":"O formulário não me deixa digitar. Isso dá para resolver?","faq.a3":"Sim. Um formulário em que você não consegue digitar ou não tem campos reais — porque é uma digitalização — ou tem campos que seu leitor não mostra. De qualquer forma, aqui você pode colocar texto e marcas direto na página, e o resultado é indistinguível para quem receber. Se o arquivo tiver campos reais, eles aparecem listados ao lado do documento e são preenchidos corretamente, com a aparência reconstruída para que qualquer leitor de PDF mostre suas respostas.","faq.q4":"A pessoa para quem eu enviar pode mudar minhas respostas?","faq.a4":"Não se você deixar “Fixar as respostas” ativado, que é o padrão. Isso desenha suas respostas permanentemente na página e remove o formulário, então não sobra nada para editar. Desligue se quiser que quem receber possa continuar preenchendo.","faq.q5":"Existe limite de páginas, de tamanho de arquivo ou de quantas vezes posso usar?","faq.a5":"Não. Sem limite diário, sem teto de páginas, sem marca d'água e sem cadastro. O único limite real é a memória do seu próprio dispositivo em documentos muito grandes, e você é avisado antes de isso virar problema.","faq.q6":"Ele guarda uma cópia do meu documento?","faq.a6":"Só no seu próprio dispositivo, só enquanto você está trabalhando nele, e só para que uma atualização acidental não destrua seu trabalho. É excluída automaticamente depois de um dia, você pode excluí-la na hora com o botão “Esquecer tudo”, e pode desligar o recurso por completo. Nada nunca é enviado para lugar algum.","footer.privacy":"Seus arquivos nunca saem do seu dispositivo.","footer.builtWith":"Um site estático sem backend. Feito com o motor de PDF no seu navegador.","footer.rights":"Todos os direitos reservados.","foot.legalHeading":"Informações do site","foot.copyright":"© {year} {name}","legal.privacy":"Privacidade","legal.terms":"Termos","legal.about":"Sobre","legal.contact":"Contato","lp.title":"{topic} — grátis, no navegador, sem enviar nada","lp.metaDescription":"{topic} sem enviar seu arquivo. Funciona no navegador, sem cadastro, sem limite de páginas e sem marca d'água. Grátis e ilimitado.","lp.intro":"Esta página trata de uma tarefa só: {topicLower}. O editor roda no seu navegador, então seu documento nunca é enviado e não há limite de quantas vezes você pode usá-lo.","lp.howHeading":"Como {topicLower}","lp.stepsIntro":"Três passos, e o segundo é o único que exige pensar um pouco.","lp.step1":"Abra o editor e escolha seu PDF. Ele é lido nesta aba — olhe a aba de rede se quiser confirmar que nada é enviado.","lp.step2":"Faça o trabalho: assine, preencha, coloque texto ou cubra algo. Arraste o que você colocar para mover, ou ajuste com as setas do teclado.","lp.step3":"Toque em Salvar, leia o resumo do que mudou exatamente e baixe o arquivo pronto.","lp.expectHeading":"O que esperar","lp.tipsHeading":"Vale saber","lp.relatedHeading":"Outras coisas que você pode fazer","lp.breadcrumbTool":"Editor de PDF","lp.ctaHeading":"Abra o editor","lp.ctaBody":"Sem cadastro, sem upload, sem limite de páginas ou tamanho.","lp.cta":"Começar a editar","expect.sign":"Sua assinatura é escrita na página como curvas vetoriais reais, não como uma imagem colada, então fica nítida em qualquer zoom e na impressão. Ela é desenhada permanentemente na página, por isso quem receber o arquivo não consegue arrastá-la para fora.","expect.fill":"Se o PDF tiver campos de formulário reais, eles são preenchidos e a aparência deles é reconstruída, para que qualquer leitor mostre suas respostas e não só o Acrobat. Se não tiver nenhum — o caso normal com uma digitalização — você coloca texto e marcas à mão, e o resultado fica igual para quem receber.","expect.text":"O texto novo é escrito com uma das catorze fontes que todo leitor de PDF é obrigado a ter, então nada precisa ser incorporado e o arquivo continua pequeno. Cobrir texto o esconde da vista; não o apaga do arquivo.","lp.tipSign1":"Assinaturas desenhadas são guardadas como curvas em vez de imagem, e é por isso que saem limpas na impressão em vez de parecerem uma fotocópia.","lp.tipSign2":"Salve sua assinatura uma vez e ela estará ali na próxima — só neste dispositivo, nunca enviada.","lp.tipSign3":"Fotografar uma assinatura feita em papel branco funciona bem; o papel é removido automaticamente para que só a tinta fique na página.","lp.tipFill1":"Se digitar não faz nada no seu leitor de sempre, o formulário provavelmente não tem campos reais. Coloque o texto à mão — quem receber não vai notar a diferença.","lp.tipFill2":"Deixe “Fixar as respostas” ligado e quem receber não poderá mudar o que você escreveu. Desligue se a pessoa ainda precisar preencher uma parte.","lp.tipFill3":"Aqui as respostas do formulário são desenhadas dentro do arquivo, não deixadas para o leitor desenhar, e é por isso que elas aparecem também no Pré-Visualização, no Chrome e nos leitores de celular.","lp.tipText1":"Use o seletor de cor para igualar o papel atrás do texto que você está cobrindo e depois digite sobre o bloco.","lp.tipText2":"Uma página de PDF não quebra texto, então um texto mais longo não vai empurrar o resto da página. Coloque-o onde ele precisa ficar.","lp.tipText3":"Cobrir texto o esconde da vista mas o deixa no arquivo. Para algo realmente confidencial, não confie em um bloco de cobertura.","topic.signPdf":"Assinar um PDF","topic.signPdfLower":"assinar um PDF","topic.signatureToPdf":"Adicionar uma assinatura a um PDF","topic.signatureToPdfLower":"adicionar uma assinatura a um PDF","topic.drawSignature":"Desenhar uma assinatura num PDF","topic.drawSignatureLower":"desenhar uma assinatura num PDF","topic.fillForm":"Preencher um formulário PDF","topic.fillFormLower":"preencher um formulário PDF","topic.fillScanned":"Preencher um formulário PDF digitalizado","topic.fillScannedLower":"preencher um formulário PDF digitalizado","topic.fillNonFillable":"Preencher um PDF que não é preenchível","topic.fillNonFillableLower":"preencher um PDF que não é preenchível","topic.addText":"Adicionar texto a um PDF","topic.addTextLower":"adicionar texto a um PDF","topic.editText":"Editar texto num PDF","topic.editTextLower":"editar texto num PDF","topic.whiteout":"Cobrir texto num PDF","topic.whiteoutLower":"cobrir texto num PDF","topic.offline":"Editor de PDF offline","topic.offlineLower":"editar um PDF offline","topic.private":"Editor de PDF sem upload","topic.privateLower":"editar um PDF sem enviá-lo","topic.whyCantEdit":"Por que não consigo editar o texto do meu PDF?","topic.whyCantEditLower":"descobrir por que você não consegue editar o texto do seu PDF","topic.whyNotFillable":"Por que meu PDF não é preenchível?","topic.whyNotFillableLower":"descobrir por que seu PDF não é preenchível","edit.heading":"Edite o texto do próprio documento","edit.intro":"Clique em uma linha da página. Linhas destacadas podem ser reescritas; as âmbar usam uma fonte que esta versão não consegue recodificar.","edit.ready":"Clique em qualquer linha de texto da página para alterá-la.","edit.scanned":"Esta página é uma imagem, então não há texto para editar. Use Adicionar texto para colocar o seu por cima.","edit.changed":"Linhas alteradas: {count}","edit.valueLabel":"Novo texto para esta linha","edit.lineMeta":"Página {page} · {size} pt · {font}","edit.lineLabel":"Editar esta linha: {text}","edit.apply":"Aplicar","edit.revert":"Desfazer esta linha","edit.applied":"Linha atualizada.","edit.appliedMixed":"Linha atualizada. Ela misturava duas fontes, então foi redesenhada na primeira.","edit.reverted":"O texto original voltou.","edit.note":"O texto é alterado dentro do próprio documento, não coberto. Não há quebra automática: uma linha mais longa continua em uma linha.","edit.refuse.composite":"Este texto usa uma fonte cujos caracteres são mapeados de um jeito que esta versão não consegue reescrever.","edit.refuse.subset":"A fonte deste arquivo não contém {chars}. Ela foi reduzida apenas aos caracteres que o documento já usava.","edit.refuse.script":"Os caracteres {chars} não podem ser escritos com as fontes disponíveis aqui.","edit.refuse.noFont":"Este texto não tem nenhuma fonte que este editor consiga ler.","edit.refuse.other":"Esta linha não pode ser alterada.","summary.textEdits":"Linhas de texto alteradas","busy.pages":"Atualizando as páginas…","pages.rotated":"Página {page} girada.","pages.inserted":"Página em branco adicionada como página {page}.","pages.deleted":"Página {page} excluída.","pages.duplicated":"Página {page} duplicada.","pages.extracted":"A página {page} foi mantida e o restante removido.","pages.lastPage":"Um documento precisa de pelo menos uma página.","error.page-failed":"Não foi possível fazer essa alteração de página.","tool.unavailable":"Essa ferramenta não está nesta versão.","pages.reordered":"Página movida para a posição {page}.","pages.hint":"Arraste uma página para movê-la.","pages.goTo":"Ir para a página {page}"}</script>
+  </head>
+
+  <body class="min-h-screen">
+    <a class="sr-only-focusable" href="#main" data-i18n="skip.toContent">Ir para o conteúdo</a>
+
+    <header class="border-b border-ink-200 bg-white/80 backdrop-blur dark:border-ink-800 dark:bg-ink-900/80">
+      <div class="mx-auto flex max-w-content flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
+        <a href="./" class="flex min-w-0 flex-1 items-center gap-2.5 no-underline" aria-label="Editor de PDF" data-i18n-attr="aria-label:app.name">
+          <span aria-hidden="true" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-indigo-600 text-white">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v6M6 4a1 1 0 011-1" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 20.5s2-.5 3.5-2l9-9a2.1 2.1 0 00-3-3l-9 9C3 17 2.5 19 2.5 19z" />
+            </svg>
+          </span>
+          <span class="min-w-0">
+            <span class="hidden truncate text-sm font-semibold text-ink-900 dark:text-ink-50 sm:block" data-i18n="app.name">Editor de PDF</span>
+            <span class="hidden truncate text-xs text-ink-500 dark:text-ink-400 sm:block" data-i18n="app.tagline">Assine, preencha e edite no navegador</span>
+          </span>
+        </a>
+
+        <nav class="flex items-center gap-1" aria-label="Idioma" data-i18n-attr="aria-label:lang.label">
+          <a href="../" hreflang="en" lang="en" data-lang-link="en" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >EN<span class="sr-only"> — English</span></a>
+          <a href="../es/" hreflang="es" lang="es" data-lang-link="es" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >ES<span class="sr-only"> — Español</span></a>
+          <a href="../pt/" hreflang="pt" lang="pt" data-lang-link="pt" aria-current="page" class="rounded-lg px-2 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300" >PT<span class="sr-only"> — Português</span></a>
+          <a href="../fr/" hreflang="fr" lang="fr" data-lang-link="fr" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >FR<span class="sr-only"> — Français</span></a>
+          <a href="../hi/" hreflang="hi" lang="hi" data-lang-link="hi" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >HI<span class="sr-only"> — हिन्दी</span></a>
+          <a href="../id/" hreflang="id" lang="id" data-lang-link="id" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >ID<span class="sr-only"> — Bahasa Indonesia</span></a>
+          <a href="../ar/" hreflang="ar" lang="ar" data-lang-link="ar" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >AR<span class="sr-only"> — العربية</span></a>
+        </nav>
+
+        <button id="theme-toggle" type="button" class="btn-icon shrink-0" aria-label="Tema: acompanhar o sistema" title="Tema: acompanhar o sistema">
+          <svg data-theme-icon="system" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2M5.6 5.6l1.4 1.4m10 10l1.4 1.4M3 12h2m14 0h2M5.6 18.4l1.4-1.4m10-10l1.4-1.4" />
+            <circle cx="12" cy="12" r="3.5" />
+          </svg>
+          <svg data-theme-icon="light" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4.5" />
+            <path stroke-linecap="round" d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
+          </svg>
+          <svg data-theme-icon="dark" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" hidden>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" class="mx-auto max-w-content px-4 pb-16 pt-6 sm:px-6">
+      <!-- ===================== INTRO (no file open) ===================== -->
+      <section id="intro">
+        <h1 class="text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl" data-i18n="hero.h1">Assine e preencha um PDF sem enviá-lo</h1>
+        <p class="mt-3 max-w-3xl text-base text-ink-600 dark:text-ink-300" data-i18n="hero.sub">Abra um PDF, assine, preencha o formulário, corrija um número ou cubra uma linha e baixe o resultado. Tudo acontece dentro desta aba — desligue o wi-fi depois de a página carregar e continua funcionando.</p>
+
+        <ul class="mt-4 flex flex-wrap gap-2" role="list">
+          <li class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z" />
+            </svg>
+            <span data-i18n="hero.privacy">Seu arquivo nunca sai deste dispositivo</span>
+          </li>
+          <li class="inline-flex items-center gap-2 rounded-full bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700 dark:bg-ink-800 dark:text-ink-200">
+            <span data-i18n="hero.noLimits">Sem limite de páginas ou tamanho</span>
+          </li>
+          <li class="inline-flex items-center gap-2 rounded-full bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700 dark:bg-ink-800 dark:text-ink-200">
+            <span data-i18n="hero.noSignin">Sem cadastro, sem marca d&#39;água</span>
+          </li>
+        </ul>
+
+        <p id="storage-note" hidden class="mt-3 text-xs text-amber-700 dark:text-amber-400" data-i18n="storage.note">Este navegador está bloqueando o armazenamento local, então suas configurações e assinaturas não podem ser lembradas entre visitas. Todo o resto funciona normalmente.</p>
+        <p id="unsupported-note" hidden class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-200" data-i18n="error.unsupported-browser">{{t.error.unsupported-browser}}</p>
+
+        <!-- Work in progress found on this device -->
+        <div id="restore" hidden class="card card-pad mt-5 border-indigo-300 dark:border-indigo-700">
+          <h2 class="text-sm font-semibold" data-i18n="restore.heading">Continue de onde parou</h2>
+          <p id="restore-text" class="hint mt-1"></p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button id="restore-open" type="button" class="btn-primary" data-i18n="restore.open">Abrir de novo</button>
+            <button id="restore-discard" type="button" class="btn-secondary" data-i18n="restore.discard">Excluir</button>
+          </div>
+        </div>
+
+        <div id="drop-zone" class="card card-pad mt-5 border-2 border-dashed transition-colors data-[dragging=true]:border-indigo-500 data-[dragging=true]:bg-indigo-50 dark:data-[dragging=true]:bg-indigo-500/10">
+          <div class="py-6 text-center">
+            <svg class="mx-auto h-10 w-10 text-ink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L8 8m4-4l4 4M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2" />
+            </svg>
+            <p class="mt-3 text-sm font-medium" data-i18n="drop.title">Solte um PDF aqui</p>
+            <p class="hint mt-1" data-i18n="drop.hint">Ou escolha um do seu dispositivo. Ele é aberto nesta aba e nunca enviado para nenhum lugar.</p>
+            <label class="btn-primary mt-4 cursor-pointer">
+              <span data-i18n="drop.choose">Escolher um PDF</span>
+              <input id="file-input" type="file" accept="application/pdf,.pdf" class="sr-only" />
+            </label>
+          </div>
+        </div>
+
+        <section class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.sign.title">Assinar e devolver</h2>
+            <p class="hint mt-1.5" data-i18n="job.sign.body">Desenhe sua assinatura com o dedo ou o mouse, digite-a, ou fotografe uma feita no papel. Fica salva para a próxima vez e é colocada como traço vetorial real, não como uma imagem borrada.</p>
+          </div>
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.fill.title">Preencher um formulário</h2>
+            <p class="hint mt-1.5" data-i18n="job.fill.body">Os campos reais são detectados e preenchidos corretamente, com a aparência reconstruída para que qualquer leitor mostre suas respostas — não apenas o Acrobat.</p>
+          </div>
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.text.title">Corrigir um número ou um erro de digitação</h2>
+            <p class="hint mt-1.5" data-i18n="job.text.body">Coloque texto novo onde quiser, ou cubra o texto antigo com um bloco da mesma cor e digite de novo. Dez fontes integradas, sem precisar incorporar nada.</p>
+          </div>
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.scan.title">Preencher um formulário digitalizado</h2>
+            <p class="hint mt-1.5" data-i18n="job.scan.body">Um documento digitalizado não tem campos para preencher, então isso é dito com clareza e a ferramenta muda para colocar texto e marcas com um clique. Este é o caso que a maioria das ferramentas gratuitas simplesmente não resolve.</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ====================== WORKSPACE (file open) ==================== -->
+      <section id="workspace" hidden>
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          <div class="min-w-0 flex-1">
+            <p id="file-name" class="truncate text-sm font-semibold"></p>
+            <p id="file-meta" class="hint"></p>
+          </div>
+
+          <div class="flex items-center gap-1 rounded-xl border border-ink-200 p-1 dark:border-ink-800">
+            <button id="btn-undo" type="button" class="btn-icon-sm h-9 w-9" aria-label="Desfazer" title="Desfazer" data-i18n-attr="aria-label:action.undo,title:action.undo" disabled>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5" /><path stroke-linecap="round" stroke-linejoin="round" d="M4 9h8a6 6 0 110 12H8" /></svg>
+            </button>
+            <button id="btn-redo" type="button" class="btn-icon-sm h-9 w-9" aria-label="Refazer" title="Refazer" data-i18n-attr="aria-label:action.redo,title:action.redo" disabled>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 14l5-5-5-5" /><path stroke-linecap="round" stroke-linejoin="round" d="M20 9h-8a6 6 0 100 12h4" /></svg>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1 rounded-xl border border-ink-200 p-1 dark:border-ink-800">
+            <button id="btn-zoom-out" type="button" class="btn-icon-sm h-9 w-9" aria-label="Diminuir zoom" title="Diminuir zoom" data-i18n-attr="aria-label:action.zoomOut,title:action.zoomOut">−</button>
+            <span id="zoom-level" class="min-w-[3.5rem] text-center font-mono text-xs tabular-nums">100%</span>
+            <button id="btn-zoom-in" type="button" class="btn-icon-sm h-9 w-9" aria-label="Aumentar zoom" title="Aumentar zoom" data-i18n-attr="aria-label:action.zoomIn,title:action.zoomIn">+</button>
+            <button id="btn-zoom-fit" type="button" class="btn-icon-sm w-auto px-2 h-9" data-i18n="action.fit">Ajustar</button>
+          </div>
+
+          <button id="btn-close" type="button" class="btn-secondary" data-i18n="action.closeFile">Fechar</button>
+        </div>
+
+        <div class="grid gap-5 lg:grid-cols-12">
+          <!-- ---------------------- Tool palette ---------------------- -->
+          <div class="space-y-4 lg:col-span-4 xl:col-span-3">
+            <div class="card card-pad">
+              <div class="flex gap-1.5 rounded-xl bg-ink-100 p-1 dark:bg-ink-950" role="tablist" aria-label="Ferramentas de edição" data-i18n-attr="aria-label:nav.toolsLabel">
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="edit" role="tab" aria-selected="true" type="button" data-i18n="tool.edit">Editar texto</button>
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="sign" role="tab" aria-selected="false" type="button" tabindex="-1" data-i18n="tool.sign">Assinar</button>
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="fill" role="tab" aria-selected="false" type="button" tabindex="-1" data-i18n="tool.fill">Preencher</button>
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="text" role="tab" aria-selected="false" type="button" tabindex="-1" data-i18n="tool.text">Texto</button>
+              </div>
+              <p id="placement-hint" class="hint mt-2.5"></p>
+            </div>
+
+            <!-- Edit the document's own text -->
+            <div data-tool-panel="edit" class="space-y-4">
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="edit.heading">Edite o texto do próprio documento</h2>
+                <p class="hint mt-1" data-i18n="edit.intro">Clique em uma linha da página. Linhas destacadas podem ser reescritas; as âmbar usam uma fonte que esta versão não consegue recodificar.</p>
+
+                <div id="edit-status" class="mt-3 rounded-xl bg-ink-100 px-3 py-2 text-sm dark:bg-ink-800"></div>
+
+                <div id="edit-active" hidden class="mt-3 border-t border-ink-200 pt-3 dark:border-ink-800">
+                  <label class="label" for="edit-value" data-i18n="edit.valueLabel">Novo texto para esta linha</label>
+                  <textarea id="edit-value" class="textarea mt-1" rows="3" maxlength="2000"></textarea>
+                  <p id="edit-meta" class="hint mt-1"></p>
+                  <p id="edit-warning" hidden class="hint mt-1 text-amber-700 dark:text-amber-400"></p>
+                  <div class="mt-2 flex flex-wrap gap-2">
+                    <button id="edit-apply" type="button" class="btn-primary flex-1" data-i18n="edit.apply">Aplicar</button>
+                    <button id="edit-revert" type="button" class="btn-secondary" data-i18n="edit.revert">Desfazer esta linha</button>
+                    <button id="edit-cancel" type="button" class="btn-ghost" data-i18n="action.back">Continuar editando</button>
+                  </div>
+                </div>
+
+                <p class="hint mt-3" data-i18n="edit.note">O texto é alterado dentro do próprio documento, não coberto. Não há quebra automática: uma linha mais longa continua em uma linha.</p>
+              </div>
+            </div>
+
+            <!-- Sign -->
+            <div data-tool-panel="sign" class="space-y-4">
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.draw">Desenhe</h2>
+                <canvas id="sig-canvas" class="sig-pad mt-2.5" aria-label="Área para desenhar a assinatura — desenhe com o dedo, o mouse ou uma caneta digital" data-i18n-attr="aria-label:sign.padLabel" role="img"></canvas>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button id="sig-use" type="button" class="btn-primary flex-1" disabled data-i18n="sign.use">Usar esta</button>
+                  <button id="sig-save" type="button" class="btn-secondary" disabled data-i18n="sign.save">Salvar</button>
+                  <button id="sig-undo" type="button" class="btn-ghost px-3" data-i18n="sign.undoStroke">Desfazer traço</button>
+                  <button id="sig-clear" type="button" class="btn-ghost px-3" data-i18n="action.clear">Limpar</button>
+                </div>
+                <p class="hint mt-2" data-i18n="sign.vectorNote">Assinaturas desenhadas são guardadas como curvas, não como imagem, então ficam nítidas em qualquer tamanho e na impressão.</p>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.type">Digite</h2>
+                <label class="label mt-2.5" for="sig-type-text" data-i18n="sign.typeLabel">Seu nome</label>
+                <input id="sig-type-text" class="input mt-1" type="text" maxlength="80" autocomplete="name" placeholder="ex.: Alex Taylor" data-i18n-attr="placeholder:sign.typePlaceholder" />
+                <label class="label mt-3" for="sig-type-face" data-i18n="sign.typeFace">Estilo</label>
+                <select id="sig-type-face" class="select mt-1">
+                  <option value="cursive" data-i18n="sign.faceCursive">Manuscrito</option>
+                  <option value="formal" data-i18n="sign.faceFormal">Formal</option>
+                  <option value="plain" data-i18n="sign.facePlain">Simples</option>
+                </select>
+                <div id="sig-type-preview" class="mt-3 grid min-h-[3.5rem] place-items-center rounded-xl border border-ink-200 bg-white dark:border-ink-800" aria-hidden="true"></div>
+                <div class="mt-2 flex gap-2">
+                  <button id="sig-type-use" type="button" class="btn-primary flex-1" disabled data-i18n="sign.use">Usar esta</button>
+                  <button id="sig-type-save" type="button" class="btn-secondary" disabled data-i18n="sign.save">Salvar</button>
+                </div>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.upload">Fotografe</h2>
+                <p class="hint mt-1" data-i18n="sign.uploadHint">Assine um papel branco e tire uma foto. O papel é removido para que só a tinta fique na página.</p>
+                <label class="btn-secondary mt-2.5 w-full cursor-pointer">
+                  <span data-i18n="sign.choosePhoto">Escolher uma foto</span>
+                  <input id="sig-upload" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+                </label>
+                <label class="mt-2 flex min-h-[2.5rem] cursor-pointer items-center gap-2 text-sm">
+                  <input id="sig-remove-bg" type="checkbox" class="h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+                  <span data-i18n="sign.removeBackground">Remover o fundo de papel</span>
+                </label>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.saved">Suas assinaturas salvas</h2>
+                <p id="sig-saved-empty" class="hint mt-1" data-i18n="sign.savedEmpty">Nada salvo ainda. As assinaturas que você salvar ficam apenas neste dispositivo.</p>
+                <ul id="sig-saved" class="mt-2.5 space-y-2" role="list"></ul>
+                <p class="hint mt-2" data-i18n="sign.savedNote">Guardadas neste navegador, nunca enviadas. Você pode remover qualquer uma a qualquer momento.</p>
+              </div>
+            </div>
+
+            <!-- Fill -->
+            <div data-tool-panel="fill" class="space-y-4" hidden>
+              <div class="card card-pad">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h2 class="text-sm font-semibold" data-i18n="form.heading">Campos do formulário</h2>
+                  <span id="form-count" class="hint"></span>
+                </div>
+                <div id="form-empty" hidden class="mt-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-200">
+                  <p class="font-medium" data-i18n="form.noFields">Este PDF não tem campos preenchíveis.</p>
+                  <p class="mt-1" data-i18n="form.noFieldsHelp">Isso normalmente significa que ele é digitalizado ou nunca foi criado como formulário. Use a caixa abaixo para colocar texto e marcas direto na página — o resultado fica igual para quem receber.</p>
+                </div>
+                <div id="form-fields" class="mt-3 space-y-3"></div>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="fill.manual">Colocar à mão</h2>
+                <p class="hint mt-1" data-i18n="fill.manualHint">Para um documento digitalizado, ou um formulário cujos campos estão no lugar errado. Clique na página para deixar este texto ou uma marca onde você quiser.</p>
+                <div class="mt-2.5 flex flex-wrap gap-3">
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="fill-mode" value="text" checked class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="fill.modeText">Texto</span>
+                  </label>
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="fill-mode" value="check" class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="fill.modeCheck">Marca</span>
+                  </label>
+                </div>
+                <label class="label mt-3" for="fill-text" data-i18n="fill.textLabel">O que colocar</label>
+                <input id="fill-text" class="input mt-1" type="text" maxlength="300" placeholder="Digite aqui" data-i18n-attr="placeholder:placeholder.text" />
+              </div>
+            </div>
+
+            <!-- Text -->
+            <div data-tool-panel="text" class="space-y-4" hidden>
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="text.heading">Adicionar ou cobrir texto</h2>
+                <div class="mt-2.5 flex flex-wrap gap-3">
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="text-mode" value="add" checked class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="text.modeAdd">Adicionar texto</span>
+                  </label>
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="text-mode" value="whiteout" class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="text.modeWhiteout">Cobrir</span>
+                  </label>
+                </div>
+
+                <label class="label mt-3" for="text-value" data-i18n="text.valueLabel">Texto</label>
+                <textarea id="text-value" class="textarea mt-1" rows="2" maxlength="2000" placeholder="Digite aqui" data-i18n-attr="placeholder:placeholder.text"></textarea>
+
+                <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label class="label" for="text-face" data-i18n="text.face">Fonte</label>
+                    <select id="text-face" class="select mt-1"></select>
+                  </div>
+                  <div>
+                    <label class="label" for="text-color" data-i18n="text.color">Cor</label>
+                    <input id="text-color" type="color" class="mt-1 h-11 w-full cursor-pointer rounded-xl border border-ink-300 bg-white p-1 dark:border-ink-700 dark:bg-ink-900" value="#101010" />
+                  </div>
+                </div>
+
+                <label class="label mt-3" for="text-size">
+                  <span data-i18n="text.size">Tamanho</span>
+                  <span id="text-size-value" class="font-mono">12 pt</span>
+                </label>
+                <input id="text-size" class="mt-2 w-full accent-indigo-600" type="range" min="6" max="48" step="1" value="12" />
+
+                <label class="label mt-3" for="whiteout-color" data-i18n="text.whiteoutColor">Cor da cobertura</label>
+                <input id="whiteout-color" type="color" class="mt-1 h-11 w-full cursor-pointer rounded-xl border border-ink-300 bg-white p-1 dark:border-ink-700 dark:bg-ink-900" value="#ffffff" />
+                <p class="hint mt-1.5" data-i18n="text.whiteoutHint">Escolha a cor do papel atrás do texto que você quer esconder e depois digite em cima. Note que isso esconde o texto antigo da vista, mas não o apaga do arquivo.</p>
+              </div>
+            </div>
+
+            <!-- Explain why -->
+            <div id="explain" hidden class="card card-pad">
+              <h2 class="text-sm font-semibold" data-i18n="explain.heading">O que é este arquivo</h2>
+              <p id="explain-verdict" class="mt-1.5 text-sm font-medium"></p>
+              <p id="explain-detail" class="hint mt-1"></p>
+              <ul id="explain-facts" class="hint mt-2.5 list-disc space-y-1 ps-4" role="list"></ul>
+            </div>
+
+            <!-- Save -->
+            <div class="card card-pad lg:sticky lg:bottom-4">
+              <h2 class="text-sm font-semibold" data-i18n="save.heading">Salvar</h2>
+
+              <label class="mt-2.5 flex min-h-[2.75rem] cursor-pointer items-start gap-2 text-sm">
+                <input id="opt-flatten" type="checkbox" class="mt-1 h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+                <span>
+                  <span class="font-medium" data-i18n="save.flatten">Fixar as respostas</span>
+                  <span class="hint block" data-i18n="save.flattenHint">Desenha as respostas do formulário permanentemente na página para que quem receber não consiga alterá-las.</span>
+                </span>
+              </label>
+              <label class="flex min-h-[2.75rem] cursor-pointer items-start gap-2 text-sm">
+                <input id="opt-strip" type="checkbox" class="mt-1 h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+                <span>
+                  <span class="font-medium" data-i18n="save.strip">Remover dados ocultos</span>
+                  <span class="hint block" data-i18n="save.stripHint">Retira o nome do autor, o nome do programa e as datas que o arquivo original carregava.</span>
+                </span>
+              </label>
+
+              <button id="btn-save" type="button" class="btn-primary mt-3 w-full" data-disable-when-busy data-track="save" disabled data-i18n="action.save">Salvar e revisar</button>
+              <p id="save-hint" class="hint mt-2"></p>
+            </div>
+          </div>
+
+          <!-- ---------------------- The document ---------------------- -->
+          <div class="relative lg:col-span-8 xl:col-span-9">
+            <div id="reflow-note" hidden class="mb-3 rounded-xl border border-indigo-300 bg-indigo-50 p-3 text-sm text-indigo-900 dark:border-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-200">
+              <p data-i18n="note.reflow">Uma página de PDF não quebra texto automaticamente. Deixar um texto mais longo não vai empurrar o resto da página para baixo, e encurtá-lo não vai subir nada: cada pedaço de texto fica exatamente onde é colocado.</p>
+              <button id="reflow-dismiss" type="button" class="btn-ghost mt-1.5 px-2 py-1 text-xs" data-i18n="action.gotIt">Entendi</button>
+            </div>
+
+            <div id="viewer-scroll" data-viewer-scroll class="relative max-h-[78vh] overflow-auto rounded-2xl border border-ink-200 bg-ink-100 p-4 dark:border-ink-800 dark:bg-ink-950">
+              <div id="pages" class="flex flex-col items-center"></div>
+
+              <div id="busy" hidden class="busy-curtain">
+                <span class="spinner" aria-hidden="true"></span>
+                <p id="busy-label" class="text-sm font-medium"></p>
+              </div>
+            </div>
+
+            <p class="hint mt-2" data-i18n="viewer.note">Clique em um item para selecioná-lo, arraste para movê-lo, arraste o canto para redimensionar e use as setas para ajustá-lo ponto a ponto.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================= CONTENT ========================== -->
+      <section class="mt-12 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="about.heading">Por que este não envia seu arquivo</h2>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="about.body1">Todos os editores de PDF online conhecidos mandam seu documento para um servidor, processam lá e devolvem. É por isso que todos limitam o que você pode fazer: cada arquivo custa tempo de computação para eles, então você recebe duas ou três tarefas por dia, um limite de tamanho, um teto de páginas, uma marca d&#39;água acima de certo tamanho, ou uma barreira de cadastro. Esta ferramenta não tem nenhum desses limites pelo mesmo motivo — não há conta de servidor para pagar, porque o trabalho acontece no seu próprio dispositivo.</p>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="about.body2">Isso importa mais justamente nos documentos com que as pessoas tomam mais cuidado: um contrato, um contrato de aluguel, um extrato bancário, a digitalização de um passaporte, um formulário médico. São os arquivos que você preferiria não entregar a uma empresa cuja política de retenção você não leu. Aqui não há nada para ler — carregue a página, desligue o wi-fi, e o editor continua funcionando, algo que nenhuma ferramenta baseada em servidor pode afirmar.</p>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="about.body3">O que você ganha em lugar de limites: documentos ilimitados, páginas ilimitadas, nenhum teto de tamanho além do que a memória do seu dispositivo permite, resolução de imagem preservada, sem marca d&#39;água e sem conta.</p>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="limits.heading">O que esta versão não faz</h2>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="limits.body">Dito com clareza, porque descobrir no meio do trabalho é pior do que saber antes.</p>
+        <ul class="mt-3 list-disc space-y-1.5 ps-5 text-ink-600 dark:text-ink-300" role="list">
+          <li data-i18n="limits.latin">O texto que você adicionar precisa estar no alfabeto latino. Hindi, árabe e outras escritas exigem modelagem e incorporação de fontes que não estão nesta versão — o editor as detecta e avisa, em vez de escrever uma fileira de quadrados vazios.</li>
+          <li data-i18n="limits.reflow">Editar o texto que já está no arquivo é limitado de propósito. Uma página de PDF não tem parágrafos para refluir, então as opções honestas são adicionar texto novo e cobrir o antigo, e as duas funcionam bem. Edição com refluxo completo é algo que até o Acrobat faz mal.</li>
+          <li data-i18n="limits.esign">Colocar uma imagem de assinatura não é uma assinatura eletrônica com validade auditável. É o que quase todo mundo entende por assinar um PDF, mas não é prova de identidade no nível do DocuSign.</li>
+          <li data-i18n="limits.memory">Documentos muito grandes são limitados pela memória do seu dispositivo, não por uma regra daqui. Você será avisado antes de um arquivo virar problema, em vez de perder a aba sem explicação.</li>
+        </ul>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="lp.relatedHeading">Outras coisas que você pode fazer</h2>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <a class="chip no-underline" href="./sign-pdf/">Assinar um PDF</a>
+          <a class="chip no-underline" href="./add-signature-to-pdf/">Adicionar uma assinatura a um PDF</a>
+          <a class="chip no-underline" href="./draw-signature-on-pdf/">Desenhar uma assinatura num PDF</a>
+          <a class="chip no-underline" href="./fill-pdf-form/">Preencher um formulário PDF</a>
+          <a class="chip no-underline" href="./fill-scanned-pdf-form/">Preencher um formulário PDF digitalizado</a>
+          <a class="chip no-underline" href="./fill-non-fillable-pdf/">Preencher um PDF que não é preenchível</a>
+          <a class="chip no-underline" href="./add-text-to-pdf/">Adicionar texto a um PDF</a>
+          <a class="chip no-underline" href="./edit-pdf-text/">Editar texto num PDF</a>
+          <a class="chip no-underline" href="./white-out-text-in-pdf/">Cobrir texto num PDF</a>
+          <a class="chip no-underline" href="./offline-pdf-editor/">Editor de PDF offline</a>
+          <a class="chip no-underline" href="./pdf-editor-no-upload/">Editor de PDF sem upload</a>
+          <a class="chip no-underline" href="./why-cant-i-edit-text-in-my-pdf/">Por que não consigo editar o texto do meu PDF?</a>
+          <a class="chip no-underline" href="./why-is-my-pdf-not-fillable/">Por que meu PDF não é preenchível?</a>
+        </div>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="faq.heading">Perguntas</h2>
+        <div class="mt-4 space-y-2">
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q1">Meu arquivo realmente não é enviado?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a1">Realmente. Carregue esta página, ponha o dispositivo em modo avião e depois abra e edite um PDF: funciona. O código de edição roda no seu navegador e não existe servidor para onde mandar um arquivo. Você pode confirmar na aba de rede do seu navegador: nenhuma requisição leva seu documento.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q2">Por que nada acontece quando tento editar o texto do meu PDF?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a2">Quase sempre porque a página é uma imagem em vez de texto — uma digitalização ou uma foto. Não há texto nela para editar, então não há nada que a ferramenta possa selecionar. Este editor diz qual das três razões possíveis se aplica ao seu arquivo, no painel ao lado do documento, e depois oferece o caminho que funciona: colocar seu próprio texto em cima.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q3">O formulário não me deixa digitar. Isso dá para resolver?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a3">Sim. Um formulário em que você não consegue digitar ou não tem campos reais — porque é uma digitalização — ou tem campos que seu leitor não mostra. De qualquer forma, aqui você pode colocar texto e marcas direto na página, e o resultado é indistinguível para quem receber. Se o arquivo tiver campos reais, eles aparecem listados ao lado do documento e são preenchidos corretamente, com a aparência reconstruída para que qualquer leitor de PDF mostre suas respostas.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q4">A pessoa para quem eu enviar pode mudar minhas respostas?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a4">Não se você deixar “Fixar as respostas” ativado, que é o padrão. Isso desenha suas respostas permanentemente na página e remove o formulário, então não sobra nada para editar. Desligue se quiser que quem receber possa continuar preenchendo.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q5">Existe limite de páginas, de tamanho de arquivo ou de quantas vezes posso usar?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a5">Não. Sem limite diário, sem teto de páginas, sem marca d&#39;água e sem cadastro. O único limite real é a memória do seu próprio dispositivo em documentos muito grandes, e você é avisado antes de isso virar problema.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q6">Ele guarda uma cópia do meu documento?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a6">Só no seu próprio dispositivo, só enquanto você está trabalhando nele, e só para que uma atualização acidental não destrua seu trabalho. É excluída automaticamente depois de um dia, você pode excluí-la na hora com o botão “Esquecer tudo”, e pode desligar o recurso por completo. Nada nunca é enviado para lugar algum.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="privacy.heading">O que fica no seu dispositivo</h2>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="privacy.body">Seu PDF é aberto, lido e reescrito por código que roda nesta aba do navegador. Não há upload, nem conta, nem cópia em servidor — este site é um conjunto de arquivos estáticos. As únicas coisas escritas no seu dispositivo são suas configurações, as assinaturas que você salvar e, se deixar ativado, o documento que está editando, para que uma atualização acidental não destrua seu trabalho.</p>
+        <div class="card card-pad mt-4">
+          <label class="flex min-h-[2.75rem] cursor-pointer items-start gap-2 text-sm">
+            <input id="opt-keep-work" type="checkbox" class="mt-1 h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+            <span>
+              <span class="font-medium" data-i18n="privacy.keepWork">Guardar o trabalho não salvo neste dispositivo</span>
+              <span class="hint block" data-i18n="privacy.keepWorkHint">Guarda neste navegador o documento aberto e suas edições para que uma atualização ou uma falha não as perca. Excluído automaticamente depois de um dia.</span>
+            </span>
+          </label>
+          <button id="btn-forget" type="button" class="btn-secondary mt-3" data-i18n="privacy.forget">Esquecer tudo</button>
+        </div>
+      </section>
+
+      <noscript>
+        <p class="mt-8 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          This editor needs JavaScript, because your PDF is opened and edited in
+          this browser rather than on a server. The guide pages linked above
+          work without it.
+        </p>
+      </noscript>
+    </main>
+
+    <!-- What changed, shown before the file is handed over -->
+    <dialog id="summary-dialog" class="card w-[min(92vw,30rem)] p-0 backdrop:bg-ink-950/50">
+      <div class="card-pad">
+        <h2 class="text-base font-semibold" data-i18n="summary.heading">O que mudou</h2>
+        <p class="hint mt-1" data-i18n="summary.intro">Antes de baixar, veja exatamente o que foi escrito no arquivo.</p>
+
+        <dl id="summary-list" class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-ink-200 pt-3 dark:border-ink-800"></dl>
+
+        <ul id="summary-warnings" hidden class="mt-3 list-disc space-y-1 rounded-xl border border-amber-300 bg-amber-50 p-3 ps-7 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-200" role="list"></ul>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button id="btn-download" type="button" class="btn-primary flex-1" data-track="download" data-i18n="action.download">Baixar</button>
+          <button id="btn-print" type="button" class="btn-secondary" data-i18n="action.print">Imprimir</button>
+          <button id="summary-close" type="button" class="btn-ghost" data-i18n="action.back">Continuar editando</button>
+        </div>
+      </div>
+    </dialog>
+
+    <footer class="border-t border-ink-200 bg-white py-8 dark:border-ink-800 dark:bg-ink-900">
+      <div class="mx-auto max-w-content px-4 sm:px-6">
+        <p class="text-sm font-medium" data-i18n="footer.privacy">Seus arquivos nunca saem do seu dispositivo.</p>
+        <p class="hint mt-1" data-i18n="footer.builtWith">Um site estático sem backend. Feito com o motor de PDF no seu navegador.</p>
+        <nav class="mt-4 border-t border-ink-200 pt-4 dark:border-ink-800" aria-label="Informações do site">
+          <p class="text-sm font-medium">Informações do site</p>
+          <ul class="hint mt-2 flex flex-wrap gap-x-4 gap-y-1" role="list">
+            <li><a class="link" href="./privacy/">Privacidade</a></li>
+            <li><a class="link" href="./terms/">Termos</a></li>
+            <li><a class="link" href="./about/">Sobre</a></li>
+            <li><a class="link" href="./contact/">Contato</a></li>
+          </ul>
+        </nav>
+        <p class="hint mt-4 border-t border-ink-200 pt-4 dark:border-ink-800">
+          <span aria-hidden="true">©</span>
+          <span id="copyright-year">2026</span>
+          <span data-i18n="app.name">Editor de PDF</span>
+          · <span data-i18n="footer.rights">Todos os direitos reservados.</span>
+        </p>
+      </div>
+    </footer>
+
+    <div id="toast" hidden role="status" class="fixed bottom-4 left-1/2 z-50 max-w-[92vw] -translate-x-1/2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg dark:bg-ink-50 dark:text-ink-900"></div>
+    <div id="live-region" class="sr-only" role="status" aria-live="polite"></div>
+
+    <script>
+      // Keeps the copyright current without a rebuild each January.
+      (function () {
+        var node = document.getElementById('copyright-year');
+        var year = String(new Date().getFullYear());
+        if (node && node.textContent !== year) node.textContent = year;
+      })();
+    </script>
+
+    <script type="module" src="../assets/js/app.js"></script>
+  </body>
+</html>

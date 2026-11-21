@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>محرِّر PDF مجاني — وقِّع واملأ النماذج وحرِّر ملفات PDF في متصفِّحك</title>
+    <meta name="description" content="وقِّع ملف PDF، واملأ نموذجًا، وأضِف نصًّا أو غطِّه، وأصلِح الصفحات — كل ذلك داخل متصفِّحك. لا شيء يُرفَع، ولا تسجيل دخول، ولا حدّ للصفحات، ولا علامة مائية." />
+    <meta name="keywords" content="محرر pdf, توقيع pdf, ملء نموذج pdf, إضافة نص إلى pdf, تحرير pdf, ملء نموذج ممسوح ضوئيًا, محرر pdf بدون رفع, محرر pdf بدون إنترنت" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#f6f7f9" />
+    <meta name="color-scheme" content="light dark" />
+
+    <link rel="canonical" href="https://pdf-editor.pages.dev/ar/" />
+    <link rel="alternate" hreflang="en" href="https://pdf-editor.pages.dev/" />
+    <link rel="alternate" hreflang="es" href="https://pdf-editor.pages.dev/es/" />
+    <link rel="alternate" hreflang="pt" href="https://pdf-editor.pages.dev/pt/" />
+    <link rel="alternate" hreflang="fr" href="https://pdf-editor.pages.dev/fr/" />
+    <link rel="alternate" hreflang="hi" href="https://pdf-editor.pages.dev/hi/" />
+    <link rel="alternate" hreflang="id" href="https://pdf-editor.pages.dev/id/" />
+    <link rel="alternate" hreflang="ar" href="https://pdf-editor.pages.dev/ar/" />
+    <link rel="alternate" hreflang="x-default" href="https://pdf-editor.pages.dev/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="محرِّر PDF" />
+    <meta property="og:title" content="محرِّر PDF لا يرفع ملفك أبدًا" />
+    <meta property="og:description" content="وقِّع ملف PDF، واملأ نموذجًا، وأضِف نصًّا أو غطِّه، وأصلِح الصفحات — كل ذلك داخل متصفِّحك. لا شيء يُرفَع، ولا تسجيل دخول، ولا حدّ للصفحات، ولا علامة مائية." />
+    <meta property="og:url" content="https://pdf-editor.pages.dev/ar/" />
+    <meta property="og:image" content="https://pdf-editor.pages.dev/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="وقِّع واملأ وحرِّر في متصفِّحك" />
+    <meta property="og:locale" content="ar_AR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="pt_BR" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:locale:alternate" content="hi_IN" />
+    <meta property="og:locale:alternate" content="id_ID" />
+
+    <!-- Twitter card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="محرِّر PDF لا يرفع ملفك أبدًا" />
+    <meta name="twitter:description" content="وقِّع ملف PDF، واملأ نموذجًا، وأضِف نصًّا أو غطِّه، وأصلِح الصفحات — كل ذلك داخل متصفِّحك. لا شيء يُرفَع، ولا تسجيل دخول، ولا حدّ للصفحات، ولا علامة مائية." />
+    <meta name="twitter:image" content="https://pdf-editor.pages.dev/assets/og-image.png" />
+    <meta name="twitter:image:alt" content="وقِّع واملأ وحرِّر في متصفِّحك" />
+
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+    <link rel="manifest" href="../assets/site.webmanifest" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=1b920080" />
+
+    <!--
+      The renderer is a megabyte and is needed the moment a file is opened, so
+      it is fetched at low priority during idle time rather than on demand.
+    -->
+    <link rel="modulepreload" href="../assets/vendor/pdfjs/pdf.mjs" />
+
+    <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "محرِّر PDF",
+    "alternateName": "محرِّر PDF مجاني — وقِّع واملأ النماذج وحرِّر ملفات PDF في متصفِّحك",
+    "url": "https://pdf-editor.pages.dev/ar/",
+    "description": "وقِّع ملف PDF، واملأ نموذجًا، وأضِف نصًّا أو غطِّه، وأصلِح الصفحات — كل ذلك داخل متصفِّحك. لا شيء يُرفَع، ولا تسجيل دخول، ولا حدّ للصفحات، ولا علامة مائية.",
+    "applicationCategory": "UtilitiesApplication",
+    "applicationSubCategory": "PDF editor",
+    "operatingSystem": "Any browser",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "ar",
+    "isAccessibleForFree": true,
+    "isFamilyFriendly": true,
+    "dateModified": "2026-11-21",
+    "image": "https://pdf-editor.pages.dev/assets/og-image.png",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "توقيع ملف PDF",
+      "ملء نموذج PDF",
+      "ملء نموذج PDF ممسوح ضوئيًا",
+      "إضافة نص إلى ملف PDF",
+      "تغطية نص في ملف PDF"
+    ],
+    "permissions": "none",
+    "storageRequirements": "Local browser storage only"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "inLanguage": "ar",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "هل صحيح أن ملفي لا يُرفَع؟",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "صحيح فعلًا. حمِّل هذه الصفحة، وحوِّل جهازك إلى وضع الطيران، ثم افتح ملف PDF وحرِّره — سيعمل. فشفرة التحرير تعمل في متصفِّحك، ولا يوجد خادم لإرسال ملف إليه. ويمكنك التأكُّد بنفسك من تبويب الشبكة في متصفِّحك: لا طلب واحد يحمل مستندك."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "لماذا لا يحدث شيء عندما أحاول تحرير نص ملفي؟",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "في الغالب لأن الصفحة صورة لا نص — ملف ممسوح ضوئيًا أو صورة. فلا يوجد نص فيها لتحريره، ومن ثَمّ لا يوجد ما تستطيع الأداة تحديده. وهذا المحرِّر يخبرك أيٌّ من الأسباب الثلاثة المحتملة ينطبق على ملفك، في اللوحة المجاورة للمستند، ثم يعرض عليك الطريقة التي تعمل فعلًا: وضع نصّك فوقه."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "النموذج لا يتيح لي الكتابة فيه. هل يمكن إصلاح ذلك؟",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "نعم. النموذج الذي لا تستطيع الكتابة فيه إمّا لا يحتوي حقولًا حقيقية — لأنه ممسوح ضوئيًا — أو يحتوي حقولًا لا يعرضها العارض الذي تستخدمه. وفي الحالتين يمكنك هنا وضع النص وعلامات الصح مباشرةً على الصفحة، والنتيجة لا يمكن تمييزها لمن يستلمها. وإن كان الملف يحتوي حقولًا حقيقية فهي تُسرَد بجوار المستند وتُملأ بشكل صحيح، مع إعادة بناء مظهرها حتى يُظهر كل عارض PDF إجاباتك."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "هل يستطيع من أرسِل إليه الملف تغيير إجاباتي؟",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "لا، إن تركت «ثبِّت الإجابات» مفعَّلًا، وهو الإعداد الافتراضي. فذلك يرسم إجاباتك على الصفحة بشكل دائم ويحذف النموذج، فلا يبقى شيء يمكن تحريره. وأوقِفه إن أردت أن يتمكّن المستلم من إكمال الملء."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "هل هناك حدّ للصفحات أو لحجم الملف أو لعدد مرات الاستخدام؟",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "لا. لا حدّ يومي، ولا سقف للصفحات، ولا علامة مائية، ولا تسجيل دخول. والحدّ الحقيقي الوحيد هو ذاكرة جهازك في المستندات الضخمة جدًّا، وستُحذَّر قبل أن يصبح ذلك مشكلة."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "هل يحتفظ بنسخة من مستندي؟",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "على جهازك وحده، وفقط أثناء عملك عليه، وفقط حتى لا تُفقِد إعادة تحميل غير مقصودة عملك. وتُحذَف تلقائيًا بعد يوم واحد، ويمكنك حذفها فورًا بزر «انسَ كل شيء»، ويمكنك إيقاف هذه الميزة تمامًا. ولا يُرسَل أي شيء إلى أي مكان أبدًا."
+        }
+      }
+    ]
+  }
+]
+    </script>
+
+    <!-- Theme is applied before first paint to avoid a flash of the wrong palette. -->
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('pdfedit.state.v1');
+          var pref = raw ? JSON.parse(raw).theme : 'system';
+          var dark =
+            pref === 'dark' ||
+            ((pref === 'system' || !pref) &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) {
+            document.documentElement.classList.add('dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#171a22');
+          }
+        } catch (e) {
+          /* storage blocked: the light palette is a fine default */
+        }
+      })();
+    </script>
+
+
+
+
+    <script type="application/json" id="i18n-dict">{"meta.title":"محرِّر PDF مجاني — وقِّع واملأ النماذج وحرِّر ملفات PDF في متصفِّحك","meta.description":"وقِّع ملف PDF، واملأ نموذجًا، وأضِف نصًّا أو غطِّه، وأصلِح الصفحات — كل ذلك داخل متصفِّحك. لا شيء يُرفَع، ولا تسجيل دخول، ولا حدّ للصفحات، ولا علامة مائية.","meta.ogTitle":"محرِّر PDF لا يرفع ملفك أبدًا","meta.keywords":"محرر pdf, توقيع pdf, ملء نموذج pdf, إضافة نص إلى pdf, تحرير pdf, ملء نموذج ممسوح ضوئيًا, محرر pdf بدون رفع, محرر pdf بدون إنترنت","app.name":"محرِّر PDF","app.tagline":"وقِّع واملأ وحرِّر في متصفِّحك","skip.toContent":"تخطَّ إلى المحتوى","lang.label":"اللغة","theme.system":"المظهر: حسب النظام","theme.light":"المظهر: فاتح","theme.dark":"المظهر: داكن","nav.toolsLabel":"أدوات التحرير","hero.h1":"وقِّع واملأ ملف PDF دون رفعه","hero.sub":"افتح ملف PDF، ووقِّعه، واملأ النموذج، وأصلِح رقمًا أو غطِّ سطرًا، ثم نزِّل النتيجة. كل ذلك يحدث داخل هذا التبويب — أوقِف الواي-فاي بعد تحميل الصفحة وسيظل يعمل.","hero.privacy":"ملفك لا يخرج من هذا الجهاز أبدًا","hero.noLimits":"بلا حدّ للصفحات أو الحجم","hero.noSignin":"بلا تسجيل دخول وبلا علامة مائية","storage.note":"هذا المتصفِّح يحجب التخزين المحلي، لذا لا يمكن تذكُّر إعداداتك وتوقيعاتك بين الزيارات. وكل ما عدا ذلك يعمل كالمعتاد.","drop.title":"أفلِت ملف PDF هنا","drop.hint":"أو اختر واحدًا من جهازك. يُفتَح في هذا التبويب ولا يُرسَل إلى أي مكان.","drop.choose":"اختر ملف PDF","job.sign.title":"وقِّع وأعِد الإرسال","job.sign.body":"ارسم توقيعك بإصبعك أو بالفأرة، أو اكتبه، أو صوِّر توقيعًا على ورق. يُحفَظ للمرة القادمة، ويُوضَع كخطوط متجهية حقيقية لا كصورة مشوَّشة.","job.fill.title":"املأ نموذجًا","job.fill.body":"تُكتشَف حقول النموذج الحقيقية وتُملأ بشكل صحيح، ويُعاد بناء مظهرها حتى يُظهر كل عارض إجاباتك — لا Acrobat وحده.","job.text.title":"أصلِح رقمًا أو خطأً مطبعيًا","job.text.body":"ضَع نصًّا جديدًا في أي مكان، أو غطِّ النص القديم بمستطيل بلون الورق وأعِد كتابته. عشرة خطوط مدمجة، بلا حاجة إلى تضمين أي خط.","job.scan.title":"املأ نموذجًا ممسوحًا ضوئيًا","job.scan.body":"الملف الممسوح ضوئيًا لا يحتوي حقولًا تُملأ، لذا يُقال ذلك بوضوح وتنتقل الأداة إلى وضع النص وعلامات الصح بنقرة. وهذه هي الحالة التي لا تستطيع أغلب الأدوات المجانية التعامل معها أصلًا.","restore.heading":"أكمِل من حيث توقَّفت","restore.text":"كان {name} مفتوحًا على هذا الجهاز قبل نحو {hours} ساعة، وتعديلاتك غير محفوظة.","restore.open":"أعِد فتحه","restore.discard":"احذِفه","restore.done":"تمت استعادة عملك.","restore.discarded":"حُذفت النسخة المحفوظة من هذا الجهاز.","tool.sign":"توقيع","tool.fill":"ملء","tool.text":"نص","tool.edit":"تحرير النص","hint.sign":"اختر توقيعًا أو ارسمه، ثم انقر على الصفحة في الموضع الذي تريده.","hint.fill":"املأ الحقول أدناه، أو انقر على الصفحة لوضع النص وعلامات الصح يدويًا.","hint.text":"اكتب نصّك، ثم انقر على الصفحة لوضعه. انتقل إلى وضع التغطية لإخفاء ما هو موجود.","hint.edit":"انقر أي سطر نص في الصفحة لإعادة كتابته.","sign.draw":"ارسمه","sign.padLabel":"منطقة رسم التوقيع — ارسم بإصبعك أو بالفأرة أو بقلم رقمي","sign.use":"استخدِم هذا","sign.save":"احفَظ","sign.undoStroke":"تراجَع عن الخط","sign.vectorNote":"تُحفَظ التوقيعات المرسومة كمنحنيات لا كصورة، فتبقى واضحة بأي حجم وعند الطباعة.","sign.type":"اكتبه","sign.typeLabel":"اسمك","sign.typePlaceholder":"مثال: Alex Taylor","sign.typeFace":"النمط","sign.faceCursive":"بخط اليد","sign.faceFormal":"رسمي","sign.facePlain":"بسيط","sign.upload":"صوِّره","sign.uploadHint":"وقِّع على ورقة بيضاء وصوِّرها. تُزال الورقة فلا يصل إلى الصفحة سوى الحبر.","sign.choosePhoto":"اختر صورة","sign.removeBackground":"أزِل خلفية الورق","sign.saved":"توقيعاتك المحفوظة","sign.savedEmpty":"لا شيء محفوظ بعد. التوقيعات التي تحفظها تبقى على هذا الجهاز وحده.","sign.savedNote":"محفوظة في هذا المتصفِّح، ولا تُرفَع أبدًا. يمكنك حذف أي منها في أي وقت.","sign.savedImage":"توقيع محفوظ","sign.useSaved":"استخدِم هذا التوقيع","sign.remove":"احذِف هذا التوقيع","sign.ready":"انقر الآن على الصفحة في الموضع الذي يجب أن يكون فيه التوقيع.","sign.pickFirst":"ارسم توقيعًا أو اكتبه أو اختره أولًا.","action.clear":"امحُ","action.undo":"تراجَع","action.redo":"أعِد","action.zoomIn":"تكبير","action.zoomOut":"تصغير","action.fit":"ملاءمة","action.closeFile":"إغلاق","action.save":"احفَظ وراجِع","action.download":"تنزيل","action.print":"طباعة","action.back":"أكمِل التحرير","action.gotIt":"فهمت","action.removePlacement":"احذِف هذا العنصر","form.heading":"حقول النموذج","form.count":"الحقول: {count}","form.noFields":"لا يحتوي هذا الملف على حقول قابلة للملء.","form.noFieldsHelp":"يعني ذلك عادةً أنه ملف ممسوح ضوئيًا أو أنه لم يُبنَ كنموذج من الأصل. استخدِم الصندوق أدناه لوضع النص وعلامات الصح مباشرةً على الصفحة — فالنتيجة تبدو كما هي لمن يستلمها.","form.choose":"اختر…","form.unnamed":"حقل بلا اسم","form.required":"مطلوب","form.readOnly":"للقراءة فقط","form.onPage":"صفحة {page}","form.signatureField":"هذا حقل توقيع رقمي. استخدِم أداة التوقيع لوضع توقيع مرئي بدلًا منه.","fill.manual":"ضَع يدويًا","fill.manualHint":"للملف الممسوح ضوئيًا، أو لنموذج حقوله في المواضع الخطأ. انقر على الصفحة لإسقاط هذا النص أو علامة صح حيث تريد.","fill.modeText":"نص","fill.modeCheck":"علامة صح","fill.textLabel":"ما يُوضَع","text.heading":"أضِف نصًّا أو غطِّه","text.modeAdd":"أضِف نصًّا","text.modeWhiteout":"غطِّ","text.valueLabel":"النص","text.face":"الخط","text.color":"اللون","text.size":"الحجم","text.whiteoutColor":"لون التغطية","text.whiteoutHint":"اختر لون الورق خلف النص الذي تريد إخفاءه، ثم اكتب فوقه. لاحِظ أن هذا يخفي النص القديم عن النظر لكنه لا يحذفه من الملف.","placeholder.text":"اكتب هنا","explain.heading":"ما هو هذا الملف","explain.scanned":"هذا الملف صورة لصفحة.","explain.scanned.detail":"مُسِح ضوئيًا أو صُوِّر، فلا يوجد فيه نص لتحريره — ولهذا تبدو المحرِّرات الأخرى كأنها لا تفعل شيئًا عند النقر على «تحرير». ومع ذلك يمكنك وضع نصّك وعلامات الصح وتوقيعك في أي موضع عليه.","explain.font-not-embedded":"بعض النص يستخدم خطًّا لا يحمله الملف.","explain.font-not-embedded.detail":"إعادة كتابته ستغيّر أشكال الحروف، لذا يُرفَض تحرير ذلك النص في موضعه بدلًا من استبداله بصمت. أما إضافة نص جديد وتغطية النص القديم فكلاهما يعمل كالمعتاد.","explain.subset":"النص قابل للتحرير، في حدود.","explain.subset.detail":"خطوط هذا الملف اختُصرت إلى الحروف التي يستخدمها فعلًا، لذا لا يمكن رسم حرف لا يظهر في أي موضع من المستند باستخدامها. ولا يتأثر بذلك إضافة نصّك الخاص.","explain.editable":"يحتوي هذا الملف على نص حقيقي قابل للتحرير.","explain.editable.detail":"يمكنك إضافة نص، وتغطية نص، وملء أي حقول يحتويها.","explain.fact.scannedPages":"صفحات هي صورة فقط: {count}","explain.fact.textPages":"صفحات فيها نص حقيقي: {count}","explain.fact.fontMissing":"خط واحد على الأقل مذكور بالاسم لكنه غير مُضمَّن في الملف.","explain.fact.subset":"الخطوط مختصرة، لذا تنقصها بعض الحروف.","explain.fact.hasForm":"حقول نموذج قابلة للملء وُجدت: {count}","explain.fact.noForm":"لا حقول قابلة للملء — ضَع النص يدويًا.","explain.fact.truncated":"التحليل محدود بأول {count} صفحة.","save.heading":"الحفظ","save.flatten":"ثبِّت الإجابات","save.flattenHint":"يرسم إجابات النموذج على الصفحة بشكل دائم حتى لا يستطيع المستلم تغييرها.","save.strip":"أزِل التفاصيل المخفية","save.stripHint":"يحذف اسم المؤلف واسم البرنامج والتواريخ التي كان يحملها الملف الأصلي.","save.pending":"تغييرات غير محفوظة: {count}","save.nothing":"لا شيء للحفظ بعد.","summary.heading":"ما الذي تغيَّر","summary.intro":"قبل التنزيل، هذا بالضبط ما كُتِب في الملف.","summary.pages":"الصفحات المعدَّلة","summary.fields":"الحقول المملوءة","summary.placements":"العناصر الموضوعة","summary.flattened":"الحقول المثبَّتة","summary.metadata":"التفاصيل المخفية","summary.removed":"أُزيلت","summary.kept":"أُبقيت","summary.size":"حجم الملف","summary.none":"لا شيء","reject.script":"{name}: حُفظت القيمة لكن لم يُمكن رسمها، لأن النص بـ{script} يحتاج خطًّا لا تستطيع هذه الإصدارة إضافته.","reject.tooLong":"{name}: القيمة أطول مما يسمح به الحقل ({limit} حرفًا).","reject.readOnly":"{name}: هذا الحقل للقراءة فقط ولم يُمَس.","reject.notAnOption":"{name}: هذه القيمة ليست من الخيارات التي يسمح بها هذا الحقل.","reject.other":"{name}: لم يُمكن ملء هذا الحقل.","note.reflow":"صفحة PDF لا تلفُّ النص تلقائيًا. تطويل نصٍّ لن يدفع بقية الصفحة إلى أسفل، وتقصيره لن يرفع شيئًا — فكل قطعة نص تبقى في موضعها بالضبط حيث وُضعت.","viewer.note":"انقر عنصرًا لتحديده، واسحبه لتحريكه، واسحب الزاوية لتغيير حجمه، واستخدِم مفاتيح الأسهم لإزاحته نقطةً واحدة في كل مرة.","doc.meta":"الصفحات: {pages} · {size}","unit.bytes":"{count} بايت","placement.text":"نص موضوع","placement.image":"صورة موضوعة","placement.whiteout":"مستطيل تغطية","placement.ink":"توقيع موضوع","placement.check":"علامة صح موضوعة","script.devanagari":"الهندية وغيرها من كتابات الديفاناغاري","script.arabic":"العربية","script.hebrew":"العبرية","script.cyrillic":"السيريلية","script.greek":"اليونانية","script.thai":"التايلاندية","script.han":"الصينية","script.hiragana":"اليابانية","script.katakana":"اليابانية","script.hangul":"الكورية","script.other":"هذه الكتابة","busy.opening":"يجري فتح ملفك…","busy.saving":"يجري كتابة ملفك…","busy.reading-image":"يجري قراءة الصورة…","warn.large-document":"هذا مستند كبير، لذا تُعرَض الصفحات بحدّة أقل للحفاظ على استقرار التبويب. والملف الذي تنزِّله لا يتأثر بذلك.","error.unsupported-browser":"هذا المتصفِّح تنقصه إمكانات يحتاجها المحرِّر. استخدِم إصدارًا حديثًا من Chrome أو Edge أو Firefox أو Safari.","error.empty-file":"هذا الملف فارغ.","error.not-a-pdf":"هذا ليس ملف PDF.","error.open-failed":"لم يُمكن فتح هذا الملف. قد يكون تالفًا.","error.encrypted":"هذا الملف محميّ بكلمة مرور. وإزالة كلمة المرور ليست جزءًا من هذه الإصدارة.","error.no-catalog":"هذا الملف تالف بصورة لا يمكن إصلاحها — فهرسه مفقود.","error.no-pages":"لا يحتوي هذا الملف على أي صفحات.","error.too-many-pages":"صفحات هذا الملف أكثر من أن يُفتَح بأمان.","error.place-failed":"لم يُمكن وضع ذلك على الصفحة.","error.save-failed":"لم يُمكن كتابة الملف. وتعديلاتك ما تزال موجودة، فيمكنك المحاولة مرة أخرى.","error.print-failed":"رفض هذا المتصفِّح فتح نافذة الطباعة. نزِّل الملف واطبعه من هناك.","error.restore-failed":"لم يُمكن قراءة النسخة المحفوظة، فجرى التخلي عنها.","error.signature-not-saved":"لم يُمكن حفظ هذا التوقيع — فحجمه أكبر من سعة تخزين هذا المتصفِّح. ومع ذلك يمكنك استخدامه في هذا المستند.","error.unsupported-image":"لا يستطيع هذا المتصفِّح قراءة تلك الصورة. صيغتا PNG وJPEG تعملان دائمًا؛ أما صور HEIC من iPhone فلا تعمل عادةً.","error.image-failed":"لم يُمكن قراءة تلك الصورة.","error.script-in-field":"لا يمكن في هذه الإصدارة رسم نص بـ{script} داخل حقل نموذج. فالحروف {characters} لا يوجد خط لرسمها.","error.script-in-text":"لا يمكن في هذه الإصدارة إضافة نص بـ{script}. فالحروف {characters} لا يوجد خط لرسمها.","error.startup":"تعذَّر بدء المحرِّر. وإعادة تحميل الصفحة تحلّ المشكلة عادةً.","confirm.close":"لديك تعديلات لم تُحفَظ. أتريد إغلاق هذا المستند على أي حال؟","confirm.forget":"سيحذف هذا من الجهاز توقيعاتك المحفوظة وإعداداتك وأي عمل مخزَّن. أتريد المتابعة؟","privacy.heading":"ما يبقى على جهازك","privacy.body":"يُفتَح ملفك ويُقرأ ويُعاد كتابته بواسطة شفرة تعمل في تبويب المتصفِّح هذا. لا رفع، ولا حساب، ولا نسخة على خادم — فهذا الموقع مجموعة ملفات ثابتة. والشيء الوحيد الذي يُكتب على جهازك هو إعداداتك، والتوقيعات التي تحفظها، وإن تركت الخيار مفعَّلًا، المستند الذي تحرِّره، حتى لا تُفقِد إعادة تحميل غير مقصودة عملك.","privacy.keepWork":"احفَظ العمل غير المحفوظ على هذا الجهاز","privacy.keepWorkHint":"يحفظ المستند المفتوح وتعديلاتك في هذا المتصفِّح حتى لا تفقدها إعادة تحميل أو انهيار. ويُحذَف تلقائيًا بعد يوم واحد.","privacy.forget":"انسَ كل شيء","privacy.forgotten":"حُذِف من هذا الجهاز كل ما خزَّنه هذا الموقع.","privacy.workOff":"لن يُحفَظ العمل غير المحفوظ بعد الآن، وحُذفت النسخة المخزَّنة.","a11y.opened":"فُتح {name} — الصفحات: {pages}","a11y.placed":"وُضع عنصر في الصفحة {page}","a11y.downloaded":"نُزِّل ملفك المعدَّل.","about.heading":"لماذا لا يرفع هذا المحرِّر ملفك","about.body1":"كل محرِّر PDF معروف على الإنترنت يرسل مستندك إلى خادم، ويعالجه هناك، ثم يعيده إليك. ولهذا يضعون جميعًا حدودًا لما تستطيع فعله: فكل ملف يكلّفهم وقت حساب، فتحصل على مهمتين أو ثلاث في اليوم، وحدّ للحجم، وسقف للصفحات، وعلامة مائية فوق حجم معيّن، أو جدار تسجيل دخول. وهذه الأداة لا تضع أيًّا من تلك الحدود للسبب نفسه — فليس عليها فاتورة خادم تسدِّدها، لأن العمل يحدث على جهازك أنت.","about.body2":"وهذا يهمّ أكثر ما يهمّ في المستندات التي يتوخّى الناس أشدّ الحذر بشأنها: عقد، أو عقد إيجار، أو كشف حساب بنكي، أو صورة ممسوحة لجواز سفر، أو نموذج طبي. تلك هي الملفات التي تفضِّل ألّا تسلّمها لشركة لم تقرأ سياسة الاحتفاظ بالبيانات لديها. وهنا لا يوجد ما تقرؤه — حمِّل الصفحة، وأوقِف الواي-فاي، وسيظل المحرِّر يعمل، وهو ادعاء لا تستطيع أي أداة تعتمد على خادم أن تقوله.","about.body3":"وما تحصل عليه بدلًا من الحدود: مستندات بلا حدّ، وصفحات بلا حدّ، ولا سقف للحجم سوى ما تسمح به ذاكرة جهازك، ودقة الصور محفوظة بالكامل، ولا علامة مائية، ولا حساب.","limits.heading":"ما لا تستطيعه هذه الإصدارة","limits.body":"مقولًا بوضوح، لأن معرفته في منتصف العمل أسوأ من معرفته أولًا.","limits.latin":"النص الذي تضيفه يجب أن يكون بالأبجدية اللاتينية. فالهندية والعربية وغيرها من الكتابات تحتاج تشكيل خطوط وتضمينها، وهذا غير موجود في هذه الإصدارة — والمحرِّر يكتشفها ويقول ذلك، بدلًا من كتابة صفٍّ من المربعات الفارغة.","limits.reflow":"تحرير النص الموجود في الملف أصلًا محدود بشكل متعمَّد. فصفحة PDF لا تحتوي فقرات يمكن إعادة سكبها، لذا فالخيارات الصادقة هي إضافة نص جديد وتغطية النص القديم، وكلاهما يعمل جيدًا. أما التحرير بإعادة السكب الكاملة فأمر يفعله حتى Acrobat بشكل سيّئ.","limits.esign":"وضع صورة توقيع ليس توقيعًا إلكترونيًا قابلًا للتدقيق قانونًا. وهو ما يقصده جميع الناس تقريبًا بتوقيع ملف PDF، لكنه ليس إثبات هوية بمستوى DocuSign.","limits.memory":"المستندات الضخمة محدودة بذاكرة جهازك، لا بقاعدة من هنا. وستُحذَّر قبل أن يصبح ملفٌ مشكلة، بدلًا من أن تفقد التبويب بلا تفسير.","faq.heading":"أسئلة","faq.q1":"هل صحيح أن ملفي لا يُرفَع؟","faq.a1":"صحيح فعلًا. حمِّل هذه الصفحة، وحوِّل جهازك إلى وضع الطيران، ثم افتح ملف PDF وحرِّره — سيعمل. فشفرة التحرير تعمل في متصفِّحك، ولا يوجد خادم لإرسال ملف إليه. ويمكنك التأكُّد بنفسك من تبويب الشبكة في متصفِّحك: لا طلب واحد يحمل مستندك.","faq.q2":"لماذا لا يحدث شيء عندما أحاول تحرير نص ملفي؟","faq.a2":"في الغالب لأن الصفحة صورة لا نص — ملف ممسوح ضوئيًا أو صورة. فلا يوجد نص فيها لتحريره، ومن ثَمّ لا يوجد ما تستطيع الأداة تحديده. وهذا المحرِّر يخبرك أيٌّ من الأسباب الثلاثة المحتملة ينطبق على ملفك، في اللوحة المجاورة للمستند، ثم يعرض عليك الطريقة التي تعمل فعلًا: وضع نصّك فوقه.","faq.q3":"النموذج لا يتيح لي الكتابة فيه. هل يمكن إصلاح ذلك؟","faq.a3":"نعم. النموذج الذي لا تستطيع الكتابة فيه إمّا لا يحتوي حقولًا حقيقية — لأنه ممسوح ضوئيًا — أو يحتوي حقولًا لا يعرضها العارض الذي تستخدمه. وفي الحالتين يمكنك هنا وضع النص وعلامات الصح مباشرةً على الصفحة، والنتيجة لا يمكن تمييزها لمن يستلمها. وإن كان الملف يحتوي حقولًا حقيقية فهي تُسرَد بجوار المستند وتُملأ بشكل صحيح، مع إعادة بناء مظهرها حتى يُظهر كل عارض PDF إجاباتك.","faq.q4":"هل يستطيع من أرسِل إليه الملف تغيير إجاباتي؟","faq.a4":"لا، إن تركت «ثبِّت الإجابات» مفعَّلًا، وهو الإعداد الافتراضي. فذلك يرسم إجاباتك على الصفحة بشكل دائم ويحذف النموذج، فلا يبقى شيء يمكن تحريره. وأوقِفه إن أردت أن يتمكّن المستلم من إكمال الملء.","faq.q5":"هل هناك حدّ للصفحات أو لحجم الملف أو لعدد مرات الاستخدام؟","faq.a5":"لا. لا حدّ يومي، ولا سقف للصفحات، ولا علامة مائية، ولا تسجيل دخول. والحدّ الحقيقي الوحيد هو ذاكرة جهازك في المستندات الضخمة جدًّا، وستُحذَّر قبل أن يصبح ذلك مشكلة.","faq.q6":"هل يحتفظ بنسخة من مستندي؟","faq.a6":"على جهازك وحده، وفقط أثناء عملك عليه، وفقط حتى لا تُفقِد إعادة تحميل غير مقصودة عملك. وتُحذَف تلقائيًا بعد يوم واحد، ويمكنك حذفها فورًا بزر «انسَ كل شيء»، ويمكنك إيقاف هذه الميزة تمامًا. ولا يُرسَل أي شيء إلى أي مكان أبدًا.","footer.privacy":"ملفاتك لا تخرج من جهازك أبدًا.","footer.builtWith":"موقع ثابت بلا خادم خلفي. مبنيّ بمحرِّك PDF يعمل في متصفِّحك.","footer.rights":"جميع الحقوق محفوظة.","foot.legalHeading":"معلومات الموقع","foot.copyright":"© {year} {name}","legal.privacy":"الخصوصية","legal.terms":"الشروط","legal.about":"من نحن","legal.contact":"اتصل بنا","lp.title":"{topic} — مجانًا، في متصفِّحك، دون رفع أي شيء","lp.metaDescription":"{topic} دون رفع ملفك. يعمل في متصفِّحك، بلا تسجيل دخول، وبلا حدّ للصفحات، وبلا علامة مائية. مجاني وبلا حدود.","lp.intro":"هذه الصفحة عن مهمة واحدة: {topicLower}. والمحرِّر يعمل في متصفِّحك، فلا يُرفَع مستندك أبدًا ولا سقف لعدد مرات استخدامه.","lp.howHeading":"كيف {topicLower}","lp.stepsIntro":"ثلاث خطوات، والثانية هي الوحيدة التي تحتاج شيئًا من التفكير.","lp.step1":"افتح المحرِّر واختر ملفك. يُقرأ في هذا التبويب — راقِب تبويب الشبكة إن أردت التأكُّد من أن شيئًا لا يُرسَل.","lp.step2":"أنجِز العمل: وقِّع، أو املأ، أو ضَع نصًّا، أو غطِّ شيئًا. اسحب ما تضعه لتحريكه، أو أزِحه بمفاتيح الأسهم.","lp.step3":"اضغط «احفَظ»، واقرأ ملخَّص ما تغيَّر بالضبط، ثم نزِّل الملف الجاهز.","lp.expectHeading":"ما يمكن توقُّعه","lp.tipsHeading":"جديرٌ بالمعرفة","lp.relatedHeading":"أشياء أخرى يمكنك فعلها","lp.breadcrumbTool":"محرِّر PDF","lp.ctaHeading":"افتح المحرِّر","lp.ctaBody":"بلا تسجيل دخول، وبلا رفع، وبلا حدّ للصفحات أو الحجم.","lp.cta":"ابدأ التحرير","expect.sign":"يُكتَب توقيعك في الصفحة كمنحنيات متجهية حقيقية لا كصورة ملصقة، فيبقى واضحًا بأي تكبير وعند الطباعة. ويُرسَم على الصفحة بشكل دائم، فلا يستطيع مستلم الملف سحبه من موضعه.","expect.fill":"إن كان الملف يحتوي حقول نموذج حقيقية فهي تُملأ ويُعاد بناء مظهرها، حتى يُظهر كل عارض إجاباتك لا Acrobat وحده. وإن لم يحتوِ أي حقل — وهي الحالة المعتادة في الملف الممسوح ضوئيًا — فأنت تضع النص وعلامات الصح يدويًا، والنتيجة تبدو كما هي لمن يستلمها.","expect.text":"يُكتَب النص الجديد بأحد الخطوط الأربعة عشر التي يلزم وجودها في كل قارئ PDF، فلا حاجة إلى تضمين شيء ويبقى الملف صغيرًا. وتغطية النص تخفيه عن النظر؛ ولا تحذفه من الملف.","lp.tipSign1":"تُحفَظ التوقيعات المرسومة كمنحنيات لا كصورة، ولهذا تُطبَع نظيفة بدلًا من أن تبدو كنسخة مصوَّرة.","lp.tipSign2":"احفَظ توقيعك مرة واحدة وستجده في المرة القادمة — على هذا الجهاز وحده، ولا يُرفَع أبدًا.","lp.tipSign3":"تصوير توقيع على ورق أبيض يعمل جيدًا؛ فالورق يُزال تلقائيًا ولا يصل إلى الصفحة سوى الحبر.","lp.tipFill1":"إن لم تؤدِّ الكتابة إلى شيء في العارض الذي تستخدمه عادةً، فالنموذج على الأرجح لا يحتوي حقولًا حقيقية. ضَع النص يدويًا — فلن يلاحظ المستلم فرقًا.","lp.tipFill2":"اترك «ثبِّت الإجابات» مفعَّلًا فلن يستطيع المستلم تغيير ما أدخلته. وأوقِفه إن كان عليه ملء جزء منه بعد.","lp.tipFill3":"تُرسَم إجابات النموذج هنا داخل الملف، ولا تُترَك للقارئ ليرسمها، ولهذا تظهر أيضًا في Preview وChrome وعارضات الهاتف.","lp.tipText1":"استخدِم منتقي الألوان لمطابقة لون الورق خلف النص الذي تغطّيه، ثم اكتب فوق المستطيل.","lp.tipText2":"صفحة PDF لا تلفُّ النص، فالنص الأطول لن يدفع بقية الصفحة. ضَعه في الموضع الذي يجب أن يكون فيه.","lp.tipText3":"تغطية النص تخفيه عن النظر لكنها تتركه في الملف. وفي ما هو سرّي حقًّا، لا تعتمد على مستطيل تغطية.","topic.signPdf":"توقيع ملف PDF","topic.signPdfLower":"توقيع ملف PDF","topic.signatureToPdf":"إضافة توقيع إلى ملف PDF","topic.signatureToPdfLower":"إضافة توقيع إلى ملف PDF","topic.drawSignature":"رسم توقيع على ملف PDF","topic.drawSignatureLower":"رسم توقيع على ملف PDF","topic.fillForm":"ملء نموذج PDF","topic.fillFormLower":"ملء نموذج PDF","topic.fillScanned":"ملء نموذج PDF ممسوح ضوئيًا","topic.fillScannedLower":"ملء نموذج PDF ممسوح ضوئيًا","topic.fillNonFillable":"ملء ملف PDF غير قابل للملء","topic.fillNonFillableLower":"ملء ملف PDF غير قابل للملء","topic.addText":"إضافة نص إلى ملف PDF","topic.addTextLower":"إضافة نص إلى ملف PDF","topic.editText":"تحرير نص في ملف PDF","topic.editTextLower":"تحرير نص في ملف PDF","topic.whiteout":"تغطية نص في ملف PDF","topic.whiteoutLower":"تغطية نص في ملف PDF","topic.offline":"محرِّر PDF بدون إنترنت","topic.offlineLower":"تحرير ملف PDF بدون إنترنت","topic.private":"محرِّر PDF بدون رفع","topic.privateLower":"تحرير ملف PDF دون رفعه","topic.whyCantEdit":"لماذا لا أستطيع تحرير النص في ملفي؟","topic.whyCantEditLower":"معرفة سبب عدم قدرتك على تحرير النص في ملفك","topic.whyNotFillable":"لماذا ملفي غير قابل للملء؟","topic.whyNotFillableLower":"معرفة سبب كون ملفك غير قابل للملء","edit.heading":"حرِّر نص المستند نفسه","edit.intro":"انقر سطرًا في الصفحة. الأسطر المظلَّلة يمكن إعادة كتابتها؛ أما الكهرمانية فتستخدم خطًّا لا تستطيع هذه الإصدارة إعادة ترميزه.","edit.ready":"انقر أي سطر نص في الصفحة لتغييره.","edit.scanned":"هذه الصفحة صورة، فلا يوجد نص لتحريره. استخدِم «أضِف نصًّا» لوضع نصّك فوقها.","edit.changed":"الأسطر المغيَّرة: {count}","edit.valueLabel":"النص الجديد لهذا السطر","edit.lineMeta":"صفحة {page} · {size} نقطة · {font}","edit.lineLabel":"حرِّر هذا السطر: {text}","edit.apply":"تطبيق","edit.revert":"تراجَع عن هذا السطر","edit.applied":"حُدِّث السطر.","edit.appliedMixed":"حُدِّث السطر. كان يمزج خطَّين، فأُعيد رسمه بالأول منهما.","edit.reverted":"عادت الصياغة الأصلية.","edit.note":"يُغيَّر النص داخل المستند نفسه، ولا يُغطَّى. ولا يوجد لفّ للأسطر: السطر الأطول يبقى سطرًا واحدًا.","edit.refuse.composite":"يستخدم هذا النص خطًّا تُربَط حروفه بطريقة لا تستطيع هذه الإصدارة إعادة كتابتها.","edit.refuse.subset":"لا يحتوي خط هذا الملف على {chars}. فقد اختُصر إلى الحروف التي يستخدمها المستند فعلًا.","edit.refuse.script":"لا يمكن كتابة الحروف {chars} بالخطوط المتاحة هنا.","edit.refuse.noFont":"لا يوجد لهذا النص خط يستطيع هذا المحرِّر قراءته.","edit.refuse.other":"لا يمكن تغيير هذا السطر.","summary.textEdits":"أسطر النص المغيَّرة","busy.pages":"جارٍ تحديث الصفحات…","pages.rotated":"تم تدوير الصفحة {page}.","pages.inserted":"تمت إضافة صفحة فارغة كصفحة {page}.","pages.deleted":"تم حذف الصفحة {page}.","pages.duplicated":"تم تكرار الصفحة {page}.","pages.extracted":"تم الاحتفاظ بالصفحة {page} وحذف البقية.","pages.lastPage":"يجب أن يحتوي المستند على صفحة واحدة على الأقل.","error.page-failed":"تعذّر إجراء هذا التغيير على الصفحة.","tool.unavailable":"هذه الأداة غير متوفرة في هذا الإصدار.","pages.reordered":"تم نقل الصفحة إلى الموضع {page}.","pages.hint":"اسحب صفحة لنقلها.","pages.goTo":"الانتقال إلى الصفحة {page}"}</script>
+  </head>
+
+  <body class="min-h-screen">
+    <a class="sr-only-focusable" href="#main" data-i18n="skip.toContent">تخطَّ إلى المحتوى</a>
+
+    <header class="border-b border-ink-200 bg-white/80 backdrop-blur dark:border-ink-800 dark:bg-ink-900/80">
+      <div class="mx-auto flex max-w-content flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
+        <a href="./" class="flex min-w-0 flex-1 items-center gap-2.5 no-underline" aria-label="محرِّر PDF" data-i18n-attr="aria-label:app.name">
+          <span aria-hidden="true" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-indigo-600 text-white">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v6M6 4a1 1 0 011-1" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 20.5s2-.5 3.5-2l9-9a2.1 2.1 0 00-3-3l-9 9C3 17 2.5 19 2.5 19z" />
+            </svg>
+          </span>
+          <span class="min-w-0">
+            <span class="hidden truncate text-sm font-semibold text-ink-900 dark:text-ink-50 sm:block" data-i18n="app.name">محرِّر PDF</span>
+            <span class="hidden truncate text-xs text-ink-500 dark:text-ink-400 sm:block" data-i18n="app.tagline">وقِّع واملأ وحرِّر في متصفِّحك</span>
+          </span>
+        </a>
+
+        <nav class="flex items-center gap-1" aria-label="اللغة" data-i18n-attr="aria-label:lang.label">
+          <a href="../" hreflang="en" lang="en" data-lang-link="en" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >EN<span class="sr-only"> — English</span></a>
+          <a href="../es/" hreflang="es" lang="es" data-lang-link="es" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >ES<span class="sr-only"> — Español</span></a>
+          <a href="../pt/" hreflang="pt" lang="pt" data-lang-link="pt" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >PT<span class="sr-only"> — Português</span></a>
+          <a href="../fr/" hreflang="fr" lang="fr" data-lang-link="fr" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >FR<span class="sr-only"> — Français</span></a>
+          <a href="../hi/" hreflang="hi" lang="hi" data-lang-link="hi" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >HI<span class="sr-only"> — हिन्दी</span></a>
+          <a href="../id/" hreflang="id" lang="id" data-lang-link="id" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >ID<span class="sr-only"> — Bahasa Indonesia</span></a>
+          <a href="../ar/" hreflang="ar" lang="ar" data-lang-link="ar" aria-current="page" class="rounded-lg px-2 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300" >AR<span class="sr-only"> — العربية</span></a>
+        </nav>
+
+        <button id="theme-toggle" type="button" class="btn-icon shrink-0" aria-label="المظهر: حسب النظام" title="المظهر: حسب النظام">
+          <svg data-theme-icon="system" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2M5.6 5.6l1.4 1.4m10 10l1.4 1.4M3 12h2m14 0h2M5.6 18.4l1.4-1.4m10-10l1.4-1.4" />
+            <circle cx="12" cy="12" r="3.5" />
+          </svg>
+          <svg data-theme-icon="light" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4.5" />
+            <path stroke-linecap="round" d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
+          </svg>
+          <svg data-theme-icon="dark" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" hidden>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" class="mx-auto max-w-content px-4 pb-16 pt-6 sm:px-6">
+      <!-- ===================== INTRO (no file open) ===================== -->
+      <section id="intro">
+        <h1 class="text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl" data-i18n="hero.h1">وقِّع واملأ ملف PDF دون رفعه</h1>
+        <p class="mt-3 max-w-3xl text-base text-ink-600 dark:text-ink-300" data-i18n="hero.sub">افتح ملف PDF، ووقِّعه، واملأ النموذج، وأصلِح رقمًا أو غطِّ سطرًا، ثم نزِّل النتيجة. كل ذلك يحدث داخل هذا التبويب — أوقِف الواي-فاي بعد تحميل الصفحة وسيظل يعمل.</p>
+
+        <ul class="mt-4 flex flex-wrap gap-2" role="list">
+          <li class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z" />
+            </svg>
+            <span data-i18n="hero.privacy">ملفك لا يخرج من هذا الجهاز أبدًا</span>
+          </li>
+          <li class="inline-flex items-center gap-2 rounded-full bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700 dark:bg-ink-800 dark:text-ink-200">
+            <span data-i18n="hero.noLimits">بلا حدّ للصفحات أو الحجم</span>
+          </li>
+          <li class="inline-flex items-center gap-2 rounded-full bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700 dark:bg-ink-800 dark:text-ink-200">
+            <span data-i18n="hero.noSignin">بلا تسجيل دخول وبلا علامة مائية</span>
+          </li>
+        </ul>
+
+        <p id="storage-note" hidden class="mt-3 text-xs text-amber-700 dark:text-amber-400" data-i18n="storage.note">هذا المتصفِّح يحجب التخزين المحلي، لذا لا يمكن تذكُّر إعداداتك وتوقيعاتك بين الزيارات. وكل ما عدا ذلك يعمل كالمعتاد.</p>
+        <p id="unsupported-note" hidden class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-200" data-i18n="error.unsupported-browser">{{t.error.unsupported-browser}}</p>
+
+        <!-- Work in progress found on this device -->
+        <div id="restore" hidden class="card card-pad mt-5 border-indigo-300 dark:border-indigo-700">
+          <h2 class="text-sm font-semibold" data-i18n="restore.heading">أكمِل من حيث توقَّفت</h2>
+          <p id="restore-text" class="hint mt-1"></p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button id="restore-open" type="button" class="btn-primary" data-i18n="restore.open">أعِد فتحه</button>
+            <button id="restore-discard" type="button" class="btn-secondary" data-i18n="restore.discard">احذِفه</button>
+          </div>
+        </div>
+
+        <div id="drop-zone" class="card card-pad mt-5 border-2 border-dashed transition-colors data-[dragging=true]:border-indigo-500 data-[dragging=true]:bg-indigo-50 dark:data-[dragging=true]:bg-indigo-500/10">
+          <div class="py-6 text-center">
+            <svg class="mx-auto h-10 w-10 text-ink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L8 8m4-4l4 4M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2" />
+            </svg>
+            <p class="mt-3 text-sm font-medium" data-i18n="drop.title">أفلِت ملف PDF هنا</p>
+            <p class="hint mt-1" data-i18n="drop.hint">أو اختر واحدًا من جهازك. يُفتَح في هذا التبويب ولا يُرسَل إلى أي مكان.</p>
+            <label class="btn-primary mt-4 cursor-pointer">
+              <span data-i18n="drop.choose">اختر ملف PDF</span>
+              <input id="file-input" type="file" accept="application/pdf,.pdf" class="sr-only" />
+            </label>
+          </div>
+        </div>
+
+        <section class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.sign.title">وقِّع وأعِد الإرسال</h2>
+            <p class="hint mt-1.5" data-i18n="job.sign.body">ارسم توقيعك بإصبعك أو بالفأرة، أو اكتبه، أو صوِّر توقيعًا على ورق. يُحفَظ للمرة القادمة، ويُوضَع كخطوط متجهية حقيقية لا كصورة مشوَّشة.</p>
+          </div>
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.fill.title">املأ نموذجًا</h2>
+            <p class="hint mt-1.5" data-i18n="job.fill.body">تُكتشَف حقول النموذج الحقيقية وتُملأ بشكل صحيح، ويُعاد بناء مظهرها حتى يُظهر كل عارض إجاباتك — لا Acrobat وحده.</p>
+          </div>
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.text.title">أصلِح رقمًا أو خطأً مطبعيًا</h2>
+            <p class="hint mt-1.5" data-i18n="job.text.body">ضَع نصًّا جديدًا في أي مكان، أو غطِّ النص القديم بمستطيل بلون الورق وأعِد كتابته. عشرة خطوط مدمجة، بلا حاجة إلى تضمين أي خط.</p>
+          </div>
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.scan.title">املأ نموذجًا ممسوحًا ضوئيًا</h2>
+            <p class="hint mt-1.5" data-i18n="job.scan.body">الملف الممسوح ضوئيًا لا يحتوي حقولًا تُملأ، لذا يُقال ذلك بوضوح وتنتقل الأداة إلى وضع النص وعلامات الصح بنقرة. وهذه هي الحالة التي لا تستطيع أغلب الأدوات المجانية التعامل معها أصلًا.</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ====================== WORKSPACE (file open) ==================== -->
+      <section id="workspace" hidden>
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          <div class="min-w-0 flex-1">
+            <p id="file-name" class="truncate text-sm font-semibold"></p>
+            <p id="file-meta" class="hint"></p>
+          </div>
+
+          <div class="flex items-center gap-1 rounded-xl border border-ink-200 p-1 dark:border-ink-800">
+            <button id="btn-undo" type="button" class="btn-icon-sm h-9 w-9" aria-label="تراجَع" title="تراجَع" data-i18n-attr="aria-label:action.undo,title:action.undo" disabled>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5" /><path stroke-linecap="round" stroke-linejoin="round" d="M4 9h8a6 6 0 110 12H8" /></svg>
+            </button>
+            <button id="btn-redo" type="button" class="btn-icon-sm h-9 w-9" aria-label="أعِد" title="أعِد" data-i18n-attr="aria-label:action.redo,title:action.redo" disabled>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 14l5-5-5-5" /><path stroke-linecap="round" stroke-linejoin="round" d="M20 9h-8a6 6 0 100 12h4" /></svg>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1 rounded-xl border border-ink-200 p-1 dark:border-ink-800">
+            <button id="btn-zoom-out" type="button" class="btn-icon-sm h-9 w-9" aria-label="تصغير" title="تصغير" data-i18n-attr="aria-label:action.zoomOut,title:action.zoomOut">−</button>
+            <span id="zoom-level" class="min-w-[3.5rem] text-center font-mono text-xs tabular-nums">100%</span>
+            <button id="btn-zoom-in" type="button" class="btn-icon-sm h-9 w-9" aria-label="تكبير" title="تكبير" data-i18n-attr="aria-label:action.zoomIn,title:action.zoomIn">+</button>
+            <button id="btn-zoom-fit" type="button" class="btn-icon-sm w-auto px-2 h-9" data-i18n="action.fit">ملاءمة</button>
+          </div>
+
+          <button id="btn-close" type="button" class="btn-secondary" data-i18n="action.closeFile">إغلاق</button>
+        </div>
+
+        <div class="grid gap-5 lg:grid-cols-12">
+          <!-- ---------------------- Tool palette ---------------------- -->
+          <div class="space-y-4 lg:col-span-4 xl:col-span-3">
+            <div class="card card-pad">
+              <div class="flex gap-1.5 rounded-xl bg-ink-100 p-1 dark:bg-ink-950" role="tablist" aria-label="أدوات التحرير" data-i18n-attr="aria-label:nav.toolsLabel">
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="edit" role="tab" aria-selected="true" type="button" data-i18n="tool.edit">تحرير النص</button>
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="sign" role="tab" aria-selected="false" type="button" tabindex="-1" data-i18n="tool.sign">توقيع</button>
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="fill" role="tab" aria-selected="false" type="button" tabindex="-1" data-i18n="tool.fill">ملء</button>
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="text" role="tab" aria-selected="false" type="button" tabindex="-1" data-i18n="tool.text">نص</button>
+              </div>
+              <p id="placement-hint" class="hint mt-2.5"></p>
+            </div>
+
+            <!-- Edit the document's own text -->
+            <div data-tool-panel="edit" class="space-y-4">
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="edit.heading">حرِّر نص المستند نفسه</h2>
+                <p class="hint mt-1" data-i18n="edit.intro">انقر سطرًا في الصفحة. الأسطر المظلَّلة يمكن إعادة كتابتها؛ أما الكهرمانية فتستخدم خطًّا لا تستطيع هذه الإصدارة إعادة ترميزه.</p>
+
+                <div id="edit-status" class="mt-3 rounded-xl bg-ink-100 px-3 py-2 text-sm dark:bg-ink-800"></div>
+
+                <div id="edit-active" hidden class="mt-3 border-t border-ink-200 pt-3 dark:border-ink-800">
+                  <label class="label" for="edit-value" data-i18n="edit.valueLabel">النص الجديد لهذا السطر</label>
+                  <textarea id="edit-value" class="textarea mt-1" rows="3" maxlength="2000"></textarea>
+                  <p id="edit-meta" class="hint mt-1"></p>
+                  <p id="edit-warning" hidden class="hint mt-1 text-amber-700 dark:text-amber-400"></p>
+                  <div class="mt-2 flex flex-wrap gap-2">
+                    <button id="edit-apply" type="button" class="btn-primary flex-1" data-i18n="edit.apply">تطبيق</button>
+                    <button id="edit-revert" type="button" class="btn-secondary" data-i18n="edit.revert">تراجَع عن هذا السطر</button>
+                    <button id="edit-cancel" type="button" class="btn-ghost" data-i18n="action.back">أكمِل التحرير</button>
+                  </div>
+                </div>
+
+                <p class="hint mt-3" data-i18n="edit.note">يُغيَّر النص داخل المستند نفسه، ولا يُغطَّى. ولا يوجد لفّ للأسطر: السطر الأطول يبقى سطرًا واحدًا.</p>
+              </div>
+            </div>
+
+            <!-- Sign -->
+            <div data-tool-panel="sign" class="space-y-4">
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.draw">ارسمه</h2>
+                <canvas id="sig-canvas" class="sig-pad mt-2.5" aria-label="منطقة رسم التوقيع — ارسم بإصبعك أو بالفأرة أو بقلم رقمي" data-i18n-attr="aria-label:sign.padLabel" role="img"></canvas>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button id="sig-use" type="button" class="btn-primary flex-1" disabled data-i18n="sign.use">استخدِم هذا</button>
+                  <button id="sig-save" type="button" class="btn-secondary" disabled data-i18n="sign.save">احفَظ</button>
+                  <button id="sig-undo" type="button" class="btn-ghost px-3" data-i18n="sign.undoStroke">تراجَع عن الخط</button>
+                  <button id="sig-clear" type="button" class="btn-ghost px-3" data-i18n="action.clear">امحُ</button>
+                </div>
+                <p class="hint mt-2" data-i18n="sign.vectorNote">تُحفَظ التوقيعات المرسومة كمنحنيات لا كصورة، فتبقى واضحة بأي حجم وعند الطباعة.</p>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.type">اكتبه</h2>
+                <label class="label mt-2.5" for="sig-type-text" data-i18n="sign.typeLabel">اسمك</label>
+                <input id="sig-type-text" class="input mt-1" type="text" maxlength="80" autocomplete="name" placeholder="مثال: Alex Taylor" data-i18n-attr="placeholder:sign.typePlaceholder" />
+                <label class="label mt-3" for="sig-type-face" data-i18n="sign.typeFace">النمط</label>
+                <select id="sig-type-face" class="select mt-1">
+                  <option value="cursive" data-i18n="sign.faceCursive">بخط اليد</option>
+                  <option value="formal" data-i18n="sign.faceFormal">رسمي</option>
+                  <option value="plain" data-i18n="sign.facePlain">بسيط</option>
+                </select>
+                <div id="sig-type-preview" class="mt-3 grid min-h-[3.5rem] place-items-center rounded-xl border border-ink-200 bg-white dark:border-ink-800" aria-hidden="true"></div>
+                <div class="mt-2 flex gap-2">
+                  <button id="sig-type-use" type="button" class="btn-primary flex-1" disabled data-i18n="sign.use">استخدِم هذا</button>
+                  <button id="sig-type-save" type="button" class="btn-secondary" disabled data-i18n="sign.save">احفَظ</button>
+                </div>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.upload">صوِّره</h2>
+                <p class="hint mt-1" data-i18n="sign.uploadHint">وقِّع على ورقة بيضاء وصوِّرها. تُزال الورقة فلا يصل إلى الصفحة سوى الحبر.</p>
+                <label class="btn-secondary mt-2.5 w-full cursor-pointer">
+                  <span data-i18n="sign.choosePhoto">اختر صورة</span>
+                  <input id="sig-upload" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+                </label>
+                <label class="mt-2 flex min-h-[2.5rem] cursor-pointer items-center gap-2 text-sm">
+                  <input id="sig-remove-bg" type="checkbox" class="h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+                  <span data-i18n="sign.removeBackground">أزِل خلفية الورق</span>
+                </label>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.saved">توقيعاتك المحفوظة</h2>
+                <p id="sig-saved-empty" class="hint mt-1" data-i18n="sign.savedEmpty">لا شيء محفوظ بعد. التوقيعات التي تحفظها تبقى على هذا الجهاز وحده.</p>
+                <ul id="sig-saved" class="mt-2.5 space-y-2" role="list"></ul>
+                <p class="hint mt-2" data-i18n="sign.savedNote">محفوظة في هذا المتصفِّح، ولا تُرفَع أبدًا. يمكنك حذف أي منها في أي وقت.</p>
+              </div>
+            </div>
+
+            <!-- Fill -->
+            <div data-tool-panel="fill" class="space-y-4" hidden>
+              <div class="card card-pad">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h2 class="text-sm font-semibold" data-i18n="form.heading">حقول النموذج</h2>
+                  <span id="form-count" class="hint"></span>
+                </div>
+                <div id="form-empty" hidden class="mt-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-200">
+                  <p class="font-medium" data-i18n="form.noFields">لا يحتوي هذا الملف على حقول قابلة للملء.</p>
+                  <p class="mt-1" data-i18n="form.noFieldsHelp">يعني ذلك عادةً أنه ملف ممسوح ضوئيًا أو أنه لم يُبنَ كنموذج من الأصل. استخدِم الصندوق أدناه لوضع النص وعلامات الصح مباشرةً على الصفحة — فالنتيجة تبدو كما هي لمن يستلمها.</p>
+                </div>
+                <div id="form-fields" class="mt-3 space-y-3"></div>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="fill.manual">ضَع يدويًا</h2>
+                <p class="hint mt-1" data-i18n="fill.manualHint">للملف الممسوح ضوئيًا، أو لنموذج حقوله في المواضع الخطأ. انقر على الصفحة لإسقاط هذا النص أو علامة صح حيث تريد.</p>
+                <div class="mt-2.5 flex flex-wrap gap-3">
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="fill-mode" value="text" checked class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="fill.modeText">نص</span>
+                  </label>
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="fill-mode" value="check" class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="fill.modeCheck">علامة صح</span>
+                  </label>
+                </div>
+                <label class="label mt-3" for="fill-text" data-i18n="fill.textLabel">ما يُوضَع</label>
+                <input id="fill-text" class="input mt-1" type="text" maxlength="300" placeholder="اكتب هنا" data-i18n-attr="placeholder:placeholder.text" />
+              </div>
+            </div>
+
+            <!-- Text -->
+            <div data-tool-panel="text" class="space-y-4" hidden>
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="text.heading">أضِف نصًّا أو غطِّه</h2>
+                <div class="mt-2.5 flex flex-wrap gap-3">
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="text-mode" value="add" checked class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="text.modeAdd">أضِف نصًّا</span>
+                  </label>
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="text-mode" value="whiteout" class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="text.modeWhiteout">غطِّ</span>
+                  </label>
+                </div>
+
+                <label class="label mt-3" for="text-value" data-i18n="text.valueLabel">النص</label>
+                <textarea id="text-value" class="textarea mt-1" rows="2" maxlength="2000" placeholder="اكتب هنا" data-i18n-attr="placeholder:placeholder.text"></textarea>
+
+                <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label class="label" for="text-face" data-i18n="text.face">الخط</label>
+                    <select id="text-face" class="select mt-1"></select>
+                  </div>
+                  <div>
+                    <label class="label" for="text-color" data-i18n="text.color">اللون</label>
+                    <input id="text-color" type="color" class="mt-1 h-11 w-full cursor-pointer rounded-xl border border-ink-300 bg-white p-1 dark:border-ink-700 dark:bg-ink-900" value="#101010" />
+                  </div>
+                </div>
+
+                <label class="label mt-3" for="text-size">
+                  <span data-i18n="text.size">الحجم</span>
+                  <span id="text-size-value" class="font-mono">12 pt</span>
+                </label>
+                <input id="text-size" class="mt-2 w-full accent-indigo-600" type="range" min="6" max="48" step="1" value="12" />
+
+                <label class="label mt-3" for="whiteout-color" data-i18n="text.whiteoutColor">لون التغطية</label>
+                <input id="whiteout-color" type="color" class="mt-1 h-11 w-full cursor-pointer rounded-xl border border-ink-300 bg-white p-1 dark:border-ink-700 dark:bg-ink-900" value="#ffffff" />
+                <p class="hint mt-1.5" data-i18n="text.whiteoutHint">اختر لون الورق خلف النص الذي تريد إخفاءه، ثم اكتب فوقه. لاحِظ أن هذا يخفي النص القديم عن النظر لكنه لا يحذفه من الملف.</p>
+              </div>
+            </div>
+
+            <!-- Explain why -->
+            <div id="explain" hidden class="card card-pad">
+              <h2 class="text-sm font-semibold" data-i18n="explain.heading">ما هو هذا الملف</h2>
+              <p id="explain-verdict" class="mt-1.5 text-sm font-medium"></p>
+              <p id="explain-detail" class="hint mt-1"></p>
+              <ul id="explain-facts" class="hint mt-2.5 list-disc space-y-1 ps-4" role="list"></ul>
+            </div>
+
+            <!-- Save -->
+            <div class="card card-pad lg:sticky lg:bottom-4">
+              <h2 class="text-sm font-semibold" data-i18n="save.heading">الحفظ</h2>
+
+              <label class="mt-2.5 flex min-h-[2.75rem] cursor-pointer items-start gap-2 text-sm">
+                <input id="opt-flatten" type="checkbox" class="mt-1 h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+                <span>
+                  <span class="font-medium" data-i18n="save.flatten">ثبِّت الإجابات</span>
+                  <span class="hint block" data-i18n="save.flattenHint">يرسم إجابات النموذج على الصفحة بشكل دائم حتى لا يستطيع المستلم تغييرها.</span>
+                </span>
+              </label>
+              <label class="flex min-h-[2.75rem] cursor-pointer items-start gap-2 text-sm">
+                <input id="opt-strip" type="checkbox" class="mt-1 h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+                <span>
+                  <span class="font-medium" data-i18n="save.strip">أزِل التفاصيل المخفية</span>
+                  <span class="hint block" data-i18n="save.stripHint">يحذف اسم المؤلف واسم البرنامج والتواريخ التي كان يحملها الملف الأصلي.</span>
+                </span>
+              </label>
+
+              <button id="btn-save" type="button" class="btn-primary mt-3 w-full" data-disable-when-busy data-track="save" disabled data-i18n="action.save">احفَظ وراجِع</button>
+              <p id="save-hint" class="hint mt-2"></p>
+            </div>
+          </div>
+
+          <!-- ---------------------- The document ---------------------- -->
+          <div class="relative lg:col-span-8 xl:col-span-9">
+            <div id="reflow-note" hidden class="mb-3 rounded-xl border border-indigo-300 bg-indigo-50 p-3 text-sm text-indigo-900 dark:border-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-200">
+              <p data-i18n="note.reflow">صفحة PDF لا تلفُّ النص تلقائيًا. تطويل نصٍّ لن يدفع بقية الصفحة إلى أسفل، وتقصيره لن يرفع شيئًا — فكل قطعة نص تبقى في موضعها بالضبط حيث وُضعت.</p>
+              <button id="reflow-dismiss" type="button" class="btn-ghost mt-1.5 px-2 py-1 text-xs" data-i18n="action.gotIt">فهمت</button>
+            </div>
+
+            <div id="viewer-scroll" data-viewer-scroll class="relative max-h-[78vh] overflow-auto rounded-2xl border border-ink-200 bg-ink-100 p-4 dark:border-ink-800 dark:bg-ink-950">
+              <div id="pages" class="flex flex-col items-center"></div>
+
+              <div id="busy" hidden class="busy-curtain">
+                <span class="spinner" aria-hidden="true"></span>
+                <p id="busy-label" class="text-sm font-medium"></p>
+              </div>
+            </div>
+
+            <p class="hint mt-2" data-i18n="viewer.note">انقر عنصرًا لتحديده، واسحبه لتحريكه، واسحب الزاوية لتغيير حجمه، واستخدِم مفاتيح الأسهم لإزاحته نقطةً واحدة في كل مرة.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================= CONTENT ========================== -->
+      <section class="mt-12 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="about.heading">لماذا لا يرفع هذا المحرِّر ملفك</h2>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="about.body1">كل محرِّر PDF معروف على الإنترنت يرسل مستندك إلى خادم، ويعالجه هناك، ثم يعيده إليك. ولهذا يضعون جميعًا حدودًا لما تستطيع فعله: فكل ملف يكلّفهم وقت حساب، فتحصل على مهمتين أو ثلاث في اليوم، وحدّ للحجم، وسقف للصفحات، وعلامة مائية فوق حجم معيّن، أو جدار تسجيل دخول. وهذه الأداة لا تضع أيًّا من تلك الحدود للسبب نفسه — فليس عليها فاتورة خادم تسدِّدها، لأن العمل يحدث على جهازك أنت.</p>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="about.body2">وهذا يهمّ أكثر ما يهمّ في المستندات التي يتوخّى الناس أشدّ الحذر بشأنها: عقد، أو عقد إيجار، أو كشف حساب بنكي، أو صورة ممسوحة لجواز سفر، أو نموذج طبي. تلك هي الملفات التي تفضِّل ألّا تسلّمها لشركة لم تقرأ سياسة الاحتفاظ بالبيانات لديها. وهنا لا يوجد ما تقرؤه — حمِّل الصفحة، وأوقِف الواي-فاي، وسيظل المحرِّر يعمل، وهو ادعاء لا تستطيع أي أداة تعتمد على خادم أن تقوله.</p>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="about.body3">وما تحصل عليه بدلًا من الحدود: مستندات بلا حدّ، وصفحات بلا حدّ، ولا سقف للحجم سوى ما تسمح به ذاكرة جهازك، ودقة الصور محفوظة بالكامل، ولا علامة مائية، ولا حساب.</p>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="limits.heading">ما لا تستطيعه هذه الإصدارة</h2>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="limits.body">مقولًا بوضوح، لأن معرفته في منتصف العمل أسوأ من معرفته أولًا.</p>
+        <ul class="mt-3 list-disc space-y-1.5 ps-5 text-ink-600 dark:text-ink-300" role="list">
+          <li data-i18n="limits.latin">النص الذي تضيفه يجب أن يكون بالأبجدية اللاتينية. فالهندية والعربية وغيرها من الكتابات تحتاج تشكيل خطوط وتضمينها، وهذا غير موجود في هذه الإصدارة — والمحرِّر يكتشفها ويقول ذلك، بدلًا من كتابة صفٍّ من المربعات الفارغة.</li>
+          <li data-i18n="limits.reflow">تحرير النص الموجود في الملف أصلًا محدود بشكل متعمَّد. فصفحة PDF لا تحتوي فقرات يمكن إعادة سكبها، لذا فالخيارات الصادقة هي إضافة نص جديد وتغطية النص القديم، وكلاهما يعمل جيدًا. أما التحرير بإعادة السكب الكاملة فأمر يفعله حتى Acrobat بشكل سيّئ.</li>
+          <li data-i18n="limits.esign">وضع صورة توقيع ليس توقيعًا إلكترونيًا قابلًا للتدقيق قانونًا. وهو ما يقصده جميع الناس تقريبًا بتوقيع ملف PDF، لكنه ليس إثبات هوية بمستوى DocuSign.</li>
+          <li data-i18n="limits.memory">المستندات الضخمة محدودة بذاكرة جهازك، لا بقاعدة من هنا. وستُحذَّر قبل أن يصبح ملفٌ مشكلة، بدلًا من أن تفقد التبويب بلا تفسير.</li>
+        </ul>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="lp.relatedHeading">أشياء أخرى يمكنك فعلها</h2>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <a class="chip no-underline" href="./sign-pdf/">توقيع ملف PDF</a>
+          <a class="chip no-underline" href="./add-signature-to-pdf/">إضافة توقيع إلى ملف PDF</a>
+          <a class="chip no-underline" href="./draw-signature-on-pdf/">رسم توقيع على ملف PDF</a>
+          <a class="chip no-underline" href="./fill-pdf-form/">ملء نموذج PDF</a>
+          <a class="chip no-underline" href="./fill-scanned-pdf-form/">ملء نموذج PDF ممسوح ضوئيًا</a>
+          <a class="chip no-underline" href="./fill-non-fillable-pdf/">ملء ملف PDF غير قابل للملء</a>
+          <a class="chip no-underline" href="./add-text-to-pdf/">إضافة نص إلى ملف PDF</a>
+          <a class="chip no-underline" href="./edit-pdf-text/">تحرير نص في ملف PDF</a>
+          <a class="chip no-underline" href="./white-out-text-in-pdf/">تغطية نص في ملف PDF</a>
+          <a class="chip no-underline" href="./offline-pdf-editor/">محرِّر PDF بدون إنترنت</a>
+          <a class="chip no-underline" href="./pdf-editor-no-upload/">محرِّر PDF بدون رفع</a>
+          <a class="chip no-underline" href="./why-cant-i-edit-text-in-my-pdf/">لماذا لا أستطيع تحرير النص في ملفي؟</a>
+          <a class="chip no-underline" href="./why-is-my-pdf-not-fillable/">لماذا ملفي غير قابل للملء؟</a>
+        </div>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="faq.heading">أسئلة</h2>
+        <div class="mt-4 space-y-2">
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q1">هل صحيح أن ملفي لا يُرفَع؟</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a1">صحيح فعلًا. حمِّل هذه الصفحة، وحوِّل جهازك إلى وضع الطيران، ثم افتح ملف PDF وحرِّره — سيعمل. فشفرة التحرير تعمل في متصفِّحك، ولا يوجد خادم لإرسال ملف إليه. ويمكنك التأكُّد بنفسك من تبويب الشبكة في متصفِّحك: لا طلب واحد يحمل مستندك.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q2">لماذا لا يحدث شيء عندما أحاول تحرير نص ملفي؟</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a2">في الغالب لأن الصفحة صورة لا نص — ملف ممسوح ضوئيًا أو صورة. فلا يوجد نص فيها لتحريره، ومن ثَمّ لا يوجد ما تستطيع الأداة تحديده. وهذا المحرِّر يخبرك أيٌّ من الأسباب الثلاثة المحتملة ينطبق على ملفك، في اللوحة المجاورة للمستند، ثم يعرض عليك الطريقة التي تعمل فعلًا: وضع نصّك فوقه.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q3">النموذج لا يتيح لي الكتابة فيه. هل يمكن إصلاح ذلك؟</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a3">نعم. النموذج الذي لا تستطيع الكتابة فيه إمّا لا يحتوي حقولًا حقيقية — لأنه ممسوح ضوئيًا — أو يحتوي حقولًا لا يعرضها العارض الذي تستخدمه. وفي الحالتين يمكنك هنا وضع النص وعلامات الصح مباشرةً على الصفحة، والنتيجة لا يمكن تمييزها لمن يستلمها. وإن كان الملف يحتوي حقولًا حقيقية فهي تُسرَد بجوار المستند وتُملأ بشكل صحيح، مع إعادة بناء مظهرها حتى يُظهر كل عارض PDF إجاباتك.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q4">هل يستطيع من أرسِل إليه الملف تغيير إجاباتي؟</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a4">لا، إن تركت «ثبِّت الإجابات» مفعَّلًا، وهو الإعداد الافتراضي. فذلك يرسم إجاباتك على الصفحة بشكل دائم ويحذف النموذج، فلا يبقى شيء يمكن تحريره. وأوقِفه إن أردت أن يتمكّن المستلم من إكمال الملء.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q5">هل هناك حدّ للصفحات أو لحجم الملف أو لعدد مرات الاستخدام؟</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a5">لا. لا حدّ يومي، ولا سقف للصفحات، ولا علامة مائية، ولا تسجيل دخول. والحدّ الحقيقي الوحيد هو ذاكرة جهازك في المستندات الضخمة جدًّا، وستُحذَّر قبل أن يصبح ذلك مشكلة.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q6">هل يحتفظ بنسخة من مستندي؟</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a6">على جهازك وحده، وفقط أثناء عملك عليه، وفقط حتى لا تُفقِد إعادة تحميل غير مقصودة عملك. وتُحذَف تلقائيًا بعد يوم واحد، ويمكنك حذفها فورًا بزر «انسَ كل شيء»، ويمكنك إيقاف هذه الميزة تمامًا. ولا يُرسَل أي شيء إلى أي مكان أبدًا.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="privacy.heading">ما يبقى على جهازك</h2>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="privacy.body">يُفتَح ملفك ويُقرأ ويُعاد كتابته بواسطة شفرة تعمل في تبويب المتصفِّح هذا. لا رفع، ولا حساب، ولا نسخة على خادم — فهذا الموقع مجموعة ملفات ثابتة. والشيء الوحيد الذي يُكتب على جهازك هو إعداداتك، والتوقيعات التي تحفظها، وإن تركت الخيار مفعَّلًا، المستند الذي تحرِّره، حتى لا تُفقِد إعادة تحميل غير مقصودة عملك.</p>
+        <div class="card card-pad mt-4">
+          <label class="flex min-h-[2.75rem] cursor-pointer items-start gap-2 text-sm">
+            <input id="opt-keep-work" type="checkbox" class="mt-1 h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+            <span>
+              <span class="font-medium" data-i18n="privacy.keepWork">احفَظ العمل غير المحفوظ على هذا الجهاز</span>
+              <span class="hint block" data-i18n="privacy.keepWorkHint">يحفظ المستند المفتوح وتعديلاتك في هذا المتصفِّح حتى لا تفقدها إعادة تحميل أو انهيار. ويُحذَف تلقائيًا بعد يوم واحد.</span>
+            </span>
+          </label>
+          <button id="btn-forget" type="button" class="btn-secondary mt-3" data-i18n="privacy.forget">انسَ كل شيء</button>
+        </div>
+      </section>
+
+      <noscript>
+        <p class="mt-8 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          This editor needs JavaScript, because your PDF is opened and edited in
+          this browser rather than on a server. The guide pages linked above
+          work without it.
+        </p>
+      </noscript>
+    </main>
+
+    <!-- What changed, shown before the file is handed over -->
+    <dialog id="summary-dialog" class="card w-[min(92vw,30rem)] p-0 backdrop:bg-ink-950/50">
+      <div class="card-pad">
+        <h2 class="text-base font-semibold" data-i18n="summary.heading">ما الذي تغيَّر</h2>
+        <p class="hint mt-1" data-i18n="summary.intro">قبل التنزيل، هذا بالضبط ما كُتِب في الملف.</p>
+
+        <dl id="summary-list" class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-ink-200 pt-3 dark:border-ink-800"></dl>
+
+        <ul id="summary-warnings" hidden class="mt-3 list-disc space-y-1 rounded-xl border border-amber-300 bg-amber-50 p-3 ps-7 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-200" role="list"></ul>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button id="btn-download" type="button" class="btn-primary flex-1" data-track="download" data-i18n="action.download">تنزيل</button>
+          <button id="btn-print" type="button" class="btn-secondary" data-i18n="action.print">طباعة</button>
+          <button id="summary-close" type="button" class="btn-ghost" data-i18n="action.back">أكمِل التحرير</button>
+        </div>
+      </div>
+    </dialog>
+
+    <footer class="border-t border-ink-200 bg-white py-8 dark:border-ink-800 dark:bg-ink-900">
+      <div class="mx-auto max-w-content px-4 sm:px-6">
+        <p class="text-sm font-medium" data-i18n="footer.privacy">ملفاتك لا تخرج من جهازك أبدًا.</p>
+        <p class="hint mt-1" data-i18n="footer.builtWith">موقع ثابت بلا خادم خلفي. مبنيّ بمحرِّك PDF يعمل في متصفِّحك.</p>
+        <nav class="mt-4 border-t border-ink-200 pt-4 dark:border-ink-800" aria-label="معلومات الموقع">
+          <p class="text-sm font-medium">معلومات الموقع</p>
+          <ul class="hint mt-2 flex flex-wrap gap-x-4 gap-y-1" role="list">
+            <li><a class="link" href="./privacy/">الخصوصية</a></li>
+            <li><a class="link" href="./terms/">الشروط</a></li>
+            <li><a class="link" href="./about/">من نحن</a></li>
+            <li><a class="link" href="./contact/">اتصل بنا</a></li>
+          </ul>
+        </nav>
+        <p class="hint mt-4 border-t border-ink-200 pt-4 dark:border-ink-800">
+          <span aria-hidden="true">©</span>
+          <span id="copyright-year">2026</span>
+          <span data-i18n="app.name">محرِّر PDF</span>
+          · <span data-i18n="footer.rights">جميع الحقوق محفوظة.</span>
+        </p>
+      </div>
+    </footer>
+
+    <div id="toast" hidden role="status" class="fixed bottom-4 left-1/2 z-50 max-w-[92vw] -translate-x-1/2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg dark:bg-ink-50 dark:text-ink-900"></div>
+    <div id="live-region" class="sr-only" role="status" aria-live="polite"></div>
+
+    <script>
+      // Keeps the copyright current without a rebuild each January.
+      (function () {
+        var node = document.getElementById('copyright-year');
+        var year = String(new Date().getFullYear());
+        if (node && node.textContent !== year) node.textContent = year;
+      })();
+    </script>
+
+    <script type="module" src="../assets/js/app.js"></script>
+  </body>
+</html>

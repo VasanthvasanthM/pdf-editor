@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="{{LANG}}" dir="{{DIR}}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{PAGE_TITLE}}</title>
+    <meta name="description" content="{{PAGE_DESCRIPTION}}" />
+    <link rel="canonical" href="{{CANONICAL}}" />
+{{HREFLANG_TAGS}}
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="{{PAGE_TITLE}}" />
+    <meta property="og:description" content="{{PAGE_DESCRIPTION}}" />
+    <meta property="og:url" content="{{CANONICAL}}" />
+    <meta property="og:image" content="{{SITE_URL}}/assets/og/cover.png" />
+    <meta property="og:locale" content="{{OG_LOCALE}}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="{{ASSET_BASE}}/icon/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="{{ASSET_BASE}}/css/app.css?v={{CSS_V}}" />
+    <script type="application/ld+json">{{JSON_LD}}</script>
+{{GA4}}
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('pdfkit.state.v1');
+          var pref = raw ? JSON.parse(raw).theme : 'system';
+          var dark =
+            pref === 'dark' ||
+            ((pref === 'system' || !pref) &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) {
+            document.documentElement.classList.add('dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#171a22');
+          }
+        } catch (e) {
+          /* storage blocked: the light palette is a fine default */
+        }
+      })();
+    </script>
+  </head>
+  <body class="legal-page">
+    <header class="legal-head">
+      <a class="legal-home" href="{{HOME_HREF}}">{{SITE_NAME}}</a>
+      <nav class="legal-nav" aria-label="{{SECTION_LABEL}}">
+{{LEGAL_NAV}}
+      </nav>
+    </header>
+
+    <main class="legal-main">
+      <h1>{{PAGE_H1}}</h1>
+{{PAGE_BODY}}
+      <p class="legal-back"><a href="{{HOME_HREF}}">{{BACK_LABEL}}</a></p>
+    </main>
+
+    <footer class="legal-foot">
+      <p>{{COPYRIGHT}}</p>
+      <ul class="legal-langs">
+{{LANG_LINKS}}
+      </ul>
+    </footer>
+  </body>
+</html>

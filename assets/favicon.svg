@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="PDF compress and merge">
+  <rect width="64" height="64" rx="14" fill="#4f46e5" />
+  <path d="M20 12h16l10 10v30a2 2 0 01-2 2H20a2 2 0 01-2-2V14a2 2 0 012-2z" fill="#ffffff" />
+  <path d="M36 12l10 10H38a2 2 0 01-2-2z" fill="#c7d2fe" />
+  <path d="M32 28v12m0 0l-5-5m5 5l5-5" fill="none" stroke="#4f46e5" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="24" y="44" width="16" height="3.5" rx="1.75" fill="#4f46e5" />
+</svg>

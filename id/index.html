@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="id" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Editor PDF Gratis — Tanda tangani, isi formulir, dan edit PDF di peramban</title>
+    <meta name="description" content="Tanda tangani PDF, isi formulir, tambah atau tutup teks, dan perbaiki halaman — semuanya di dalam peramban Anda. Tidak ada yang diunggah, tanpa pendaftaran, tanpa batas halaman, dan tanpa watermark." />
+    <meta name="keywords" content="editor pdf, tanda tangan pdf, isi formulir pdf, tambah teks ke pdf, edit pdf, isi formulir hasil pindai, editor pdf tanpa unggah, editor pdf offline" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#f6f7f9" />
+    <meta name="color-scheme" content="light dark" />
+
+    <link rel="canonical" href="https://pdf-editor.pages.dev/id/" />
+    <link rel="alternate" hreflang="en" href="https://pdf-editor.pages.dev/" />
+    <link rel="alternate" hreflang="es" href="https://pdf-editor.pages.dev/es/" />
+    <link rel="alternate" hreflang="pt" href="https://pdf-editor.pages.dev/pt/" />
+    <link rel="alternate" hreflang="fr" href="https://pdf-editor.pages.dev/fr/" />
+    <link rel="alternate" hreflang="hi" href="https://pdf-editor.pages.dev/hi/" />
+    <link rel="alternate" hreflang="id" href="https://pdf-editor.pages.dev/id/" />
+    <link rel="alternate" hreflang="ar" href="https://pdf-editor.pages.dev/ar/" />
+    <link rel="alternate" hreflang="x-default" href="https://pdf-editor.pages.dev/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Editor PDF" />
+    <meta property="og:title" content="Editor PDF yang tidak pernah mengunggah berkas Anda" />
+    <meta property="og:description" content="Tanda tangani PDF, isi formulir, tambah atau tutup teks, dan perbaiki halaman — semuanya di dalam peramban Anda. Tidak ada yang diunggah, tanpa pendaftaran, tanpa batas halaman, dan tanpa watermark." />
+    <meta property="og:url" content="https://pdf-editor.pages.dev/id/" />
+    <meta property="og:image" content="https://pdf-editor.pages.dev/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Tanda tangani, isi, dan edit di peramban Anda" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="pt_BR" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:locale:alternate" content="hi_IN" />
+    <meta property="og:locale:alternate" content="ar_AR" />
+
+    <!-- Twitter card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Editor PDF yang tidak pernah mengunggah berkas Anda" />
+    <meta name="twitter:description" content="Tanda tangani PDF, isi formulir, tambah atau tutup teks, dan perbaiki halaman — semuanya di dalam peramban Anda. Tidak ada yang diunggah, tanpa pendaftaran, tanpa batas halaman, dan tanpa watermark." />
+    <meta name="twitter:image" content="https://pdf-editor.pages.dev/assets/og-image.png" />
+    <meta name="twitter:image:alt" content="Tanda tangani, isi, dan edit di peramban Anda" />
+
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+    <link rel="manifest" href="../assets/site.webmanifest" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=1b920080" />
+
+    <!--
+      The renderer is a megabyte and is needed the moment a file is opened, so
+      it is fetched at low priority during idle time rather than on demand.
+    -->
+    <link rel="modulepreload" href="../assets/vendor/pdfjs/pdf.mjs" />
+
+    <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Editor PDF",
+    "alternateName": "Editor PDF Gratis — Tanda tangani, isi formulir, dan edit PDF di peramban",
+    "url": "https://pdf-editor.pages.dev/id/",
+    "description": "Tanda tangani PDF, isi formulir, tambah atau tutup teks, dan perbaiki halaman — semuanya di dalam peramban Anda. Tidak ada yang diunggah, tanpa pendaftaran, tanpa batas halaman, dan tanpa watermark.",
+    "applicationCategory": "UtilitiesApplication",
+    "applicationSubCategory": "PDF editor",
+    "operatingSystem": "Any browser",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "id",
+    "isAccessibleForFree": true,
+    "isFamilyFriendly": true,
+    "dateModified": "2026-11-21",
+    "image": "https://pdf-editor.pages.dev/assets/og-image.png",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "Tanda tangani PDF",
+      "Isi formulir PDF",
+      "Isi formulir PDF hasil pindai",
+      "Tambahkan teks ke PDF",
+      "Tutup teks di PDF"
+    ],
+    "permissions": "none",
+    "storageRequirements": "Local browser storage only"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "inLanguage": "id",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Apakah berkas saya benar-benar tidak diunggah?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Benar-benar. Muat halaman ini, ubah perangkat Anda ke mode pesawat, lalu buka dan edit sebuah PDF — berhasil. Kode pengeditan berjalan di peramban Anda, dan tidak ada server untuk mengirim berkas. Anda bisa memastikannya sendiri di tab jaringan peramban: tidak ada permintaan yang membawa dokumen Anda."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Mengapa tidak terjadi apa-apa saat saya mencoba mengedit teks di PDF saya?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Hampir selalu karena halamannya berupa gambar, bukan teks — hasil pindai atau foto. Tidak ada teks di dalamnya untuk diedit, jadi tidak ada yang bisa dipilih alat ini. Editor ini memberi tahu Anda mana dari tiga kemungkinan alasan yang berlaku untuk berkas Anda, di panel di samping dokumen, lalu menawarkan pendekatan yang memang bekerja: menempatkan teks Anda sendiri di atasnya."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Formulirnya tidak bisa saya ketik. Bisa diatasi?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Bisa. Formulir yang tidak bisa diketik entah tidak punya kolom sungguhan — karena hasil pindai — atau punya kolom yang tidak ditampilkan pembaca PDF Anda. Keduanya bisa diatasi di sini dengan menempatkan teks dan tanda centang langsung di halaman, dan hasilnya tidak bisa dibedakan oleh penerimanya. Kalau berkasnya memang punya kolom sungguhan, kolom itu didaftar di samping dokumen dan diisi dengan benar, dengan tampilannya dibangun ulang supaya setiap pembaca PDF menampilkan jawaban Anda."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Bisakah orang yang saya kirimi mengubah jawaban saya?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Tidak, kalau Anda membiarkan “Kunci jawabannya” menyala, yang merupakan pengaturan bawaan. Itu menggambar jawaban Anda secara permanen ke halaman dan menghapus formulirnya, jadi tidak ada lagi yang bisa diedit. Matikan kalau Anda ingin penerimanya masih bisa melanjutkan pengisian."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Apakah ada batas halaman, ukuran berkas, atau berapa kali saya boleh memakainya?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Tidak. Tanpa batas harian, tanpa pagu halaman, tanpa watermark, dan tanpa pendaftaran. Satu-satunya batas nyata adalah memori perangkat Anda sendiri pada dokumen yang sangat besar, dan Anda diperingatkan sebelum itu menjadi masalah."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Apakah alat ini menyimpan salinan dokumen saya?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Hanya di perangkat Anda sendiri, hanya selama Anda sedang mengerjakannya, dan hanya supaya penyegaran yang tidak disengaja tidak menghancurkan pekerjaan Anda. Salinan itu terhapus otomatis setelah satu hari, Anda bisa menghapusnya seketika dengan tombol “Lupakan semuanya”, dan Anda bisa mematikan fitur ini sepenuhnya. Tidak ada apa pun yang pernah dikirim ke mana pun."
+        }
+      }
+    ]
+  }
+]
+    </script>
+
+    <!-- Theme is applied before first paint to avoid a flash of the wrong palette. -->
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('pdfedit.state.v1');
+          var pref = raw ? JSON.parse(raw).theme : 'system';
+          var dark =
+            pref === 'dark' ||
+            ((pref === 'system' || !pref) &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) {
+            document.documentElement.classList.add('dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#171a22');
+          }
+        } catch (e) {
+          /* storage blocked: the light palette is a fine default */
+        }
+      })();
+    </script>
+
+
+
+
+    <script type="application/json" id="i18n-dict">{"meta.title":"Editor PDF Gratis — Tanda tangani, isi formulir, dan edit PDF di peramban","meta.description":"Tanda tangani PDF, isi formulir, tambah atau tutup teks, dan perbaiki halaman — semuanya di dalam peramban Anda. Tidak ada yang diunggah, tanpa pendaftaran, tanpa batas halaman, dan tanpa watermark.","meta.ogTitle":"Editor PDF yang tidak pernah mengunggah berkas Anda","meta.keywords":"editor pdf, tanda tangan pdf, isi formulir pdf, tambah teks ke pdf, edit pdf, isi formulir hasil pindai, editor pdf tanpa unggah, editor pdf offline","app.name":"Editor PDF","app.tagline":"Tanda tangani, isi, dan edit di peramban Anda","skip.toContent":"Lewati ke konten","lang.label":"Bahasa","theme.system":"Tema: ikuti sistem","theme.light":"Tema: terang","theme.dark":"Tema: gelap","nav.toolsLabel":"Alat pengeditan","hero.h1":"Tanda tangani dan isi PDF tanpa mengunggahnya","hero.sub":"Buka PDF, tanda tangani, isi formulirnya, perbaiki satu angka atau tutup satu baris, lalu unduh hasilnya. Semuanya terjadi di tab ini — matikan wi-fi setelah halaman termuat dan alat ini tetap bekerja.","hero.privacy":"Berkas Anda tidak pernah keluar dari perangkat ini","hero.noLimits":"Tanpa batas halaman atau ukuran","hero.noSignin":"Tanpa pendaftaran, tanpa watermark","storage.note":"Peramban ini memblokir penyimpanan lokal, jadi pengaturan dan tanda tangan Anda tidak bisa diingat antar kunjungan. Semua yang lain berjalan normal.","drop.title":"Letakkan PDF di sini","drop.hint":"Atau pilih satu dari perangkat Anda. Berkas dibuka di tab ini dan tidak pernah dikirim ke mana pun.","drop.choose":"Pilih PDF","job.sign.title":"Tanda tangani dan kirim balik","job.sign.body":"Gambar tanda tangan Anda dengan jari atau tetikus, ketik, atau foto tanda tangan di kertas. Disimpan untuk lain kali, dan ditempatkan sebagai goresan vektor sungguhan, bukan gambar yang kabur.","job.fill.title":"Isi formulir","job.fill.body":"Kolom formulir yang sebenarnya dikenali dan diisi dengan benar, dengan tampilannya dibangun ulang supaya setiap pembaca PDF menampilkan jawaban Anda — bukan hanya Acrobat.","job.text.title":"Perbaiki angka atau salah ketik","job.text.body":"Tempatkan teks baru di mana saja, atau tutup teks lama dengan blok berwarna serupa lalu tulis ulang. Sepuluh fon bawaan, tanpa perlu menyematkan apa pun.","job.scan.title":"Isi formulir hasil pindai","job.scan.body":"Hasil pindai tidak punya kolom untuk diisi, jadi hal itu dikatakan terang-terangan dan alat beralih ke menempatkan teks serta tanda centang dengan sekali klik. Inilah kasus yang sebagian besar alat gratis memang tidak bisa tangani.","restore.heading":"Lanjutkan dari tempat Anda berhenti","restore.text":"{name} terbuka di perangkat ini sekitar {hours} jam lalu, dengan suntingan Anda belum tersimpan.","restore.open":"Buka lagi","restore.discard":"Hapus","restore.done":"Pekerjaan Anda sudah dipulihkan.","restore.discarded":"Salinan yang tersimpan sudah dihapus dari perangkat ini.","tool.sign":"Tanda tangan","tool.fill":"Isi","tool.text":"Teks","tool.edit":"Edit teks","hint.sign":"Pilih atau gambar tanda tangan, lalu klik halaman di tempat yang Anda inginkan.","hint.fill":"Isi kolom di bawah, atau klik halaman untuk menempatkan teks dan tanda centang secara manual.","hint.text":"Ketik teks Anda, lalu klik halaman untuk menempatkannya. Beralih ke mode tutup untuk menyembunyikan yang sudah ada.","hint.edit":"Klik baris teks mana pun di halaman untuk mengetik ulang.","sign.draw":"Gambar","sign.padLabel":"Area menggambar tanda tangan — gambar dengan jari, tetikus, atau stilus","sign.use":"Pakai ini","sign.save":"Simpan","sign.undoStroke":"Batalkan goresan","sign.vectorNote":"Tanda tangan yang digambar disimpan sebagai kurva, bukan gambar, jadi tetap tajam pada ukuran apa pun dan saat dicetak.","sign.type":"Ketik","sign.typeLabel":"Nama Anda","sign.typePlaceholder":"mis. Alex Taylor","sign.typeFace":"Gaya","sign.faceCursive":"Tulisan tangan","sign.faceFormal":"Formal","sign.facePlain":"Sederhana","sign.upload":"Foto","sign.uploadHint":"Tanda tangani kertas putih dan fotolah. Kertasnya dihilangkan sehingga hanya tintanya yang masuk ke halaman.","sign.choosePhoto":"Pilih foto","sign.removeBackground":"Hilangkan latar kertas","sign.saved":"Tanda tangan tersimpan Anda","sign.savedEmpty":"Belum ada yang disimpan. Tanda tangan yang Anda simpan hanya tinggal di perangkat ini.","sign.savedNote":"Disimpan di peramban ini, tidak pernah diunggah. Anda bisa menghapus mana pun kapan saja.","sign.savedImage":"Tanda tangan tersimpan","sign.useSaved":"Pakai tanda tangan ini","sign.remove":"Hapus tanda tangan ini","sign.ready":"Sekarang klik halaman di tempat tanda tangan harus diletakkan.","sign.pickFirst":"Gambar, ketik, atau pilih tanda tangan dulu.","action.clear":"Bersihkan","action.undo":"Batalkan","action.redo":"Ulangi","action.zoomIn":"Perbesar","action.zoomOut":"Perkecil","action.fit":"Paskan","action.closeFile":"Tutup","action.save":"Simpan dan tinjau","action.download":"Unduh","action.print":"Cetak","action.back":"Lanjut mengedit","action.gotIt":"Mengerti","action.removePlacement":"Hapus item ini","form.heading":"Kolom formulir","form.count":"Kolom: {count}","form.noFields":"PDF ini tidak punya kolom yang bisa diisi.","form.noFieldsHelp":"Biasanya itu berarti berkas ini hasil pindai atau memang tidak pernah dibuat sebagai formulir. Gunakan kotak di bawah untuk menempatkan teks dan tanda centang langsung di halaman — hasilnya terlihat sama bagi penerimanya.","form.choose":"Pilih…","form.unnamed":"Kolom tanpa nama","form.required":"wajib","form.readOnly":"hanya-baca","form.onPage":"Halaman {page}","form.signatureField":"Ini kolom tanda tangan digital. Gunakan alat Tanda tangan untuk menempatkan tanda tangan yang terlihat.","fill.manual":"Tempatkan manual","fill.manualHint":"Untuk hasil pindai, atau formulir yang kolomnya berada di tempat yang salah. Klik halaman untuk menaruh teks atau tanda centang ini di tempat yang Anda mau.","fill.modeText":"Teks","fill.modeCheck":"Centang","fill.textLabel":"Apa yang ditempatkan","text.heading":"Tambah atau tutup teks","text.modeAdd":"Tambah teks","text.modeWhiteout":"Tutup","text.valueLabel":"Teks","text.face":"Fon","text.color":"Warna","text.size":"Ukuran","text.whiteoutColor":"Warna penutup","text.whiteoutHint":"Pilih warna kertas di belakang teks yang mau Anda sembunyikan, lalu ketik di atasnya. Perlu dicatat, ini menyembunyikan teks lama dari pandangan tetapi tidak menghapusnya dari berkas.","placeholder.text":"Ketik di sini","explain.heading":"Berkas ini apa","explain.scanned":"PDF ini adalah gambar sebuah halaman.","explain.scanned.detail":"Berkas ini dipindai atau difoto, jadi tidak ada teks di dalamnya untuk diedit — itulah sebabnya editor lain tampak tidak melakukan apa pun ketika Anda mengeklik Edit. Anda tetap bisa menempatkan teks, tanda centang, dan tanda tangan Anda sendiri di mana saja.","explain.font-not-embedded":"Sebagian teks memakai fon yang tidak dibawa oleh berkas ini.","explain.font-not-embedded.detail":"Menulis ulang akan mengubah bentuk hurufnya, jadi mengedit teks itu di tempatnya ditolak alih-alih diganti diam-diam. Menambah teks baru dan menutup teks lama keduanya berjalan normal.","explain.subset":"Teksnya bisa diedit, dengan batasan.","explain.subset.detail":"Fon di berkas ini dipotong hanya sampai karakter yang sudah dipakainya, jadi karakter yang tidak muncul di mana pun dalam dokumen tidak bisa digambar dengan fon tersebut. Menambah teks Anda sendiri tidak terpengaruh.","explain.editable":"PDF ini punya teks sungguhan yang bisa diedit.","explain.editable.detail":"Anda bisa menambah teks, menutup teks, dan mengisi kolom apa pun yang dimilikinya.","explain.fact.scannedPages":"Halaman yang hanya berupa gambar: {count}","explain.fact.textPages":"Halaman dengan teks sungguhan: {count}","explain.fact.fontMissing":"Setidaknya satu fon disebutkan tetapi tidak disertakan dalam berkas.","explain.fact.subset":"Fon dipotong, jadi beberapa karakter tidak ada di dalamnya.","explain.fact.hasForm":"Kolom formulir yang bisa diisi ditemukan: {count}","explain.fact.noForm":"Tidak ada kolom yang bisa diisi — tempatkan teks secara manual.","explain.fact.truncated":"Analisis dibatasi pada {count} halaman pertama.","save.heading":"Simpan","save.flatten":"Kunci jawabannya","save.flattenHint":"Menggambar jawaban formulir secara permanen ke halaman sehingga penerimanya tidak bisa mengubahnya.","save.strip":"Hapus rincian tersembunyi","save.stripHint":"Membuang nama penulis, nama perangkat lunak, dan tanggal yang dibawa berkas aslinya.","save.pending":"Perubahan belum tersimpan: {count}","save.nothing":"Belum ada yang perlu disimpan.","summary.heading":"Apa yang berubah","summary.intro":"Sebelum mengunduh, inilah tepatnya apa yang ditulis ke dalam berkas.","summary.pages":"Halaman yang berubah","summary.fields":"Kolom yang diisi","summary.placements":"Item yang ditempatkan","summary.flattened":"Kolom yang dikunci","summary.metadata":"Rincian tersembunyi","summary.removed":"Dihapus","summary.kept":"Dipertahankan","summary.size":"Ukuran berkas","summary.none":"Tidak ada","reject.script":"{name}: nilainya tersimpan tetapi tidak bisa digambar, karena teks {script} memerlukan fon yang tidak bisa ditambahkan versi ini.","reject.tooLong":"{name}: nilainya lebih panjang daripada yang diizinkan kolom ini ({limit} karakter).","reject.readOnly":"{name}: kolom ini hanya-baca dan dibiarkan apa adanya.","reject.notAnOption":"{name}: nilai itu bukan salah satu pilihan yang diizinkan kolom ini.","reject.other":"{name}: kolom ini tidak bisa diisi.","note.reflow":"Halaman PDF tidak punya pelipatan baris otomatis. Memperpanjang teks tidak akan mendorong sisa halaman ke bawah, dan memperpendeknya tidak akan menarik apa pun ke atas — setiap potongan teks tetap persis di tempat ia diletakkan.","viewer.note":"Klik sebuah item untuk memilihnya, seret untuk memindahkannya, seret sudutnya untuk mengubah ukuran, dan gunakan tombol panah untuk menggesernya satu titik sekali.","doc.meta":"Halaman: {pages} · {size}","unit.bytes":"{count} B","placement.text":"Teks yang ditempatkan","placement.image":"Gambar yang ditempatkan","placement.whiteout":"Blok penutup","placement.ink":"Tanda tangan yang ditempatkan","placement.check":"Tanda centang yang ditempatkan","script.devanagari":"Hindi dan tulisan Dewanagari lainnya","script.arabic":"Arab","script.hebrew":"Ibrani","script.cyrillic":"Kiril","script.greek":"Yunani","script.thai":"Thai","script.han":"Tionghoa","script.hiragana":"Jepang","script.katakana":"Jepang","script.hangul":"Korea","script.other":"ini","busy.opening":"Membuka PDF Anda…","busy.saving":"Menulis PDF Anda…","busy.reading-image":"Membaca gambar…","warn.large-document":"Ini dokumen besar, jadi halaman ditampilkan dengan ketajaman yang dikurangi agar tab tetap stabil. Berkas yang Anda unduh tidak terpengaruh.","error.unsupported-browser":"Peramban ini tidak punya fitur yang dibutuhkan editor. Gunakan versi terbaru Chrome, Edge, Firefox, atau Safari.","error.empty-file":"Berkas itu kosong.","error.not-a-pdf":"Itu bukan PDF.","error.open-failed":"PDF ini tidak bisa dibuka. Mungkin berkasnya rusak.","error.encrypted":"PDF ini dilindungi kata sandi. Menghapus kata sandi bukan bagian dari versi ini.","error.no-catalog":"PDF ini rusak dengan cara yang tidak bisa diperbaiki — indeksnya hilang.","error.no-pages":"PDF ini tidak memuat halaman.","error.too-many-pages":"PDF ini punya terlalu banyak halaman untuk dibuka dengan aman.","error.place-failed":"Itu tidak bisa ditempatkan di halaman.","error.save-failed":"Berkas tidak bisa ditulis. Suntingan Anda masih ada di sini, jadi Anda bisa mencoba lagi.","error.print-failed":"Peramban ini tidak mau membuka kotak cetak. Unduh berkasnya dan cetak dari sana.","error.restore-failed":"Salinan yang tersimpan tidak bisa dibaca, jadi sudah dibuang.","error.signature-not-saved":"Tanda tangan itu tidak bisa disimpan — terlalu besar untuk penyimpanan peramban ini. Anda masih bisa memakainya pada dokumen ini.","error.unsupported-image":"Peramban ini tidak bisa membaca gambar itu. PNG dan JPEG selalu bisa; foto HEIC dari iPhone biasanya tidak.","error.image-failed":"Gambar itu tidak bisa dibaca.","error.script-in-field":"Pada versi ini, teks {script} tidak bisa digambar ke dalam kolom formulir. Karakter {characters} tidak punya fon untuk menggambarnya.","error.script-in-text":"Pada versi ini, teks {script} tidak bisa ditambahkan. Karakter {characters} tidak punya fon untuk menggambarnya.","error.startup":"Editor gagal dijalankan. Memuat ulang halaman biasanya mengatasinya.","confirm.close":"Anda punya suntingan yang belum tersimpan. Tetap tutup dokumen ini?","confirm.forget":"Ini menghapus tanda tangan tersimpan, pengaturan, dan pekerjaan apa pun yang tersimpan dari perangkat ini. Lanjutkan?","privacy.heading":"Apa yang tinggal di perangkat Anda","privacy.body":"PDF Anda dibuka, dibaca, dan ditulis ulang oleh kode yang berjalan di tab peramban ini. Tidak ada unggahan, tidak ada akun, dan tidak ada salinan di server — situs ini sekumpulan berkas statis. Satu-satunya yang ditulis ke perangkat Anda adalah pengaturan Anda, tanda tangan yang Anda simpan, dan — jika Anda membiarkannya menyala — dokumen yang sedang Anda edit, supaya penyegaran halaman yang tidak disengaja tidak menghancurkan pekerjaan Anda.","privacy.keepWork":"Simpan pekerjaan yang belum tersimpan di perangkat ini","privacy.keepWorkHint":"Menyimpan dokumen yang terbuka dan suntingan Anda di peramban ini supaya penyegaran atau kegagalan tidak menghilangkannya. Terhapus otomatis setelah satu hari.","privacy.forget":"Lupakan semuanya","privacy.forgotten":"Semua yang disimpan situs ini sudah dihapus dari perangkat ini.","privacy.workOff":"Pekerjaan yang belum tersimpan tidak akan disimpan lagi, dan salinan yang ada sudah dihapus.","a11y.opened":"{name} dibuka — halaman: {pages}","a11y.placed":"Item ditempatkan di halaman {page}","a11y.downloaded":"PDF hasil suntingan Anda sudah diunduh.","about.heading":"Mengapa yang ini tidak mengunggah berkas Anda","about.body1":"Setiap editor PDF daring yang terkenal mengirim dokumen Anda ke server, mengolahnya di sana, lalu mengirimkannya kembali. Itulah sebabnya semuanya membatasi apa yang boleh Anda lakukan: setiap berkas memakan waktu komputasi mereka, jadi Anda dapat dua atau tiga tugas sehari, batas ukuran, pagu halaman, watermark di atas ukuran tertentu, atau dinding pendaftaran. Alat ini tidak punya satu pun batasan itu dengan alasan yang sama — tidak ada tagihan server yang harus dibayar, karena pekerjaannya terjadi di perangkat Anda sendiri.","about.body2":"Hal itu paling penting justru untuk dokumen yang paling dijaga orang: sebuah kontrak, perjanjian sewa, rekening koran, hasil pindai paspor, formulir medis. Itulah berkas yang Anda lebih baik tidak serahkan kepada perusahaan yang kebijakan penyimpanannya belum Anda baca. Di sini tidak ada yang perlu dibaca — muat halaman, matikan wi-fi, dan editornya tetap bekerja, suatu klaim yang tidak bisa dibuat oleh alat berbasis server mana pun.","about.body3":"Yang Anda dapat sebagai ganti batasan: dokumen tanpa batas, halaman tanpa batas, tanpa pagu ukuran selain yang diizinkan memori perangkat Anda sendiri, resolusi gambar tetap utuh, tanpa watermark, dan tanpa akun.","limits.heading":"Yang tidak bisa dilakukan versi ini","limits.body":"Dikatakan terang-terangan, karena mengetahuinya di tengah pekerjaan lebih buruk daripada tahu sejak awal.","limits.latin":"Teks yang Anda tambahkan harus memakai alfabet Latin. Hindi, Arab, dan tulisan lain memerlukan pembentukan serta penyematan fon yang tidak ada di versi ini — editor mendeteksinya dan mengatakannya, alih-alih menulis sebaris kotak kosong.","limits.reflow":"Mengedit teks yang sudah ada di dalam berkas dibatasi dengan sengaja. Halaman PDF tidak punya paragraf untuk ditata ulang, jadi pilihan yang jujur adalah menambah teks baru dan menutup teks lama, dan keduanya berjalan baik. Pengeditan dengan penataan ulang penuh adalah hal yang bahkan Acrobat lakukan dengan buruk.","limits.esign":"Menempatkan gambar tanda tangan bukan tanda tangan elektronik yang bisa diaudit secara hukum. Itulah yang dimaksud hampir semua orang dengan menandatangani PDF, tetapi bukan bukti identitas setingkat DocuSign.","limits.memory":"Dokumen yang sangat besar dibatasi oleh memori perangkat Anda, bukan oleh aturan di sini. Anda akan diperingatkan sebelum sebuah berkas menjadi masalah, alih-alih kehilangan tab tanpa penjelasan.","faq.heading":"Pertanyaan","faq.q1":"Apakah berkas saya benar-benar tidak diunggah?","faq.a1":"Benar-benar. Muat halaman ini, ubah perangkat Anda ke mode pesawat, lalu buka dan edit sebuah PDF — berhasil. Kode pengeditan berjalan di peramban Anda, dan tidak ada server untuk mengirim berkas. Anda bisa memastikannya sendiri di tab jaringan peramban: tidak ada permintaan yang membawa dokumen Anda.","faq.q2":"Mengapa tidak terjadi apa-apa saat saya mencoba mengedit teks di PDF saya?","faq.a2":"Hampir selalu karena halamannya berupa gambar, bukan teks — hasil pindai atau foto. Tidak ada teks di dalamnya untuk diedit, jadi tidak ada yang bisa dipilih alat ini. Editor ini memberi tahu Anda mana dari tiga kemungkinan alasan yang berlaku untuk berkas Anda, di panel di samping dokumen, lalu menawarkan pendekatan yang memang bekerja: menempatkan teks Anda sendiri di atasnya.","faq.q3":"Formulirnya tidak bisa saya ketik. Bisa diatasi?","faq.a3":"Bisa. Formulir yang tidak bisa diketik entah tidak punya kolom sungguhan — karena hasil pindai — atau punya kolom yang tidak ditampilkan pembaca PDF Anda. Keduanya bisa diatasi di sini dengan menempatkan teks dan tanda centang langsung di halaman, dan hasilnya tidak bisa dibedakan oleh penerimanya. Kalau berkasnya memang punya kolom sungguhan, kolom itu didaftar di samping dokumen dan diisi dengan benar, dengan tampilannya dibangun ulang supaya setiap pembaca PDF menampilkan jawaban Anda.","faq.q4":"Bisakah orang yang saya kirimi mengubah jawaban saya?","faq.a4":"Tidak, kalau Anda membiarkan “Kunci jawabannya” menyala, yang merupakan pengaturan bawaan. Itu menggambar jawaban Anda secara permanen ke halaman dan menghapus formulirnya, jadi tidak ada lagi yang bisa diedit. Matikan kalau Anda ingin penerimanya masih bisa melanjutkan pengisian.","faq.q5":"Apakah ada batas halaman, ukuran berkas, atau berapa kali saya boleh memakainya?","faq.a5":"Tidak. Tanpa batas harian, tanpa pagu halaman, tanpa watermark, dan tanpa pendaftaran. Satu-satunya batas nyata adalah memori perangkat Anda sendiri pada dokumen yang sangat besar, dan Anda diperingatkan sebelum itu menjadi masalah.","faq.q6":"Apakah alat ini menyimpan salinan dokumen saya?","faq.a6":"Hanya di perangkat Anda sendiri, hanya selama Anda sedang mengerjakannya, dan hanya supaya penyegaran yang tidak disengaja tidak menghancurkan pekerjaan Anda. Salinan itu terhapus otomatis setelah satu hari, Anda bisa menghapusnya seketika dengan tombol “Lupakan semuanya”, dan Anda bisa mematikan fitur ini sepenuhnya. Tidak ada apa pun yang pernah dikirim ke mana pun.","footer.privacy":"Berkas Anda tidak pernah keluar dari perangkat Anda.","footer.builtWith":"Situs statis tanpa backend. Dibangun dengan mesin PDF yang berjalan di peramban Anda.","footer.rights":"Seluruh hak dilindungi.","foot.legalHeading":"Informasi situs","foot.copyright":"© {year} {name}","legal.privacy":"Privasi","legal.terms":"Ketentuan","legal.about":"Tentang","legal.contact":"Kontak","lp.title":"{topic} — gratis, di peramban Anda, tanpa mengunggah apa pun","lp.metaDescription":"{topic} tanpa mengunggah berkas Anda. Berjalan di peramban Anda, tanpa pendaftaran, tanpa batas halaman, dan tanpa watermark. Gratis dan tanpa batas.","lp.intro":"Halaman ini tentang satu pekerjaan saja: {topicLower}. Editornya berjalan di peramban Anda, jadi dokumen Anda tidak pernah diunggah dan tidak ada pagu berapa kali Anda boleh memakainya.","lp.howHeading":"Cara {topicLower}","lp.stepsIntro":"Tiga langkah, dan hanya yang kedua yang perlu dipikirkan.","lp.step1":"Buka editornya dan pilih PDF Anda. Berkas dibaca di tab ini — lihat tab jaringan kalau Anda ingin memastikan tidak ada yang dikirim.","lp.step2":"Kerjakan: tanda tangani, isi, tempatkan teks, atau tutup sesuatu. Seret apa pun yang Anda tempatkan untuk memindahkannya, atau geser dengan tombol panah.","lp.step3":"Tekan Simpan, baca ringkasan tentang apa saja yang berubah, lalu unduh berkas yang sudah jadi.","lp.expectHeading":"Apa yang bisa diharapkan","lp.tipsHeading":"Perlu diketahui","lp.relatedHeading":"Hal lain yang bisa Anda lakukan","lp.breadcrumbTool":"Editor PDF","lp.ctaHeading":"Buka editornya","lp.ctaBody":"Tanpa pendaftaran, tanpa unggahan, tanpa batas halaman atau ukuran.","lp.cta":"Mulai mengedit","expect.sign":"Tanda tangan Anda ditulis ke halaman sebagai kurva vektor sungguhan, bukan gambar yang ditempel, jadi tetap tajam pada perbesaran apa pun dan saat dicetak. Tanda tangan digambar permanen ke halaman, sehingga penerima berkas tidak bisa menyeretnya ke tempat lain.","expect.fill":"Kalau PDF-nya punya kolom formulir sungguhan, kolom itu diisi dan tampilannya dibangun ulang, supaya setiap pembaca PDF menampilkan jawaban Anda dan bukan hanya Acrobat. Kalau tidak punya sama sekali — kasus yang biasa pada hasil pindai — Anda menempatkan teks dan tanda centang secara manual, dan hasilnya terlihat sama bagi penerimanya.","expect.text":"Teks baru ditulis dengan salah satu dari empat belas fon yang wajib dimiliki setiap pembaca PDF, jadi tidak ada yang perlu disematkan dan berkasnya tetap kecil. Menutup teks menyembunyikannya dari pandangan; itu tidak menghapusnya dari berkas.","lp.tipSign1":"Tanda tangan yang digambar disimpan sebagai kurva, bukan gambar, dan itulah sebabnya hasil cetaknya bersih alih-alih tampak seperti fotokopi.","lp.tipSign2":"Simpan tanda tangan Anda sekali dan ia sudah ada di sana lain kali — hanya di perangkat ini, tidak pernah diunggah.","lp.tipSign3":"Memfoto tanda tangan di kertas putih bekerja dengan baik; kertasnya dihilangkan otomatis sehingga hanya tintanya yang masuk ke halaman.","lp.tipFill1":"Kalau mengetik tidak menghasilkan apa pun di pembaca PDF biasa Anda, formulirnya mungkin tidak punya kolom sungguhan. Tempatkan teksnya secara manual — penerimanya tidak akan bisa membedakan.","lp.tipFill2":"Biarkan “Kunci jawabannya” menyala dan penerimanya tidak akan bisa mengubah apa yang Anda isi. Matikan kalau mereka masih perlu mengisi sebagian.","lp.tipFill3":"Di sini jawaban formulir digambar ke dalam berkas, bukan dibiarkan untuk digambar pembacanya, dan itulah sebabnya jawaban juga muncul di Preview, Chrome, dan pembaca di ponsel.","lp.tipText1":"Gunakan pemilih warna untuk menyamai kertas di belakang teks yang Anda tutup, lalu ketik di atas bloknya.","lp.tipText2":"Halaman PDF tidak melipat baris, jadi teks yang lebih panjang tidak akan mendorong sisa halaman. Tempatkan di tempat yang semestinya.","lp.tipText3":"Menutup teks menyembunyikannya dari pandangan tetapi meninggalkannya di dalam berkas. Untuk hal yang sungguh-sungguh rahasia, jangan bergantung pada blok penutup.","topic.signPdf":"Tanda tangani PDF","topic.signPdfLower":"menanda tangani PDF","topic.signatureToPdf":"Tambahkan tanda tangan ke PDF","topic.signatureToPdfLower":"menambahkan tanda tangan ke PDF","topic.drawSignature":"Gambar tanda tangan di PDF","topic.drawSignatureLower":"menggambar tanda tangan di PDF","topic.fillForm":"Isi formulir PDF","topic.fillFormLower":"mengisi formulir PDF","topic.fillScanned":"Isi formulir PDF hasil pindai","topic.fillScannedLower":"mengisi formulir PDF hasil pindai","topic.fillNonFillable":"Isi PDF yang tidak bisa diisi","topic.fillNonFillableLower":"mengisi PDF yang tidak bisa diisi","topic.addText":"Tambahkan teks ke PDF","topic.addTextLower":"menambahkan teks ke PDF","topic.editText":"Edit teks di PDF","topic.editTextLower":"mengedit teks di PDF","topic.whiteout":"Tutup teks di PDF","topic.whiteoutLower":"menutup teks di PDF","topic.offline":"Editor PDF offline","topic.offlineLower":"mengedit PDF secara offline","topic.private":"Editor PDF tanpa unggah","topic.privateLower":"mengedit PDF tanpa mengunggahnya","topic.whyCantEdit":"Mengapa saya tidak bisa mengedit teks di PDF saya?","topic.whyCantEditLower":"mencari tahu mengapa Anda tidak bisa mengedit teks di PDF Anda","topic.whyNotFillable":"Mengapa PDF saya tidak bisa diisi?","topic.whyNotFillableLower":"mencari tahu mengapa PDF Anda tidak bisa diisi","edit.heading":"Edit teks milik dokumen itu sendiri","edit.intro":"Klik sebuah baris di halaman. Baris yang disorot bisa diketik ulang; yang berwarna kuning memakai fon yang tidak bisa disandikan ulang oleh versi ini.","edit.ready":"Klik baris teks mana pun di halaman untuk mengubahnya.","edit.scanned":"Halaman ini berupa gambar, jadi tidak ada teks untuk diedit. Gunakan Tambah teks untuk menaruh teks Anda di atasnya.","edit.changed":"Baris yang diubah: {count}","edit.valueLabel":"Teks baru untuk baris ini","edit.lineMeta":"Halaman {page} · {size} pt · {font}","edit.lineLabel":"Edit baris ini: {text}","edit.apply":"Terapkan","edit.revert":"Batalkan baris ini","edit.applied":"Baris diperbarui.","edit.appliedMixed":"Baris diperbarui. Baris itu memakai dua fon, jadi digambar ulang dengan yang pertama.","edit.reverted":"Kata-kata aslinya sudah kembali.","edit.note":"Teks diubah di dalam dokumen itu sendiri, bukan ditutupi. Tidak ada pelipatan baris: baris yang lebih panjang tetap satu baris.","edit.refuse.composite":"Teks ini memakai fon yang karakternya dipetakan dengan cara yang tidak bisa ditulis ulang oleh versi ini.","edit.refuse.subset":"Fon di berkas ini tidak memuat {chars}. Fon itu dipotong hanya sampai karakter yang sudah dipakai dokumen.","edit.refuse.script":"Karakter {chars} tidak bisa ditulis dengan fon yang tersedia di sini.","edit.refuse.noFont":"Teks ini tidak punya fon yang bisa dibaca editor ini.","edit.refuse.other":"Baris ini tidak bisa diubah.","summary.textEdits":"Baris teks yang diubah","busy.pages":"Memperbarui halaman…","pages.rotated":"Halaman {page} diputar.","pages.inserted":"Halaman kosong ditambahkan sebagai halaman {page}.","pages.deleted":"Halaman {page} dihapus.","pages.duplicated":"Halaman {page} diduplikasi.","pages.extracted":"Halaman {page} disimpan, sisanya dihapus.","pages.lastPage":"Dokumen harus memiliki setidaknya satu halaman.","error.page-failed":"Perubahan halaman itu tidak dapat dilakukan.","tool.unavailable":"Alat itu tidak tersedia di versi ini.","pages.reordered":"Halaman dipindahkan ke posisi {page}.","pages.hint":"Seret halaman untuk memindahkannya.","pages.goTo":"Ke halaman {page}"}</script>
+  </head>
+
+  <body class="min-h-screen">
+    <a class="sr-only-focusable" href="#main" data-i18n="skip.toContent">Lewati ke konten</a>
+
+    <header class="border-b border-ink-200 bg-white/80 backdrop-blur dark:border-ink-800 dark:bg-ink-900/80">
+      <div class="mx-auto flex max-w-content flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
+        <a href="./" class="flex min-w-0 flex-1 items-center gap-2.5 no-underline" aria-label="Editor PDF" data-i18n-attr="aria-label:app.name">
+          <span aria-hidden="true" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-indigo-600 text-white">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v6M6 4a1 1 0 011-1" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 20.5s2-.5 3.5-2l9-9a2.1 2.1 0 00-3-3l-9 9C3 17 2.5 19 2.5 19z" />
+            </svg>
+          </span>
+          <span class="min-w-0">
+            <span class="hidden truncate text-sm font-semibold text-ink-900 dark:text-ink-50 sm:block" data-i18n="app.name">Editor PDF</span>
+            <span class="hidden truncate text-xs text-ink-500 dark:text-ink-400 sm:block" data-i18n="app.tagline">Tanda tangani, isi, dan edit di peramban Anda</span>
+          </span>
+        </a>
+
+        <nav class="flex items-center gap-1" aria-label="Bahasa" data-i18n-attr="aria-label:lang.label">
+          <a href="../" hreflang="en" lang="en" data-lang-link="en" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >EN<span class="sr-only"> — English</span></a>
+          <a href="../es/" hreflang="es" lang="es" data-lang-link="es" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >ES<span class="sr-only"> — Español</span></a>
+          <a href="../pt/" hreflang="pt" lang="pt" data-lang-link="pt" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >PT<span class="sr-only"> — Português</span></a>
+          <a href="../fr/" hreflang="fr" lang="fr" data-lang-link="fr" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >FR<span class="sr-only"> — Français</span></a>
+          <a href="../hi/" hreflang="hi" lang="hi" data-lang-link="hi" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >HI<span class="sr-only"> — हिन्दी</span></a>
+          <a href="../id/" hreflang="id" lang="id" data-lang-link="id" aria-current="page" class="rounded-lg px-2 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300" >ID<span class="sr-only"> — Bahasa Indonesia</span></a>
+          <a href="../ar/" hreflang="ar" lang="ar" data-lang-link="ar" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >AR<span class="sr-only"> — العربية</span></a>
+        </nav>
+
+        <button id="theme-toggle" type="button" class="btn-icon shrink-0" aria-label="Tema: ikuti sistem" title="Tema: ikuti sistem">
+          <svg data-theme-icon="system" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2M5.6 5.6l1.4 1.4m10 10l1.4 1.4M3 12h2m14 0h2M5.6 18.4l1.4-1.4m10-10l1.4-1.4" />
+            <circle cx="12" cy="12" r="3.5" />
+          </svg>
+          <svg data-theme-icon="light" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4.5" />
+            <path stroke-linecap="round" d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
+          </svg>
+          <svg data-theme-icon="dark" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" hidden>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" class="mx-auto max-w-content px-4 pb-16 pt-6 sm:px-6">
+      <!-- ===================== INTRO (no file open) ===================== -->
+      <section id="intro">
+        <h1 class="text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl" data-i18n="hero.h1">Tanda tangani dan isi PDF tanpa mengunggahnya</h1>
+        <p class="mt-3 max-w-3xl text-base text-ink-600 dark:text-ink-300" data-i18n="hero.sub">Buka PDF, tanda tangani, isi formulirnya, perbaiki satu angka atau tutup satu baris, lalu unduh hasilnya. Semuanya terjadi di tab ini — matikan wi-fi setelah halaman termuat dan alat ini tetap bekerja.</p>
+
+        <ul class="mt-4 flex flex-wrap gap-2" role="list">
+          <li class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z" />
+            </svg>
+            <span data-i18n="hero.privacy">Berkas Anda tidak pernah keluar dari perangkat ini</span>
+          </li>
+          <li class="inline-flex items-center gap-2 rounded-full bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700 dark:bg-ink-800 dark:text-ink-200">
+            <span data-i18n="hero.noLimits">Tanpa batas halaman atau ukuran</span>
+          </li>
+          <li class="inline-flex items-center gap-2 rounded-full bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700 dark:bg-ink-800 dark:text-ink-200">
+            <span data-i18n="hero.noSignin">Tanpa pendaftaran, tanpa watermark</span>
+          </li>
+        </ul>
+
+        <p id="storage-note" hidden class="mt-3 text-xs text-amber-700 dark:text-amber-400" data-i18n="storage.note">Peramban ini memblokir penyimpanan lokal, jadi pengaturan dan tanda tangan Anda tidak bisa diingat antar kunjungan. Semua yang lain berjalan normal.</p>
+        <p id="unsupported-note" hidden class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-200" data-i18n="error.unsupported-browser">{{t.error.unsupported-browser}}</p>
+
+        <!-- Work in progress found on this device -->
+        <div id="restore" hidden class="card card-pad mt-5 border-indigo-300 dark:border-indigo-700">
+          <h2 class="text-sm font-semibold" data-i18n="restore.heading">Lanjutkan dari tempat Anda berhenti</h2>
+          <p id="restore-text" class="hint mt-1"></p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button id="restore-open" type="button" class="btn-primary" data-i18n="restore.open">Buka lagi</button>
+            <button id="restore-discard" type="button" class="btn-secondary" data-i18n="restore.discard">Hapus</button>
+          </div>
+        </div>
+
+        <div id="drop-zone" class="card card-pad mt-5 border-2 border-dashed transition-colors data-[dragging=true]:border-indigo-500 data-[dragging=true]:bg-indigo-50 dark:data-[dragging=true]:bg-indigo-500/10">
+          <div class="py-6 text-center">
+            <svg class="mx-auto h-10 w-10 text-ink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L8 8m4-4l4 4M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2" />
+            </svg>
+            <p class="mt-3 text-sm font-medium" data-i18n="drop.title">Letakkan PDF di sini</p>
+            <p class="hint mt-1" data-i18n="drop.hint">Atau pilih satu dari perangkat Anda. Berkas dibuka di tab ini dan tidak pernah dikirim ke mana pun.</p>
+            <label class="btn-primary mt-4 cursor-pointer">
+              <span data-i18n="drop.choose">Pilih PDF</span>
+              <input id="file-input" type="file" accept="application/pdf,.pdf" class="sr-only" />
+            </label>
+          </div>
+        </div>
+
+        <section class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.sign.title">Tanda tangani dan kirim balik</h2>
+            <p class="hint mt-1.5" data-i18n="job.sign.body">Gambar tanda tangan Anda dengan jari atau tetikus, ketik, atau foto tanda tangan di kertas. Disimpan untuk lain kali, dan ditempatkan sebagai goresan vektor sungguhan, bukan gambar yang kabur.</p>
+          </div>
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.fill.title">Isi formulir</h2>
+            <p class="hint mt-1.5" data-i18n="job.fill.body">Kolom formulir yang sebenarnya dikenali dan diisi dengan benar, dengan tampilannya dibangun ulang supaya setiap pembaca PDF menampilkan jawaban Anda — bukan hanya Acrobat.</p>
+          </div>
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.text.title">Perbaiki angka atau salah ketik</h2>
+            <p class="hint mt-1.5" data-i18n="job.text.body">Tempatkan teks baru di mana saja, atau tutup teks lama dengan blok berwarna serupa lalu tulis ulang. Sepuluh fon bawaan, tanpa perlu menyematkan apa pun.</p>
+          </div>
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.scan.title">Isi formulir hasil pindai</h2>
+            <p class="hint mt-1.5" data-i18n="job.scan.body">Hasil pindai tidak punya kolom untuk diisi, jadi hal itu dikatakan terang-terangan dan alat beralih ke menempatkan teks serta tanda centang dengan sekali klik. Inilah kasus yang sebagian besar alat gratis memang tidak bisa tangani.</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ====================== WORKSPACE (file open) ==================== -->
+      <section id="workspace" hidden>
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          <div class="min-w-0 flex-1">
+            <p id="file-name" class="truncate text-sm font-semibold"></p>
+            <p id="file-meta" class="hint"></p>
+          </div>
+
+          <div class="flex items-center gap-1 rounded-xl border border-ink-200 p-1 dark:border-ink-800">
+            <button id="btn-undo" type="button" class="btn-icon-sm h-9 w-9" aria-label="Batalkan" title="Batalkan" data-i18n-attr="aria-label:action.undo,title:action.undo" disabled>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5" /><path stroke-linecap="round" stroke-linejoin="round" d="M4 9h8a6 6 0 110 12H8" /></svg>
+            </button>
+            <button id="btn-redo" type="button" class="btn-icon-sm h-9 w-9" aria-label="Ulangi" title="Ulangi" data-i18n-attr="aria-label:action.redo,title:action.redo" disabled>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 14l5-5-5-5" /><path stroke-linecap="round" stroke-linejoin="round" d="M20 9h-8a6 6 0 100 12h4" /></svg>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1 rounded-xl border border-ink-200 p-1 dark:border-ink-800">
+            <button id="btn-zoom-out" type="button" class="btn-icon-sm h-9 w-9" aria-label="Perkecil" title="Perkecil" data-i18n-attr="aria-label:action.zoomOut,title:action.zoomOut">−</button>
+            <span id="zoom-level" class="min-w-[3.5rem] text-center font-mono text-xs tabular-nums">100%</span>
+            <button id="btn-zoom-in" type="button" class="btn-icon-sm h-9 w-9" aria-label="Perbesar" title="Perbesar" data-i18n-attr="aria-label:action.zoomIn,title:action.zoomIn">+</button>
+            <button id="btn-zoom-fit" type="button" class="btn-icon-sm w-auto px-2 h-9" data-i18n="action.fit">Paskan</button>
+          </div>
+
+          <button id="btn-close" type="button" class="btn-secondary" data-i18n="action.closeFile">Tutup</button>
+        </div>
+
+        <div class="grid gap-5 lg:grid-cols-12">
+          <!-- ---------------------- Tool palette ---------------------- -->
+          <div class="space-y-4 lg:col-span-4 xl:col-span-3">
+            <div class="card card-pad">
+              <div class="flex gap-1.5 rounded-xl bg-ink-100 p-1 dark:bg-ink-950" role="tablist" aria-label="Alat pengeditan" data-i18n-attr="aria-label:nav.toolsLabel">
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="edit" role="tab" aria-selected="true" type="button" data-i18n="tool.edit">Edit teks</button>
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="sign" role="tab" aria-selected="false" type="button" tabindex="-1" data-i18n="tool.sign">Tanda tangan</button>
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="fill" role="tab" aria-selected="false" type="button" tabindex="-1" data-i18n="tool.fill">Isi</button>
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="text" role="tab" aria-selected="false" type="button" tabindex="-1" data-i18n="tool.text">Teks</button>
+              </div>
+              <p id="placement-hint" class="hint mt-2.5"></p>
+            </div>
+
+            <!-- Edit the document's own text -->
+            <div data-tool-panel="edit" class="space-y-4">
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="edit.heading">Edit teks milik dokumen itu sendiri</h2>
+                <p class="hint mt-1" data-i18n="edit.intro">Klik sebuah baris di halaman. Baris yang disorot bisa diketik ulang; yang berwarna kuning memakai fon yang tidak bisa disandikan ulang oleh versi ini.</p>
+
+                <div id="edit-status" class="mt-3 rounded-xl bg-ink-100 px-3 py-2 text-sm dark:bg-ink-800"></div>
+
+                <div id="edit-active" hidden class="mt-3 border-t border-ink-200 pt-3 dark:border-ink-800">
+                  <label class="label" for="edit-value" data-i18n="edit.valueLabel">Teks baru untuk baris ini</label>
+                  <textarea id="edit-value" class="textarea mt-1" rows="3" maxlength="2000"></textarea>
+                  <p id="edit-meta" class="hint mt-1"></p>
+                  <p id="edit-warning" hidden class="hint mt-1 text-amber-700 dark:text-amber-400"></p>
+                  <div class="mt-2 flex flex-wrap gap-2">
+                    <button id="edit-apply" type="button" class="btn-primary flex-1" data-i18n="edit.apply">Terapkan</button>
+                    <button id="edit-revert" type="button" class="btn-secondary" data-i18n="edit.revert">Batalkan baris ini</button>
+                    <button id="edit-cancel" type="button" class="btn-ghost" data-i18n="action.back">Lanjut mengedit</button>
+                  </div>
+                </div>
+
+                <p class="hint mt-3" data-i18n="edit.note">Teks diubah di dalam dokumen itu sendiri, bukan ditutupi. Tidak ada pelipatan baris: baris yang lebih panjang tetap satu baris.</p>
+              </div>
+            </div>
+
+            <!-- Sign -->
+            <div data-tool-panel="sign" class="space-y-4">
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.draw">Gambar</h2>
+                <canvas id="sig-canvas" class="sig-pad mt-2.5" aria-label="Area menggambar tanda tangan — gambar dengan jari, tetikus, atau stilus" data-i18n-attr="aria-label:sign.padLabel" role="img"></canvas>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button id="sig-use" type="button" class="btn-primary flex-1" disabled data-i18n="sign.use">Pakai ini</button>
+                  <button id="sig-save" type="button" class="btn-secondary" disabled data-i18n="sign.save">Simpan</button>
+                  <button id="sig-undo" type="button" class="btn-ghost px-3" data-i18n="sign.undoStroke">Batalkan goresan</button>
+                  <button id="sig-clear" type="button" class="btn-ghost px-3" data-i18n="action.clear">Bersihkan</button>
+                </div>
+                <p class="hint mt-2" data-i18n="sign.vectorNote">Tanda tangan yang digambar disimpan sebagai kurva, bukan gambar, jadi tetap tajam pada ukuran apa pun dan saat dicetak.</p>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.type">Ketik</h2>
+                <label class="label mt-2.5" for="sig-type-text" data-i18n="sign.typeLabel">Nama Anda</label>
+                <input id="sig-type-text" class="input mt-1" type="text" maxlength="80" autocomplete="name" placeholder="mis. Alex Taylor" data-i18n-attr="placeholder:sign.typePlaceholder" />
+                <label class="label mt-3" for="sig-type-face" data-i18n="sign.typeFace">Gaya</label>
+                <select id="sig-type-face" class="select mt-1">
+                  <option value="cursive" data-i18n="sign.faceCursive">Tulisan tangan</option>
+                  <option value="formal" data-i18n="sign.faceFormal">Formal</option>
+                  <option value="plain" data-i18n="sign.facePlain">Sederhana</option>
+                </select>
+                <div id="sig-type-preview" class="mt-3 grid min-h-[3.5rem] place-items-center rounded-xl border border-ink-200 bg-white dark:border-ink-800" aria-hidden="true"></div>
+                <div class="mt-2 flex gap-2">
+                  <button id="sig-type-use" type="button" class="btn-primary flex-1" disabled data-i18n="sign.use">Pakai ini</button>
+                  <button id="sig-type-save" type="button" class="btn-secondary" disabled data-i18n="sign.save">Simpan</button>
+                </div>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.upload">Foto</h2>
+                <p class="hint mt-1" data-i18n="sign.uploadHint">Tanda tangani kertas putih dan fotolah. Kertasnya dihilangkan sehingga hanya tintanya yang masuk ke halaman.</p>
+                <label class="btn-secondary mt-2.5 w-full cursor-pointer">
+                  <span data-i18n="sign.choosePhoto">Pilih foto</span>
+                  <input id="sig-upload" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+                </label>
+                <label class="mt-2 flex min-h-[2.5rem] cursor-pointer items-center gap-2 text-sm">
+                  <input id="sig-remove-bg" type="checkbox" class="h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+                  <span data-i18n="sign.removeBackground">Hilangkan latar kertas</span>
+                </label>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.saved">Tanda tangan tersimpan Anda</h2>
+                <p id="sig-saved-empty" class="hint mt-1" data-i18n="sign.savedEmpty">Belum ada yang disimpan. Tanda tangan yang Anda simpan hanya tinggal di perangkat ini.</p>
+                <ul id="sig-saved" class="mt-2.5 space-y-2" role="list"></ul>
+                <p class="hint mt-2" data-i18n="sign.savedNote">Disimpan di peramban ini, tidak pernah diunggah. Anda bisa menghapus mana pun kapan saja.</p>
+              </div>
+            </div>
+
+            <!-- Fill -->
+            <div data-tool-panel="fill" class="space-y-4" hidden>
+              <div class="card card-pad">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h2 class="text-sm font-semibold" data-i18n="form.heading">Kolom formulir</h2>
+                  <span id="form-count" class="hint"></span>
+                </div>
+                <div id="form-empty" hidden class="mt-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-200">
+                  <p class="font-medium" data-i18n="form.noFields">PDF ini tidak punya kolom yang bisa diisi.</p>
+                  <p class="mt-1" data-i18n="form.noFieldsHelp">Biasanya itu berarti berkas ini hasil pindai atau memang tidak pernah dibuat sebagai formulir. Gunakan kotak di bawah untuk menempatkan teks dan tanda centang langsung di halaman — hasilnya terlihat sama bagi penerimanya.</p>
+                </div>
+                <div id="form-fields" class="mt-3 space-y-3"></div>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="fill.manual">Tempatkan manual</h2>
+                <p class="hint mt-1" data-i18n="fill.manualHint">Untuk hasil pindai, atau formulir yang kolomnya berada di tempat yang salah. Klik halaman untuk menaruh teks atau tanda centang ini di tempat yang Anda mau.</p>
+                <div class="mt-2.5 flex flex-wrap gap-3">
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="fill-mode" value="text" checked class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="fill.modeText">Teks</span>
+                  </label>
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="fill-mode" value="check" class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="fill.modeCheck">Centang</span>
+                  </label>
+                </div>
+                <label class="label mt-3" for="fill-text" data-i18n="fill.textLabel">Apa yang ditempatkan</label>
+                <input id="fill-text" class="input mt-1" type="text" maxlength="300" placeholder="Ketik di sini" data-i18n-attr="placeholder:placeholder.text" />
+              </div>
+            </div>
+
+            <!-- Text -->
+            <div data-tool-panel="text" class="space-y-4" hidden>
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="text.heading">Tambah atau tutup teks</h2>
+                <div class="mt-2.5 flex flex-wrap gap-3">
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="text-mode" value="add" checked class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="text.modeAdd">Tambah teks</span>
+                  </label>
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="text-mode" value="whiteout" class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="text.modeWhiteout">Tutup</span>
+                  </label>
+                </div>
+
+                <label class="label mt-3" for="text-value" data-i18n="text.valueLabel">Teks</label>
+                <textarea id="text-value" class="textarea mt-1" rows="2" maxlength="2000" placeholder="Ketik di sini" data-i18n-attr="placeholder:placeholder.text"></textarea>
+
+                <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label class="label" for="text-face" data-i18n="text.face">Fon</label>
+                    <select id="text-face" class="select mt-1"></select>
+                  </div>
+                  <div>
+                    <label class="label" for="text-color" data-i18n="text.color">Warna</label>
+                    <input id="text-color" type="color" class="mt-1 h-11 w-full cursor-pointer rounded-xl border border-ink-300 bg-white p-1 dark:border-ink-700 dark:bg-ink-900" value="#101010" />
+                  </div>
+                </div>
+
+                <label class="label mt-3" for="text-size">
+                  <span data-i18n="text.size">Ukuran</span>
+                  <span id="text-size-value" class="font-mono">12 pt</span>
+                </label>
+                <input id="text-size" class="mt-2 w-full accent-indigo-600" type="range" min="6" max="48" step="1" value="12" />
+
+                <label class="label mt-3" for="whiteout-color" data-i18n="text.whiteoutColor">Warna penutup</label>
+                <input id="whiteout-color" type="color" class="mt-1 h-11 w-full cursor-pointer rounded-xl border border-ink-300 bg-white p-1 dark:border-ink-700 dark:bg-ink-900" value="#ffffff" />
+                <p class="hint mt-1.5" data-i18n="text.whiteoutHint">Pilih warna kertas di belakang teks yang mau Anda sembunyikan, lalu ketik di atasnya. Perlu dicatat, ini menyembunyikan teks lama dari pandangan tetapi tidak menghapusnya dari berkas.</p>
+              </div>
+            </div>
+
+            <!-- Explain why -->
+            <div id="explain" hidden class="card card-pad">
+              <h2 class="text-sm font-semibold" data-i18n="explain.heading">Berkas ini apa</h2>
+              <p id="explain-verdict" class="mt-1.5 text-sm font-medium"></p>
+              <p id="explain-detail" class="hint mt-1"></p>
+              <ul id="explain-facts" class="hint mt-2.5 list-disc space-y-1 ps-4" role="list"></ul>
+            </div>
+
+            <!-- Save -->
+            <div class="card card-pad lg:sticky lg:bottom-4">
+              <h2 class="text-sm font-semibold" data-i18n="save.heading">Simpan</h2>
+
+              <label class="mt-2.5 flex min-h-[2.75rem] cursor-pointer items-start gap-2 text-sm">
+                <input id="opt-flatten" type="checkbox" class="mt-1 h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+                <span>
+                  <span class="font-medium" data-i18n="save.flatten">Kunci jawabannya</span>
+                  <span class="hint block" data-i18n="save.flattenHint">Menggambar jawaban formulir secara permanen ke halaman sehingga penerimanya tidak bisa mengubahnya.</span>
+                </span>
+              </label>
+              <label class="flex min-h-[2.75rem] cursor-pointer items-start gap-2 text-sm">
+                <input id="opt-strip" type="checkbox" class="mt-1 h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+                <span>
+                  <span class="font-medium" data-i18n="save.strip">Hapus rincian tersembunyi</span>
+                  <span class="hint block" data-i18n="save.stripHint">Membuang nama penulis, nama perangkat lunak, dan tanggal yang dibawa berkas aslinya.</span>
+                </span>
+              </label>
+
+              <button id="btn-save" type="button" class="btn-primary mt-3 w-full" data-disable-when-busy data-track="save" disabled data-i18n="action.save">Simpan dan tinjau</button>
+              <p id="save-hint" class="hint mt-2"></p>
+            </div>
+          </div>
+
+          <!-- ---------------------- The document ---------------------- -->
+          <div class="relative lg:col-span-8 xl:col-span-9">
+            <div id="reflow-note" hidden class="mb-3 rounded-xl border border-indigo-300 bg-indigo-50 p-3 text-sm text-indigo-900 dark:border-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-200">
+              <p data-i18n="note.reflow">Halaman PDF tidak punya pelipatan baris otomatis. Memperpanjang teks tidak akan mendorong sisa halaman ke bawah, dan memperpendeknya tidak akan menarik apa pun ke atas — setiap potongan teks tetap persis di tempat ia diletakkan.</p>
+              <button id="reflow-dismiss" type="button" class="btn-ghost mt-1.5 px-2 py-1 text-xs" data-i18n="action.gotIt">Mengerti</button>
+            </div>
+
+            <div id="viewer-scroll" data-viewer-scroll class="relative max-h-[78vh] overflow-auto rounded-2xl border border-ink-200 bg-ink-100 p-4 dark:border-ink-800 dark:bg-ink-950">
+              <div id="pages" class="flex flex-col items-center"></div>
+
+              <div id="busy" hidden class="busy-curtain">
+                <span class="spinner" aria-hidden="true"></span>
+                <p id="busy-label" class="text-sm font-medium"></p>
+              </div>
+            </div>
+
+            <p class="hint mt-2" data-i18n="viewer.note">Klik sebuah item untuk memilihnya, seret untuk memindahkannya, seret sudutnya untuk mengubah ukuran, dan gunakan tombol panah untuk menggesernya satu titik sekali.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================= CONTENT ========================== -->
+      <section class="mt-12 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="about.heading">Mengapa yang ini tidak mengunggah berkas Anda</h2>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="about.body1">Setiap editor PDF daring yang terkenal mengirim dokumen Anda ke server, mengolahnya di sana, lalu mengirimkannya kembali. Itulah sebabnya semuanya membatasi apa yang boleh Anda lakukan: setiap berkas memakan waktu komputasi mereka, jadi Anda dapat dua atau tiga tugas sehari, batas ukuran, pagu halaman, watermark di atas ukuran tertentu, atau dinding pendaftaran. Alat ini tidak punya satu pun batasan itu dengan alasan yang sama — tidak ada tagihan server yang harus dibayar, karena pekerjaannya terjadi di perangkat Anda sendiri.</p>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="about.body2">Hal itu paling penting justru untuk dokumen yang paling dijaga orang: sebuah kontrak, perjanjian sewa, rekening koran, hasil pindai paspor, formulir medis. Itulah berkas yang Anda lebih baik tidak serahkan kepada perusahaan yang kebijakan penyimpanannya belum Anda baca. Di sini tidak ada yang perlu dibaca — muat halaman, matikan wi-fi, dan editornya tetap bekerja, suatu klaim yang tidak bisa dibuat oleh alat berbasis server mana pun.</p>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="about.body3">Yang Anda dapat sebagai ganti batasan: dokumen tanpa batas, halaman tanpa batas, tanpa pagu ukuran selain yang diizinkan memori perangkat Anda sendiri, resolusi gambar tetap utuh, tanpa watermark, dan tanpa akun.</p>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="limits.heading">Yang tidak bisa dilakukan versi ini</h2>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="limits.body">Dikatakan terang-terangan, karena mengetahuinya di tengah pekerjaan lebih buruk daripada tahu sejak awal.</p>
+        <ul class="mt-3 list-disc space-y-1.5 ps-5 text-ink-600 dark:text-ink-300" role="list">
+          <li data-i18n="limits.latin">Teks yang Anda tambahkan harus memakai alfabet Latin. Hindi, Arab, dan tulisan lain memerlukan pembentukan serta penyematan fon yang tidak ada di versi ini — editor mendeteksinya dan mengatakannya, alih-alih menulis sebaris kotak kosong.</li>
+          <li data-i18n="limits.reflow">Mengedit teks yang sudah ada di dalam berkas dibatasi dengan sengaja. Halaman PDF tidak punya paragraf untuk ditata ulang, jadi pilihan yang jujur adalah menambah teks baru dan menutup teks lama, dan keduanya berjalan baik. Pengeditan dengan penataan ulang penuh adalah hal yang bahkan Acrobat lakukan dengan buruk.</li>
+          <li data-i18n="limits.esign">Menempatkan gambar tanda tangan bukan tanda tangan elektronik yang bisa diaudit secara hukum. Itulah yang dimaksud hampir semua orang dengan menandatangani PDF, tetapi bukan bukti identitas setingkat DocuSign.</li>
+          <li data-i18n="limits.memory">Dokumen yang sangat besar dibatasi oleh memori perangkat Anda, bukan oleh aturan di sini. Anda akan diperingatkan sebelum sebuah berkas menjadi masalah, alih-alih kehilangan tab tanpa penjelasan.</li>
+        </ul>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="lp.relatedHeading">Hal lain yang bisa Anda lakukan</h2>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <a class="chip no-underline" href="./sign-pdf/">Tanda tangani PDF</a>
+          <a class="chip no-underline" href="./add-signature-to-pdf/">Tambahkan tanda tangan ke PDF</a>
+          <a class="chip no-underline" href="./draw-signature-on-pdf/">Gambar tanda tangan di PDF</a>
+          <a class="chip no-underline" href="./fill-pdf-form/">Isi formulir PDF</a>
+          <a class="chip no-underline" href="./fill-scanned-pdf-form/">Isi formulir PDF hasil pindai</a>
+          <a class="chip no-underline" href="./fill-non-fillable-pdf/">Isi PDF yang tidak bisa diisi</a>
+          <a class="chip no-underline" href="./add-text-to-pdf/">Tambahkan teks ke PDF</a>
+          <a class="chip no-underline" href="./edit-pdf-text/">Edit teks di PDF</a>
+          <a class="chip no-underline" href="./white-out-text-in-pdf/">Tutup teks di PDF</a>
+          <a class="chip no-underline" href="./offline-pdf-editor/">Editor PDF offline</a>
+          <a class="chip no-underline" href="./pdf-editor-no-upload/">Editor PDF tanpa unggah</a>
+          <a class="chip no-underline" href="./why-cant-i-edit-text-in-my-pdf/">Mengapa saya tidak bisa mengedit teks di PDF saya?</a>
+          <a class="chip no-underline" href="./why-is-my-pdf-not-fillable/">Mengapa PDF saya tidak bisa diisi?</a>
+        </div>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="faq.heading">Pertanyaan</h2>
+        <div class="mt-4 space-y-2">
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q1">Apakah berkas saya benar-benar tidak diunggah?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a1">Benar-benar. Muat halaman ini, ubah perangkat Anda ke mode pesawat, lalu buka dan edit sebuah PDF — berhasil. Kode pengeditan berjalan di peramban Anda, dan tidak ada server untuk mengirim berkas. Anda bisa memastikannya sendiri di tab jaringan peramban: tidak ada permintaan yang membawa dokumen Anda.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q2">Mengapa tidak terjadi apa-apa saat saya mencoba mengedit teks di PDF saya?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a2">Hampir selalu karena halamannya berupa gambar, bukan teks — hasil pindai atau foto. Tidak ada teks di dalamnya untuk diedit, jadi tidak ada yang bisa dipilih alat ini. Editor ini memberi tahu Anda mana dari tiga kemungkinan alasan yang berlaku untuk berkas Anda, di panel di samping dokumen, lalu menawarkan pendekatan yang memang bekerja: menempatkan teks Anda sendiri di atasnya.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q3">Formulirnya tidak bisa saya ketik. Bisa diatasi?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a3">Bisa. Formulir yang tidak bisa diketik entah tidak punya kolom sungguhan — karena hasil pindai — atau punya kolom yang tidak ditampilkan pembaca PDF Anda. Keduanya bisa diatasi di sini dengan menempatkan teks dan tanda centang langsung di halaman, dan hasilnya tidak bisa dibedakan oleh penerimanya. Kalau berkasnya memang punya kolom sungguhan, kolom itu didaftar di samping dokumen dan diisi dengan benar, dengan tampilannya dibangun ulang supaya setiap pembaca PDF menampilkan jawaban Anda.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q4">Bisakah orang yang saya kirimi mengubah jawaban saya?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a4">Tidak, kalau Anda membiarkan “Kunci jawabannya” menyala, yang merupakan pengaturan bawaan. Itu menggambar jawaban Anda secara permanen ke halaman dan menghapus formulirnya, jadi tidak ada lagi yang bisa diedit. Matikan kalau Anda ingin penerimanya masih bisa melanjutkan pengisian.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q5">Apakah ada batas halaman, ukuran berkas, atau berapa kali saya boleh memakainya?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a5">Tidak. Tanpa batas harian, tanpa pagu halaman, tanpa watermark, dan tanpa pendaftaran. Satu-satunya batas nyata adalah memori perangkat Anda sendiri pada dokumen yang sangat besar, dan Anda diperingatkan sebelum itu menjadi masalah.</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q6">Apakah alat ini menyimpan salinan dokumen saya?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a6">Hanya di perangkat Anda sendiri, hanya selama Anda sedang mengerjakannya, dan hanya supaya penyegaran yang tidak disengaja tidak menghancurkan pekerjaan Anda. Salinan itu terhapus otomatis setelah satu hari, Anda bisa menghapusnya seketika dengan tombol “Lupakan semuanya”, dan Anda bisa mematikan fitur ini sepenuhnya. Tidak ada apa pun yang pernah dikirim ke mana pun.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="privacy.heading">Apa yang tinggal di perangkat Anda</h2>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="privacy.body">PDF Anda dibuka, dibaca, dan ditulis ulang oleh kode yang berjalan di tab peramban ini. Tidak ada unggahan, tidak ada akun, dan tidak ada salinan di server — situs ini sekumpulan berkas statis. Satu-satunya yang ditulis ke perangkat Anda adalah pengaturan Anda, tanda tangan yang Anda simpan, dan — jika Anda membiarkannya menyala — dokumen yang sedang Anda edit, supaya penyegaran halaman yang tidak disengaja tidak menghancurkan pekerjaan Anda.</p>
+        <div class="card card-pad mt-4">
+          <label class="flex min-h-[2.75rem] cursor-pointer items-start gap-2 text-sm">
+            <input id="opt-keep-work" type="checkbox" class="mt-1 h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+            <span>
+              <span class="font-medium" data-i18n="privacy.keepWork">Simpan pekerjaan yang belum tersimpan di perangkat ini</span>
+              <span class="hint block" data-i18n="privacy.keepWorkHint">Menyimpan dokumen yang terbuka dan suntingan Anda di peramban ini supaya penyegaran atau kegagalan tidak menghilangkannya. Terhapus otomatis setelah satu hari.</span>
+            </span>
+          </label>
+          <button id="btn-forget" type="button" class="btn-secondary mt-3" data-i18n="privacy.forget">Lupakan semuanya</button>
+        </div>
+      </section>
+
+      <noscript>
+        <p class="mt-8 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          This editor needs JavaScript, because your PDF is opened and edited in
+          this browser rather than on a server. The guide pages linked above
+          work without it.
+        </p>
+      </noscript>
+    </main>
+
+    <!-- What changed, shown before the file is handed over -->
+    <dialog id="summary-dialog" class="card w-[min(92vw,30rem)] p-0 backdrop:bg-ink-950/50">
+      <div class="card-pad">
+        <h2 class="text-base font-semibold" data-i18n="summary.heading">Apa yang berubah</h2>
+        <p class="hint mt-1" data-i18n="summary.intro">Sebelum mengunduh, inilah tepatnya apa yang ditulis ke dalam berkas.</p>
+
+        <dl id="summary-list" class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-ink-200 pt-3 dark:border-ink-800"></dl>
+
+        <ul id="summary-warnings" hidden class="mt-3 list-disc space-y-1 rounded-xl border border-amber-300 bg-amber-50 p-3 ps-7 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-200" role="list"></ul>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button id="btn-download" type="button" class="btn-primary flex-1" data-track="download" data-i18n="action.download">Unduh</button>
+          <button id="btn-print" type="button" class="btn-secondary" data-i18n="action.print">Cetak</button>
+          <button id="summary-close" type="button" class="btn-ghost" data-i18n="action.back">Lanjut mengedit</button>
+        </div>
+      </div>
+    </dialog>
+
+    <footer class="border-t border-ink-200 bg-white py-8 dark:border-ink-800 dark:bg-ink-900">
+      <div class="mx-auto max-w-content px-4 sm:px-6">
+        <p class="text-sm font-medium" data-i18n="footer.privacy">Berkas Anda tidak pernah keluar dari perangkat Anda.</p>
+        <p class="hint mt-1" data-i18n="footer.builtWith">Situs statis tanpa backend. Dibangun dengan mesin PDF yang berjalan di peramban Anda.</p>
+        <nav class="mt-4 border-t border-ink-200 pt-4 dark:border-ink-800" aria-label="Informasi situs">
+          <p class="text-sm font-medium">Informasi situs</p>
+          <ul class="hint mt-2 flex flex-wrap gap-x-4 gap-y-1" role="list">
+            <li><a class="link" href="./privacy/">Privasi</a></li>
+            <li><a class="link" href="./terms/">Ketentuan</a></li>
+            <li><a class="link" href="./about/">Tentang</a></li>
+            <li><a class="link" href="./contact/">Kontak</a></li>
+          </ul>
+        </nav>
+        <p class="hint mt-4 border-t border-ink-200 pt-4 dark:border-ink-800">
+          <span aria-hidden="true">©</span>
+          <span id="copyright-year">2026</span>
+          <span data-i18n="app.name">Editor PDF</span>
+          · <span data-i18n="footer.rights">Seluruh hak dilindungi.</span>
+        </p>
+      </div>
+    </footer>
+
+    <div id="toast" hidden role="status" class="fixed bottom-4 left-1/2 z-50 max-w-[92vw] -translate-x-1/2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg dark:bg-ink-50 dark:text-ink-900"></div>
+    <div id="live-region" class="sr-only" role="status" aria-live="polite"></div>
+
+    <script>
+      // Keeps the copyright current without a rebuild each January.
+      (function () {
+        var node = document.getElementById('copyright-year');
+        var year = String(new Date().getFullYear());
+        if (node && node.textContent !== year) node.textContent = year;
+      })();
+    </script>
+
+    <script type="module" src="../assets/js/app.js"></script>
+  </body>
+</html>

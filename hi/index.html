@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="hi" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>मुफ़्त PDF एडिटर — ब्राउज़र में ही PDF पर हस्ताक्षर करें, फ़ॉर्म भरें और संपादित करें</title>
+    <meta name="description" content="PDF पर हस्ताक्षर करें, फ़ॉर्म भरें, टेक्स्ट जोड़ें या ढकें, और पेज ठीक करें — सब कुछ आपके ब्राउज़र में। कुछ भी अपलोड नहीं होता, न साइन-इन, न पेज की सीमा, न वॉटरमार्क।" />
+    <meta name="keywords" content="pdf एडिटर, pdf पर हस्ताक्षर, pdf फ़ॉर्म भरें, pdf में टेक्स्ट जोड़ें, pdf संपादित करें, स्कैन किया फ़ॉर्म भरें, बिना अपलोड pdf एडिटर, ऑफ़लाइन pdf एडिटर" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#f6f7f9" />
+    <meta name="color-scheme" content="light dark" />
+
+    <link rel="canonical" href="https://pdf-editor.pages.dev/hi/" />
+    <link rel="alternate" hreflang="en" href="https://pdf-editor.pages.dev/" />
+    <link rel="alternate" hreflang="es" href="https://pdf-editor.pages.dev/es/" />
+    <link rel="alternate" hreflang="pt" href="https://pdf-editor.pages.dev/pt/" />
+    <link rel="alternate" hreflang="fr" href="https://pdf-editor.pages.dev/fr/" />
+    <link rel="alternate" hreflang="hi" href="https://pdf-editor.pages.dev/hi/" />
+    <link rel="alternate" hreflang="id" href="https://pdf-editor.pages.dev/id/" />
+    <link rel="alternate" hreflang="ar" href="https://pdf-editor.pages.dev/ar/" />
+    <link rel="alternate" hreflang="x-default" href="https://pdf-editor.pages.dev/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PDF एडिटर" />
+    <meta property="og:title" content="ऐसा PDF एडिटर जो आपकी फ़ाइल कभी अपलोड नहीं करता" />
+    <meta property="og:description" content="PDF पर हस्ताक्षर करें, फ़ॉर्म भरें, टेक्स्ट जोड़ें या ढकें, और पेज ठीक करें — सब कुछ आपके ब्राउज़र में। कुछ भी अपलोड नहीं होता, न साइन-इन, न पेज की सीमा, न वॉटरमार्क।" />
+    <meta property="og:url" content="https://pdf-editor.pages.dev/hi/" />
+    <meta property="og:image" content="https://pdf-editor.pages.dev/assets/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="अपने ब्राउज़र में हस्ताक्षर करें, भरें और संपादित करें" />
+    <meta property="og:locale" content="hi_IN" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="pt_BR" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:locale:alternate" content="id_ID" />
+    <meta property="og:locale:alternate" content="ar_AR" />
+
+    <!-- Twitter card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ऐसा PDF एडिटर जो आपकी फ़ाइल कभी अपलोड नहीं करता" />
+    <meta name="twitter:description" content="PDF पर हस्ताक्षर करें, फ़ॉर्म भरें, टेक्स्ट जोड़ें या ढकें, और पेज ठीक करें — सब कुछ आपके ब्राउज़र में। कुछ भी अपलोड नहीं होता, न साइन-इन, न पेज की सीमा, न वॉटरमार्क।" />
+    <meta name="twitter:image" content="https://pdf-editor.pages.dev/assets/og-image.png" />
+    <meta name="twitter:image:alt" content="अपने ब्राउज़र में हस्ताक्षर करें, भरें और संपादित करें" />
+
+    <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png" />
+    <link rel="manifest" href="../assets/site.webmanifest" />
+    <link rel="stylesheet" href="../assets/css/app.css?v=1b920080" />
+
+    <!--
+      The renderer is a megabyte and is needed the moment a file is opened, so
+      it is fetched at low priority during idle time rather than on demand.
+    -->
+    <link rel="modulepreload" href="../assets/vendor/pdfjs/pdf.mjs" />
+
+    <script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "PDF एडिटर",
+    "alternateName": "मुफ़्त PDF एडिटर — ब्राउज़र में ही PDF पर हस्ताक्षर करें, फ़ॉर्म भरें और संपादित करें",
+    "url": "https://pdf-editor.pages.dev/hi/",
+    "description": "PDF पर हस्ताक्षर करें, फ़ॉर्म भरें, टेक्स्ट जोड़ें या ढकें, और पेज ठीक करें — सब कुछ आपके ब्राउज़र में। कुछ भी अपलोड नहीं होता, न साइन-इन, न पेज की सीमा, न वॉटरमार्क।",
+    "applicationCategory": "UtilitiesApplication",
+    "applicationSubCategory": "PDF editor",
+    "operatingSystem": "Any browser",
+    "browserRequirements": "Requires JavaScript",
+    "inLanguage": "hi",
+    "isAccessibleForFree": true,
+    "isFamilyFriendly": true,
+    "dateModified": "2026-11-21",
+    "image": "https://pdf-editor.pages.dev/assets/og-image.png",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": [
+      "PDF पर हस्ताक्षर करें",
+      "PDF फ़ॉर्म भरें",
+      "स्कैन किया PDF फ़ॉर्म भरें",
+      "PDF में टेक्स्ट जोड़ें",
+      "PDF में टेक्स्ट ढकें"
+    ],
+    "permissions": "none",
+    "storageRequirements": "Local browser storage only"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "inLanguage": "hi",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "क्या सच में मेरी फ़ाइल अपलोड नहीं होती?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "सच में। यह पेज लोड करें, डिवाइस को फ़्लाइट मोड में डालें, और फिर PDF खोलकर संपादित करें — यह चलता है। संपादन का कोड आपके ब्राउज़र में चलता है, और फ़ाइल भेजने के लिए कोई सर्वर ही नहीं है। आप इसे अपने ब्राउज़र के नेटवर्क टैब में खुद देख सकते हैं: कोई भी अनुरोध आपका दस्तावेज़ नहीं ले जाता।"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "मेरी PDF का टेक्स्ट संपादित करने की कोशिश पर कुछ क्यों नहीं होता?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "लगभग हमेशा इसलिए कि पेज टेक्स्ट नहीं बल्कि तस्वीर है — कोई स्कैन या फ़ोटो। उसमें संपादित करने लायक टेक्स्ट ही नहीं है, इसलिए टूल के पास चुनने को कुछ नहीं होता। यह एडिटर दस्तावेज़ के बगल वाले पैनल में बताता है कि तीन संभावित वजहों में से कौन सी आपकी फ़ाइल पर लागू होती है, और फिर वह तरीका सुझाता है जो काम करता है: ऊपर अपना टेक्स्ट रखना।"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "फ़ॉर्म में टाइप नहीं हो रहा। क्या यह ठीक हो सकता है?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "हाँ। जिस फ़ॉर्म में आप टाइप नहीं कर पाते, उसमें या तो असली फ़ील्ड ही नहीं हैं — क्योंकि वह स्कैन है — या ऐसे फ़ील्ड हैं जो आपका व्यूअर दिखाता नहीं। दोनों हालत में आप यहाँ सीधे पेज पर टेक्स्ट और निशान क्लिक करके रख सकते हैं, और पाने वाले के लिए नतीजे में कोई फ़र्क नहीं दिखता। अगर फ़ाइल में असली फ़ील्ड हैं, तो वे दस्तावेज़ के बगल में सूचीबद्ध होते हैं और ठीक से भरे जाते हैं, और उनका रूप फिर से बनाया जाता है ताकि हर PDF व्यूअर आपके जवाब दिखाए।"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "जिसे मैं भेजूँ, वह मेरे जवाब बदल सकता है?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "नहीं, यदि आप «जवाब स्थायी कर दें» चालू रखें, जो डिफ़ॉल्ट है। इससे आपके जवाब पेज पर स्थायी रूप से बन जाते हैं और फ़ॉर्म हटा दिया जाता है, तो संपादित करने लायक कुछ बचता ही नहीं। यदि आप चाहते हैं कि पाने वाला उसे आगे भर सके, तो इसे बंद कर दें।"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "पेज, फ़ाइल आकार या इस्तेमाल की संख्या पर कोई सीमा है?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "नहीं। न रोज़ की सीमा, न पेज की हद, न वॉटरमार्क, न साइन-इन। एकमात्र असली सीमा बहुत बड़े दस्तावेज़ों पर आपके ही डिवाइस की मेमोरी है, और वह समस्या बनने से पहले आपको चेतावनी मिल जाती है।"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "क्या यह मेरे दस्तावेज़ की प्रति रखता है?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "केवल आपके ही डिवाइस पर, केवल तब तक जब आप उस पर काम कर रहे हैं, और केवल इसलिए कि गलती से पेज रीफ़्रेश होने पर आपका काम न खोए। एक दिन बाद वह स्वतः मिट जाती है, «सब कुछ भुला दें» बटन से आप उसे तुरंत मिटा सकते हैं, और यह सुविधा पूरी तरह बंद भी कर सकते हैं। कुछ भी कहीं नहीं भेजा जाता।"
+        }
+      }
+    ]
+  }
+]
+    </script>
+
+    <!-- Theme is applied before first paint to avoid a flash of the wrong palette. -->
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('pdfedit.state.v1');
+          var pref = raw ? JSON.parse(raw).theme : 'system';
+          var dark =
+            pref === 'dark' ||
+            ((pref === 'system' || !pref) &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) {
+            document.documentElement.classList.add('dark');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#171a22');
+          }
+        } catch (e) {
+          /* storage blocked: the light palette is a fine default */
+        }
+      })();
+    </script>
+
+
+
+
+    <script type="application/json" id="i18n-dict">{"meta.title":"मुफ़्त PDF एडिटर — ब्राउज़र में ही PDF पर हस्ताक्षर करें, फ़ॉर्म भरें और संपादित करें","meta.description":"PDF पर हस्ताक्षर करें, फ़ॉर्म भरें, टेक्स्ट जोड़ें या ढकें, और पेज ठीक करें — सब कुछ आपके ब्राउज़र में। कुछ भी अपलोड नहीं होता, न साइन-इन, न पेज की सीमा, न वॉटरमार्क।","meta.ogTitle":"ऐसा PDF एडिटर जो आपकी फ़ाइल कभी अपलोड नहीं करता","meta.keywords":"pdf एडिटर, pdf पर हस्ताक्षर, pdf फ़ॉर्म भरें, pdf में टेक्स्ट जोड़ें, pdf संपादित करें, स्कैन किया फ़ॉर्म भरें, बिना अपलोड pdf एडिटर, ऑफ़लाइन pdf एडिटर","app.name":"PDF एडिटर","app.tagline":"अपने ब्राउज़र में हस्ताक्षर करें, भरें और संपादित करें","skip.toContent":"सामग्री पर जाएँ","lang.label":"भाषा","theme.system":"थीम: सिस्टम के अनुसार","theme.light":"थीम: हल्की","theme.dark":"थीम: गहरी","nav.toolsLabel":"संपादन टूल","hero.h1":"PDF को अपलोड किए बिना हस्ताक्षर करें और भरें","hero.sub":"PDF खोलें, उस पर हस्ताक्षर करें, फ़ॉर्म भरें, कोई अंक सुधारें या कोई पंक्ति ढकें, और नतीजा डाउनलोड करें। सब कुछ इसी ब्राउज़र टैब में होता है — पेज लोड होने के बाद वाई-फ़ाई बंद कर दें, फिर भी यह काम करेगा।","hero.privacy":"आपकी फ़ाइल इस डिवाइस से कभी बाहर नहीं जाती","hero.noLimits":"पेज या आकार की कोई सीमा नहीं","hero.noSignin":"न साइन-इन, न वॉटरमार्क","storage.note":"यह ब्राउज़र लोकल स्टोरेज रोक रहा है, इसलिए आपकी सेटिंग्स और हस्ताक्षर अगली बार याद नहीं रखे जा सकेंगे। बाकी सब सामान्य रूप से काम करता है।","drop.title":"PDF यहाँ छोड़ें","drop.hint":"या अपने डिवाइस से कोई चुनें। यह इसी टैब में खुलती है और कहीं नहीं भेजी जाती।","drop.choose":"PDF चुनें","job.sign.title":"हस्ताक्षर करके वापस भेजें","job.sign.body":"उँगली या माउस से अपने हस्ताक्षर बनाएँ, टाइप करें, या कागज़ पर किए हस्ताक्षर की फ़ोटो लें। अगली बार के लिए सहेजे जाते हैं, और धुंधली तस्वीर के बजाय असली वेक्टर रेखाओं के रूप में रखे जाते हैं।","job.fill.title":"फ़ॉर्म भरें","job.fill.body":"असली फ़ॉर्म फ़ील्ड पहचाने और ठीक से भरे जाते हैं, और उनका रूप फिर से बनाया जाता है ताकि हर व्यूअर आपके जवाब दिखाए — केवल Acrobat ही नहीं।","job.text.title":"कोई अंक या टाइपिंग की गलती सुधारें","job.text.body":"कहीं भी नया टेक्स्ट रखें, या पुराने टेक्स्ट को मिलते-जुलते रंग के खंड से ढककर दोबारा लिखें। दस अंतर्निहित फ़ॉन्ट, किसी एम्बेडिंग की ज़रूरत नहीं।","job.scan.title":"स्कैन किया फ़ॉर्म भरें","job.scan.body":"स्कैन में भरने के लिए कोई फ़ील्ड नहीं होती, इसलिए यहाँ साफ़-साफ़ बताया जाता है और टूल क्लिक से टेक्स्ट और निशान रखने पर बदल जाता है। यही वह स्थिति है जिसे ज़्यादातर मुफ़्त टूल संभाल ही नहीं पाते।","restore.heading":"जहाँ छोड़ा था वहीं से शुरू करें","restore.text":"{name} इस डिवाइस पर लगभग {hours} घंटे पहले खुली थी, और आपके बदलाव सहेजे नहीं गए थे।","restore.open":"फिर खोलें","restore.discard":"मिटा दें","restore.done":"आपका काम बहाल कर दिया गया है।","restore.discarded":"सहेजी गई प्रति इस डिवाइस से मिटा दी गई है।","tool.sign":"हस्ताक्षर","tool.fill":"भरें","tool.text":"टेक्स्ट","tool.edit":"टेक्स्ट संपादित करें","hint.sign":"कोई हस्ताक्षर चुनें या बनाएँ, फिर पेज पर उस जगह क्लिक करें जहाँ उसे रखना है।","hint.fill":"नीचे दिए फ़ील्ड भरें, या हाथ से टेक्स्ट और निशान रखने के लिए पेज पर क्लिक करें।","hint.text":"अपना टेक्स्ट लिखें, फिर उसे रखने के लिए पेज पर क्लिक करें। जो पहले से है उसे छिपाने के लिए ढकने वाले मोड पर जाएँ।","hint.edit":"पेज पर किसी भी टेक्स्ट पंक्ति पर क्लिक करके उसे दोबारा लिखें।","sign.draw":"बनाएँ","sign.padLabel":"हस्ताक्षर बनाने का क्षेत्र — उँगली, माउस या स्टाइलस से बनाएँ","sign.use":"इसे इस्तेमाल करें","sign.save":"सहेजें","sign.undoStroke":"आख़िरी रेखा हटाएँ","sign.vectorNote":"बनाए गए हस्ताक्षर तस्वीर के बजाय वक्रों के रूप में सहेजे जाते हैं, इसलिए किसी भी आकार में और छपाई में भी साफ़ रहते हैं।","sign.type":"टाइप करें","sign.typeLabel":"आपका नाम","sign.typePlaceholder":"जैसे Alex Taylor","sign.typeFace":"शैली","sign.faceCursive":"हस्तलिखित","sign.faceFormal":"औपचारिक","sign.facePlain":"सामान्य","sign.upload":"फ़ोटो लें","sign.uploadHint":"सफ़ेद कागज़ पर हस्ताक्षर करें और उसकी फ़ोटो लें। कागज़ हटा दिया जाता है ताकि पेज पर केवल स्याही आए।","sign.choosePhoto":"फ़ोटो चुनें","sign.removeBackground":"कागज़ की पृष्ठभूमि हटाएँ","sign.saved":"आपके सहेजे हस्ताक्षर","sign.savedEmpty":"अभी कुछ सहेजा नहीं गया। आप जो हस्ताक्षर सहेजेंगे वे केवल इस डिवाइस पर रहेंगे।","sign.savedNote":"इसी ब्राउज़र में सहेजे गए, कभी अपलोड नहीं होते। किसी को भी कभी भी हटा सकते हैं।","sign.savedImage":"सहेजे गए हस्ताक्षर","sign.useSaved":"ये हस्ताक्षर इस्तेमाल करें","sign.remove":"ये हस्ताक्षर हटाएँ","sign.ready":"अब पेज पर उस जगह क्लिक करें जहाँ हस्ताक्षर रखने हैं।","sign.pickFirst":"पहले हस्ताक्षर बनाएँ, टाइप करें या चुनें।","action.clear":"साफ़ करें","action.undo":"पहले जैसा करें","action.redo":"फिर करें","action.zoomIn":"बड़ा करें","action.zoomOut":"छोटा करें","action.fit":"फ़िट करें","action.closeFile":"बंद करें","action.save":"सहेजें और देखें","action.download":"डाउनलोड करें","action.print":"छापें","action.back":"संपादन जारी रखें","action.gotIt":"समझ गया","action.removePlacement":"यह वस्तु हटाएँ","form.heading":"फ़ॉर्म फ़ील्ड","form.count":"फ़ील्ड: {count}","form.noFields":"इस PDF में भरने योग्य कोई फ़ील्ड नहीं है।","form.noFieldsHelp":"आमतौर पर इसका मतलब है कि यह स्कैन है या इसे कभी फ़ॉर्म के रूप में बनाया ही नहीं गया। इसके बजाय नीचे दिए बॉक्स से सीधे पेज पर टेक्स्ट और निशान क्लिक करके रखें — पाने वाले को नतीजा वैसा ही दिखेगा।","form.choose":"चुनें…","form.unnamed":"बिना नाम का फ़ील्ड","form.required":"आवश्यक","form.readOnly":"केवल पढ़ने योग्य","form.onPage":"पेज {page}","form.signatureField":"यह डिजिटल हस्ताक्षर फ़ील्ड है। दिखने वाले हस्ताक्षर रखने के लिए हस्ताक्षर टूल इस्तेमाल करें।","fill.manual":"हाथ से रखें","fill.manualHint":"स्कैन के लिए, या उस फ़ॉर्म के लिए जिसके फ़ील्ड गलत जगह हैं। यह टेक्स्ट या निशान जहाँ चाहें वहाँ छोड़ने के लिए पेज पर क्लिक करें।","fill.modeText":"टेक्स्ट","fill.modeCheck":"निशान","fill.textLabel":"क्या रखना है","text.heading":"टेक्स्ट जोड़ें या ढकें","text.modeAdd":"टेक्स्ट जोड़ें","text.modeWhiteout":"ढकें","text.valueLabel":"टेक्स्ट","text.face":"फ़ॉन्ट","text.color":"रंग","text.size":"आकार","text.whiteoutColor":"ढकने का रंग","text.whiteoutHint":"जिस टेक्स्ट को छिपाना है उसके पीछे के कागज़ का रंग चुनें, फिर ऊपर नया टेक्स्ट लिखें। ध्यान दें कि इससे पुराना टेक्स्ट दिखना बंद हो जाता है, पर वह फ़ाइल से मिटता नहीं।","placeholder.text":"यहाँ लिखें","explain.heading":"यह फ़ाइल क्या है","explain.scanned":"यह PDF एक पेज की तस्वीर है।","explain.scanned.detail":"इसे स्कैन या फ़ोटो किया गया था, इसलिए इसमें संपादित करने लायक कोई टेक्स्ट ही नहीं है — और इसीलिए दूसरे एडिटर में संपादित करें दबाने पर कुछ नहीं होता दिखता। फिर भी आप इस पर कहीं भी अपना टेक्स्ट, निशान और हस्ताक्षर रख सकते हैं।","explain.font-not-embedded":"कुछ टेक्स्ट ऐसा फ़ॉन्ट इस्तेमाल करता है जो फ़ाइल में शामिल नहीं है।","explain.font-not-embedded.detail":"उसे दोबारा लिखने से अक्षरों की आकृति बदल जाती, इसलिए उस टेक्स्ट को उसी जगह संपादित करने से चुपचाप बदलने के बजाय इनकार किया जाता है। नया टेक्स्ट जोड़ना और पुराना ढकना, दोनों सामान्य रूप से काम करते हैं।","explain.subset":"टेक्स्ट संपादित हो सकता है, कुछ सीमाओं के साथ।","explain.subset.detail":"इस फ़ाइल के फ़ॉन्ट घटाकर केवल उन अक्षरों तक सीमित कर दिए गए हैं जो यह पहले से इस्तेमाल करती है, इसलिए जो अक्षर दस्तावेज़ में कहीं नहीं आता उसे इनसे बनाया नहीं जा सकता। आपका अपना टेक्स्ट जोड़ना इससे प्रभावित नहीं होता।","explain.editable":"इस PDF में असली, संपादन योग्य टेक्स्ट है।","explain.editable.detail":"आप टेक्स्ट जोड़ सकते हैं, टेक्स्ट ढक सकते हैं और इसमें मौजूद फ़ील्ड भर सकते हैं।","explain.fact.scannedPages":"केवल तस्वीर वाले पेज: {count}","explain.fact.textPages":"असली टेक्स्ट वाले पेज: {count}","explain.fact.fontMissing":"कम से कम एक फ़ॉन्ट का नाम दिया है पर वह फ़ाइल में शामिल नहीं है।","explain.fact.subset":"फ़ॉन्ट घटाए गए हैं, इसलिए उनमें कुछ अक्षर नहीं हैं।","explain.fact.hasForm":"भरने योग्य फ़ॉर्म फ़ील्ड मिले: {count}","explain.fact.noForm":"भरने योग्य कोई फ़ील्ड नहीं — टेक्स्ट हाथ से रखें।","explain.fact.truncated":"विश्लेषण पहले {count} पेज तक सीमित रखा गया।","save.heading":"सहेजें","save.flatten":"जवाब स्थायी कर दें","save.flattenHint":"फ़ॉर्म के जवाब पेज पर स्थायी रूप से बना देता है ताकि पाने वाला उन्हें बदल न सके।","save.strip":"छिपी जानकारी हटाएँ","save.stripHint":"मूल फ़ाइल में मौजूद लेखक का नाम, सॉफ़्टवेयर का नाम और तारीखें हटा देता है।","save.pending":"सहेजे नहीं गए बदलाव: {count}","save.nothing":"अभी सहेजने लायक कुछ नहीं है।","summary.heading":"क्या बदला","summary.intro":"डाउनलोड करने से पहले देखें कि फ़ाइल में ठीक क्या लिखा गया है।","summary.pages":"बदले गए पेज","summary.fields":"भरे गए फ़ील्ड","summary.placements":"रखी गई वस्तुएँ","summary.flattened":"स्थायी किए गए फ़ील्ड","summary.metadata":"छिपी जानकारी","summary.removed":"हटा दी गई","summary.kept":"रखी गई","summary.size":"फ़ाइल का आकार","summary.none":"कोई नहीं","reject.script":"{name}: मान सहेज दिया गया पर बनाया नहीं जा सका, क्योंकि {script} टेक्स्ट के लिए ऐसा फ़ॉन्ट चाहिए जो यह संस्करण जोड़ नहीं सकता।","reject.tooLong":"{name}: मान फ़ील्ड की अनुमति से लंबा है ({limit} अक्षर)।","reject.readOnly":"{name}: यह फ़ील्ड केवल पढ़ने योग्य है और इसे छुआ नहीं गया।","reject.notAnOption":"{name}: यह मान इस फ़ील्ड के विकल्पों में से एक नहीं है।","reject.other":"{name}: यह फ़ील्ड भरा नहीं जा सका।","note.reflow":"PDF पेज में टेक्स्ट अपने आप अगली पंक्ति में नहीं जाता। टेक्स्ट लंबा करने से बाकी पेज नीचे नहीं खिसकेगा, और छोटा करने से कुछ ऊपर नहीं आएगा — टेक्स्ट का हर हिस्सा ठीक वहीं रहता है जहाँ रखा गया है।","viewer.note":"चुनने के लिए किसी वस्तु पर क्लिक करें, खींचकर हिलाएँ, कोना खींचकर आकार बदलें, और तीर कुंजियों से एक-एक बिंदु खिसकाएँ।","doc.meta":"पेज: {pages} · {size}","unit.bytes":"{count} B","placement.text":"रखा गया टेक्स्ट","placement.image":"रखी गई तस्वीर","placement.whiteout":"ढकने वाला खंड","placement.ink":"रखे गए हस्ताक्षर","placement.check":"रखा गया निशान","script.devanagari":"हिंदी और अन्य देवनागरी","script.arabic":"अरबी","script.hebrew":"हिब्रू","script.cyrillic":"सिरिलिक","script.greek":"यूनानी","script.thai":"थाई","script.han":"चीनी","script.hiragana":"जापानी","script.katakana":"जापानी","script.hangul":"कोरियाई","script.other":"इस","busy.opening":"आपकी PDF खोली जा रही है…","busy.saving":"आपकी PDF लिखी जा रही है…","busy.reading-image":"तस्वीर पढ़ी जा रही है…","warn.large-document":"यह बड़ा दस्तावेज़ है, इसलिए टैब को स्थिर रखने के लिए पेज कुछ कम स्पष्टता से दिखाए जा रहे हैं। आप जो फ़ाइल डाउनलोड करेंगे उस पर इसका असर नहीं होता।","error.unsupported-browser":"इस ब्राउज़र में एडिटर के लिए ज़रूरी सुविधाएँ नहीं हैं। कृपया Chrome, Edge, Firefox या Safari का नया संस्करण इस्तेमाल करें।","error.empty-file":"वह फ़ाइल खाली है।","error.not-a-pdf":"यह PDF नहीं है।","error.open-failed":"यह PDF खोली नहीं जा सकी। यह ख़राब हो सकती है।","error.encrypted":"यह PDF पासवर्ड से सुरक्षित है। पासवर्ड हटाना इस संस्करण का हिस्सा नहीं है।","error.no-catalog":"यह PDF इस तरह ख़राब है कि इसे सुधारा नहीं जा सकता — इसकी अनुक्रमणिका गायब है।","error.no-pages":"इस PDF में कोई पेज नहीं है।","error.too-many-pages":"इस PDF में सुरक्षित रूप से खोलने के लिए बहुत ज़्यादा पेज हैं।","error.place-failed":"उसे पेज पर रखा नहीं जा सका।","error.save-failed":"फ़ाइल लिखी नहीं जा सकी। आपके बदलाव अभी भी यहीं हैं, इसलिए फिर कोशिश कर सकते हैं।","error.print-failed":"इस ब्राउज़र ने छपाई की विंडो नहीं खोली। फ़ाइल डाउनलोड करके वहाँ से छापें।","error.restore-failed":"सहेजी गई प्रति पढ़ी नहीं जा सकी, इसलिए उसे हटा दिया गया है।","error.signature-not-saved":"वे हस्ताक्षर सहेजे नहीं जा सके — वे इस ब्राउज़र के स्टोरेज के लिए बहुत बड़े हैं। इस दस्तावेज़ पर आप उन्हें फिर भी इस्तेमाल कर सकते हैं।","error.unsupported-image":"यह ब्राउज़र उस तस्वीर को पढ़ नहीं सकता। PNG और JPEG हमेशा चलते हैं; iPhone की HEIC फ़ोटो आमतौर पर नहीं।","error.image-failed":"वह तस्वीर पढ़ी नहीं जा सकी।","error.script-in-field":"इस संस्करण में फ़ॉर्म फ़ील्ड के अंदर {script} टेक्स्ट नहीं बनाया जा सकता। {characters} अक्षरों को बनाने के लिए कोई फ़ॉन्ट नहीं है।","error.script-in-text":"इस संस्करण में {script} टेक्स्ट नहीं जोड़ा जा सकता। {characters} अक्षरों को बनाने के लिए कोई फ़ॉन्ट नहीं है।","error.startup":"एडिटर शुरू नहीं हो सका। पेज दोबारा लोड करने से आमतौर पर ठीक हो जाता है।","confirm.close":"आपके कुछ बदलाव सहेजे नहीं गए हैं। फिर भी यह दस्तावेज़ बंद करें?","confirm.forget":"इससे आपके सहेजे हस्ताक्षर, आपकी सेटिंग्स और सहेजा गया कोई भी काम इस डिवाइस से मिट जाएगा। जारी रखें?","privacy.heading":"आपके डिवाइस पर क्या रहता है","privacy.body":"आपकी PDF इसी ब्राउज़र टैब में चल रहे कोड से खोली, पढ़ी और फिर लिखी जाती है। कोई अपलोड नहीं, कोई खाता नहीं, सर्वर पर कोई प्रति नहीं — यह साइट स्थिर फ़ाइलों का समूह है। आपके डिवाइस पर केवल ये लिखा जाता है: आपकी सेटिंग्स, आपके सहेजे हस्ताक्षर, और यदि आप यह विकल्प चालू रखें तो वह दस्तावेज़ जिसे आप संपादित कर रहे हैं, ताकि गलती से पेज रीफ़्रेश होने पर आपका काम न खोए।","privacy.keepWork":"सहेजा नहीं गया काम इस डिवाइस पर रखें","privacy.keepWorkHint":"खुले दस्तावेज़ और आपके बदलावों को इसी ब्राउज़र में रखता है ताकि रीफ़्रेश या ब्राउज़र बंद होने पर वे न खोएँ। एक दिन बाद स्वतः मिट जाता है।","privacy.forget":"सब कुछ भुला दें","privacy.forgotten":"इस साइट ने जो कुछ सहेजा था, वह इस डिवाइस से मिटा दिया गया है।","privacy.workOff":"सहेजा नहीं गया काम अब नहीं रखा जाएगा, और सहेजी गई प्रति मिटा दी गई है।","a11y.opened":"{name} खोली गई — पेज: {pages}","a11y.placed":"पेज {page} पर वस्तु रखी गई","a11y.downloaded":"आपकी संपादित PDF डाउनलोड हो गई है।","about.heading":"यह आपकी फ़ाइल अपलोड क्यों नहीं करता","about.body1":"हर जाना-पहचाना ऑनलाइन PDF एडिटर आपका दस्तावेज़ सर्वर पर भेजता है, वहाँ उसे संसाधित करता है और वापस भेजता है। इसीलिए वे सब सीमाएँ लगाते हैं: हर फ़ाइल पर उनका कंप्यूटिंग समय ख़र्च होता है, इसलिए आपको दिन में दो-तीन काम, आकार की सीमा, पेज की हद, किसी आकार से ऊपर वॉटरमार्क, या साइन-इन की दीवार मिलती है। इस टूल में इनमें से कोई सीमा नहीं है, और वजह भी वही है — इसका कोई सर्वर बिल नहीं, क्योंकि काम आपके ही डिवाइस पर होता है।","about.body2":"यह बात ठीक उन्हीं दस्तावेज़ों में सबसे ज़्यादा मायने रखती है जिनके बारे में लोग सबसे सतर्क रहते हैं: कोई अनुबंध, किरायानामा, बैंक स्टेटमेंट, पासपोर्ट का स्कैन, कोई मेडिकल फ़ॉर्म। ये वही फ़ाइलें हैं जो आप ऐसी कंपनी को देना नहीं चाहेंगे जिसकी डेटा रखने की नीति आपने पढ़ी ही नहीं। यहाँ पढ़ने के लिए कुछ नहीं है — पेज लोड करें, वाई-फ़ाई बंद करें, और एडिटर फिर भी चलता है; यह दावा सर्वर पर चलने वाला कोई टूल नहीं कर सकता।","about.body3":"सीमाओं के बदले आपको यह मिलता है: असीमित दस्तावेज़, असीमित पेज, आपके डिवाइस की मेमोरी के अलावा आकार की कोई हद नहीं, तस्वीरों का पूरा रिज़ॉल्यूशन सुरक्षित, कोई वॉटरमार्क नहीं और कोई खाता नहीं।","limits.heading":"यह संस्करण क्या नहीं कर सकता","limits.body":"साफ़-साफ़ बताया गया है, क्योंकि काम के बीच में पता चलना पहले से जानने से बुरा है।","limits.latin":"आप जो टेक्स्ट जोड़ें वह लैटिन वर्णमाला में होना चाहिए। हिंदी, अरबी और अन्य लिपियों के लिए फ़ॉन्ट शेपिंग और एम्बेडिंग चाहिए, जो इस संस्करण में नहीं है — एडिटर इन्हें पहचान कर बता देता है, खाली चौकोर डिब्बों की कतार लिखने के बजाय।","limits.reflow":"फ़ाइल में पहले से मौजूद टेक्स्ट का संपादन जान-बूझकर सीमित रखा गया है। PDF पेज में फिर से बहने लायक अनुच्छेद ही नहीं होते, इसलिए ईमानदार विकल्प हैं नया टेक्स्ट जोड़ना और पुराना ढकना — और दोनों अच्छे से काम करते हैं। पूरी तरह से बहने वाला संपादन Acrobat भी ठीक से नहीं कर पाता।","limits.esign":"हस्ताक्षर की तस्वीर रखना कानूनी रूप से जाँचने योग्य इलेक्ट्रॉनिक हस्ताक्षर नहीं है। PDF पर हस्ताक्षर करने से लगभग सभी का मतलब यही होता है, पर यह DocuSign जैसी पहचान का प्रमाण नहीं है।","limits.memory":"बहुत बड़े दस्तावेज़ों की सीमा आपके डिवाइस की मेमोरी तय करती है, यहाँ का कोई नियम नहीं। किसी फ़ाइल के समस्या बनने से पहले आपको चेतावनी मिलेगी, बिना वजह बताए टैब खोने के बजाय।","faq.heading":"सवाल","faq.q1":"क्या सच में मेरी फ़ाइल अपलोड नहीं होती?","faq.a1":"सच में। यह पेज लोड करें, डिवाइस को फ़्लाइट मोड में डालें, और फिर PDF खोलकर संपादित करें — यह चलता है। संपादन का कोड आपके ब्राउज़र में चलता है, और फ़ाइल भेजने के लिए कोई सर्वर ही नहीं है। आप इसे अपने ब्राउज़र के नेटवर्क टैब में खुद देख सकते हैं: कोई भी अनुरोध आपका दस्तावेज़ नहीं ले जाता।","faq.q2":"मेरी PDF का टेक्स्ट संपादित करने की कोशिश पर कुछ क्यों नहीं होता?","faq.a2":"लगभग हमेशा इसलिए कि पेज टेक्स्ट नहीं बल्कि तस्वीर है — कोई स्कैन या फ़ोटो। उसमें संपादित करने लायक टेक्स्ट ही नहीं है, इसलिए टूल के पास चुनने को कुछ नहीं होता। यह एडिटर दस्तावेज़ के बगल वाले पैनल में बताता है कि तीन संभावित वजहों में से कौन सी आपकी फ़ाइल पर लागू होती है, और फिर वह तरीका सुझाता है जो काम करता है: ऊपर अपना टेक्स्ट रखना।","faq.q3":"फ़ॉर्म में टाइप नहीं हो रहा। क्या यह ठीक हो सकता है?","faq.a3":"हाँ। जिस फ़ॉर्म में आप टाइप नहीं कर पाते, उसमें या तो असली फ़ील्ड ही नहीं हैं — क्योंकि वह स्कैन है — या ऐसे फ़ील्ड हैं जो आपका व्यूअर दिखाता नहीं। दोनों हालत में आप यहाँ सीधे पेज पर टेक्स्ट और निशान क्लिक करके रख सकते हैं, और पाने वाले के लिए नतीजे में कोई फ़र्क नहीं दिखता। अगर फ़ाइल में असली फ़ील्ड हैं, तो वे दस्तावेज़ के बगल में सूचीबद्ध होते हैं और ठीक से भरे जाते हैं, और उनका रूप फिर से बनाया जाता है ताकि हर PDF व्यूअर आपके जवाब दिखाए।","faq.q4":"जिसे मैं भेजूँ, वह मेरे जवाब बदल सकता है?","faq.a4":"नहीं, यदि आप «जवाब स्थायी कर दें» चालू रखें, जो डिफ़ॉल्ट है। इससे आपके जवाब पेज पर स्थायी रूप से बन जाते हैं और फ़ॉर्म हटा दिया जाता है, तो संपादित करने लायक कुछ बचता ही नहीं। यदि आप चाहते हैं कि पाने वाला उसे आगे भर सके, तो इसे बंद कर दें।","faq.q5":"पेज, फ़ाइल आकार या इस्तेमाल की संख्या पर कोई सीमा है?","faq.a5":"नहीं। न रोज़ की सीमा, न पेज की हद, न वॉटरमार्क, न साइन-इन। एकमात्र असली सीमा बहुत बड़े दस्तावेज़ों पर आपके ही डिवाइस की मेमोरी है, और वह समस्या बनने से पहले आपको चेतावनी मिल जाती है।","faq.q6":"क्या यह मेरे दस्तावेज़ की प्रति रखता है?","faq.a6":"केवल आपके ही डिवाइस पर, केवल तब तक जब आप उस पर काम कर रहे हैं, और केवल इसलिए कि गलती से पेज रीफ़्रेश होने पर आपका काम न खोए। एक दिन बाद वह स्वतः मिट जाती है, «सब कुछ भुला दें» बटन से आप उसे तुरंत मिटा सकते हैं, और यह सुविधा पूरी तरह बंद भी कर सकते हैं। कुछ भी कहीं नहीं भेजा जाता।","footer.privacy":"आपकी फ़ाइलें आपके डिवाइस से कभी बाहर नहीं जाती हैं।","footer.builtWith":"बिना बैकएंड वाली स्थिर साइट। आपके ब्राउज़र में चलने वाले PDF इंजन से बनी।","footer.rights":"सर्वाधिकार सुरक्षित।","foot.legalHeading":"साइट की जानकारी","foot.copyright":"© {year} {name}","legal.privacy":"निजता","legal.terms":"शर्तें","legal.about":"परिचय","legal.contact":"संपर्क","lp.title":"{topic} — मुफ़्त, आपके ब्राउज़र में, कुछ भी अपलोड किए बिना","lp.metaDescription":"{topic} बिना अपनी फ़ाइल अपलोड किए। आपके ब्राउज़र में चलता है, न साइन-इन, न पेज की सीमा, न वॉटरमार्क। मुफ़्त और असीमित।","lp.intro":"यह पेज एक ही काम के बारे में है: {topicLower}। एडिटर आपके ब्राउज़र में चलता है, इसलिए आपका दस्तावेज़ कभी अपलोड नहीं होता और इसे कितनी बार इस्तेमाल करें, इसकी कोई हद नहीं।","lp.howHeading":"{topicLower} कैसे करें","lp.stepsIntro":"तीन कदम, और सोचने की ज़रूरत केवल दूसरे में पड़ती है।","lp.step1":"एडिटर खोलें और अपनी PDF चुनें। यह इसी टैब में पढ़ी जाती है — पुष्टि करनी हो कि कुछ नहीं भेजा जा रहा, तो नेटवर्क टैब देखें।","lp.step2":"काम करें: हस्ताक्षर करें, भरें, टेक्स्ट रखें, या कुछ ढकें। जो रखें उसे खींचकर हिलाएँ, या तीर कुंजियों से खिसकाएँ।","lp.step3":"सहेजें दबाएँ, ठीक क्या बदला उसका सार पढ़ें, फिर तैयार फ़ाइल डाउनलोड करें।","lp.expectHeading":"क्या उम्मीद करें","lp.tipsHeading":"जानने लायक","lp.relatedHeading":"आप और क्या कर सकते हैं","lp.breadcrumbTool":"PDF एडिटर","lp.ctaHeading":"एडिटर खोलें","lp.ctaBody":"न साइन-इन, न अपलोड, न पेज या आकार की सीमा।","lp.cta":"संपादन शुरू करें","expect.sign":"आपके हस्ताक्षर पेज में चिपकाई गई तस्वीर के बजाय असली वेक्टर वक्रों के रूप में लिखे जाते हैं, इसलिए किसी भी ज़ूम पर और छपाई में साफ़ रहते हैं। वे पेज पर स्थायी रूप से बनाए जाते हैं, इसलिए फ़ाइल पाने वाला उन्हें खींचकर हटा नहीं सकता।","expect.fill":"यदि PDF में असली फ़ॉर्म फ़ील्ड हैं, तो वे भरे जाते हैं और उनका रूप फिर से बनाया जाता है, ताकि हर व्यूअर आपके जवाब दिखाए, केवल Acrobat ही नहीं। यदि कोई फ़ील्ड नहीं है — स्कैन में यही आम बात है — तो आप टेक्स्ट और निशान हाथ से रखते हैं, और पाने वाले को नतीजा वैसा ही दिखता है।","expect.text":"नया टेक्स्ट उन चौदह फ़ॉन्ट में से एक से लिखा जाता है जो हर PDF रीडर में होना अनिवार्य है, इसलिए कुछ एम्बेड करने की ज़रूरत नहीं और फ़ाइल छोटी रहती है। टेक्स्ट ढकने से वह दिखना बंद होता है; फ़ाइल से मिटता नहीं।","lp.tipSign1":"बनाए गए हस्ताक्षर तस्वीर के बजाय वक्रों के रूप में रखे जाते हैं, और इसीलिए वे फ़ोटोकॉपी जैसे दिखने के बजाय साफ़ छपते हैं।","lp.tipSign2":"अपने हस्ताक्षर एक बार सहेज लें और अगली बार वे तैयार मिलेंगे — केवल इस डिवाइस पर, कभी अपलोड नहीं।","lp.tipSign3":"सफ़ेद कागज़ पर किए हस्ताक्षर की फ़ोटो लेना अच्छा काम करता है; कागज़ अपने आप हट जाता है ताकि पेज पर केवल स्याही आए।","lp.tipFill1":"अगर आपके आम व्यूअर में टाइप करने से कुछ नहीं होता, तो फ़ॉर्म में असली फ़ील्ड शायद नहीं हैं। टेक्स्ट हाथ से रखें — पाने वाले को फ़र्क पता नहीं चलेगा।","lp.tipFill2":"«जवाब स्थायी कर दें» चालू छोड़ दें और पाने वाला आपका लिखा बदल नहीं पाएगा। अगर उसे कुछ हिस्सा भरना बाकी है तो इसे बंद कर दें।","lp.tipFill3":"यहाँ फ़ॉर्म के जवाब फ़ाइल के भीतर ही बना दिए जाते हैं, रीडर पर नहीं छोड़े जाते, और इसीलिए वे Preview, Chrome और फ़ोन के व्यूअर में भी दिखते हैं।","lp.tipText1":"जिस टेक्स्ट को ढक रहे हैं उसके पीछे के कागज़ से मिलाने के लिए रंग चुनने वाला टूल इस्तेमाल करें, फिर उस खंड के ऊपर लिखें।","lp.tipText2":"PDF पेज में टेक्स्ट अपने आप नहीं बहता, इसलिए लंबा टेक्स्ट बाकी पेज को नीचे नहीं धकेलेगा। उसे वहीं रखें जहाँ बैठना चाहिए।","lp.tipText3":"टेक्स्ट ढकने से वह नज़र से छिपता है पर फ़ाइल में बना रहता है। जो सचमुच गोपनीय हो, उसके लिए ढकने वाले खंड पर भरोसा न करें।","topic.signPdf":"PDF पर हस्ताक्षर करें","topic.signPdfLower":"PDF पर हस्ताक्षर करना","topic.signatureToPdf":"PDF में हस्ताक्षर जोड़ें","topic.signatureToPdfLower":"PDF में हस्ताक्षर जोड़ना","topic.drawSignature":"PDF पर हस्ताक्षर बनाएँ","topic.drawSignatureLower":"PDF पर हस्ताक्षर बनाना","topic.fillForm":"PDF फ़ॉर्म भरें","topic.fillFormLower":"PDF फ़ॉर्म भरना","topic.fillScanned":"स्कैन किया PDF फ़ॉर्म भरें","topic.fillScannedLower":"स्कैन किया PDF फ़ॉर्म भरना","topic.fillNonFillable":"जो PDF भरने योग्य नहीं है उसे भरें","topic.fillNonFillableLower":"भरने योग्य न होने वाली PDF भरना","topic.addText":"PDF में टेक्स्ट जोड़ें","topic.addTextLower":"PDF में टेक्स्ट जोड़ना","topic.editText":"PDF में टेक्स्ट संपादित करें","topic.editTextLower":"PDF में टेक्स्ट संपादित करना","topic.whiteout":"PDF में टेक्स्ट ढकें","topic.whiteoutLower":"PDF में टेक्स्ट ढकना","topic.offline":"ऑफ़लाइन PDF एडिटर","topic.offlineLower":"ऑफ़लाइन PDF संपादित करना","topic.private":"बिना अपलोड वाला PDF एडिटर","topic.privateLower":"PDF को अपलोड किए बिना संपादित करना","topic.whyCantEdit":"मैं अपनी PDF का टेक्स्ट संपादित क्यों नहीं कर पाता?","topic.whyCantEditLower":"जानना कि आप अपनी PDF का टेक्स्ट क्यों संपादित नहीं कर पाते","topic.whyNotFillable":"मेरी PDF भरने योग्य क्यों नहीं है?","topic.whyNotFillableLower":"जानना कि आपकी PDF भरने योग्य क्यों नहीं है","edit.heading":"दस्तावेज़ के अपने टेक्स्ट को संपादित करें","edit.intro":"पेज पर किसी पंक्ति पर क्लिक करें। हाइलाइट की गई पंक्तियाँ दोबारा लिखी जा सकती हैं; एम्बर रंग वाली पंक्तियाँ ऐसा फ़ॉन्ट इस्तेमाल करती हैं जिसे यह संस्करण दोबारा एन्कोड नहीं कर सकता।","edit.ready":"बदलने के लिए पेज पर किसी भी टेक्स्ट पंक्ति पर क्लिक करें।","edit.scanned":"यह पेज एक तस्वीर है, इसलिए संपादित करने लायक कोई टेक्स्ट नहीं है। अपना टेक्स्ट ऊपर रखने के लिए «टेक्स्ट जोड़ें» इस्तेमाल करें।","edit.changed":"बदली गई पंक्तियाँ: {count}","edit.valueLabel":"इस पंक्ति के लिए नया टेक्स्ट","edit.lineMeta":"पेज {page} · {size} pt · {font}","edit.lineLabel":"यह पंक्ति संपादित करें: {text}","edit.apply":"लागू करें","edit.revert":"यह पंक्ति पहले जैसी करें","edit.applied":"पंक्ति अपडेट हो गई।","edit.appliedMixed":"पंक्ति अपडेट हो गई। इसमें दो फ़ॉन्ट मिले थे, इसलिए इसे पहले वाले से दोबारा बनाया गया।","edit.reverted":"मूल शब्द वापस आ गए हैं।","edit.note":"टेक्स्ट दस्तावेज़ के भीतर ही बदला जाता है, ढका नहीं जाता। यहाँ टेक्स्ट अपने आप नहीं बहता: लंबी पंक्ति एक ही पंक्ति में रहती है।","edit.refuse.composite":"यह टेक्स्ट ऐसा फ़ॉन्ट इस्तेमाल करता है जिसके अक्षर इस तरह मैप हैं कि यह संस्करण उन्हें दोबारा नहीं लिख सकता।","edit.refuse.subset":"इस फ़ाइल के फ़ॉन्ट में {chars} नहीं है। उसे घटाकर केवल उन अक्षरों तक सीमित कर दिया गया था जो दस्तावेज़ पहले से इस्तेमाल करता था।","edit.refuse.script":"{chars} अक्षर यहाँ उपलब्ध फ़ॉन्ट से नहीं लिखे जा सकते।","edit.refuse.noFont":"इस टेक्स्ट का कोई ऐसा फ़ॉन्ट नहीं है जिसे यह एडिटर पढ़ सके।","edit.refuse.other":"यह पंक्ति बदली नहीं जा सकती।","summary.textEdits":"बदली गई टेक्स्ट पंक्तियाँ","busy.pages":"पेज अपडेट किए जा रहे हैं…","pages.rotated":"पेज {page} घुमाया गया।","pages.inserted":"खाली पेज, पेज {page} के रूप में जोड़ा गया।","pages.deleted":"पेज {page} हटाया गया।","pages.duplicated":"पेज {page} की प्रतिलिपि बनाई गई।","pages.extracted":"केवल पेज {page} रखा गया, बाकी हटा दिए गए।","pages.lastPage":"दस्तावेज़ में कम से कम एक पेज होना चाहिए।","error.page-failed":"यह पेज बदलाव नहीं किया जा सका।","tool.unavailable":"यह टूल इस रिलीज़ में नहीं है।","pages.reordered":"पेज को स्थान {page} पर ले जाया गया।","pages.hint":"पेज को खींचकर उसका क्रम बदलें।","pages.goTo":"पेज {page} पर जाएँ"}</script>
+  </head>
+
+  <body class="min-h-screen">
+    <a class="sr-only-focusable" href="#main" data-i18n="skip.toContent">सामग्री पर जाएँ</a>
+
+    <header class="border-b border-ink-200 bg-white/80 backdrop-blur dark:border-ink-800 dark:bg-ink-900/80">
+      <div class="mx-auto flex max-w-content flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
+        <a href="./" class="flex min-w-0 flex-1 items-center gap-2.5 no-underline" aria-label="PDF एडिटर" data-i18n-attr="aria-label:app.name">
+          <span aria-hidden="true" class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-indigo-600 text-white">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 3h7l5 5v6M6 4a1 1 0 011-1" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 20.5s2-.5 3.5-2l9-9a2.1 2.1 0 00-3-3l-9 9C3 17 2.5 19 2.5 19z" />
+            </svg>
+          </span>
+          <span class="min-w-0">
+            <span class="hidden truncate text-sm font-semibold text-ink-900 dark:text-ink-50 sm:block" data-i18n="app.name">PDF एडिटर</span>
+            <span class="hidden truncate text-xs text-ink-500 dark:text-ink-400 sm:block" data-i18n="app.tagline">अपने ब्राउज़र में हस्ताक्षर करें, भरें और संपादित करें</span>
+          </span>
+        </a>
+
+        <nav class="flex items-center gap-1" aria-label="भाषा" data-i18n-attr="aria-label:lang.label">
+          <a href="../" hreflang="en" lang="en" data-lang-link="en" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >EN<span class="sr-only"> — English</span></a>
+          <a href="../es/" hreflang="es" lang="es" data-lang-link="es" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >ES<span class="sr-only"> — Español</span></a>
+          <a href="../pt/" hreflang="pt" lang="pt" data-lang-link="pt" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >PT<span class="sr-only"> — Português</span></a>
+          <a href="../fr/" hreflang="fr" lang="fr" data-lang-link="fr" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >FR<span class="sr-only"> — Français</span></a>
+          <a href="../hi/" hreflang="hi" lang="hi" data-lang-link="hi" aria-current="page" class="rounded-lg px-2 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300" >HI<span class="sr-only"> — हिन्दी</span></a>
+          <a href="../id/" hreflang="id" lang="id" data-lang-link="id" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >ID<span class="sr-only"> — Bahasa Indonesia</span></a>
+          <a href="../ar/" hreflang="ar" lang="ar" data-lang-link="ar" class="rounded-lg px-2 py-1.5 text-xs font-medium text-ink-500 hover:bg-ink-100 hover:text-ink-800 dark:text-ink-400 dark:hover:bg-ink-800 dark:hover:text-ink-100" >AR<span class="sr-only"> — العربية</span></a>
+        </nav>
+
+        <button id="theme-toggle" type="button" class="btn-icon shrink-0" aria-label="थीम: सिस्टम के अनुसार" title="थीम: सिस्टम के अनुसार">
+          <svg data-theme-icon="system" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2M5.6 5.6l1.4 1.4m10 10l1.4 1.4M3 12h2m14 0h2M5.6 18.4l1.4-1.4m10-10l1.4-1.4" />
+            <circle cx="12" cy="12" r="3.5" />
+          </svg>
+          <svg data-theme-icon="light" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4.5" />
+            <path stroke-linecap="round" d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
+          </svg>
+          <svg data-theme-icon="dark" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" hidden>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" class="mx-auto max-w-content px-4 pb-16 pt-6 sm:px-6">
+      <!-- ===================== INTRO (no file open) ===================== -->
+      <section id="intro">
+        <h1 class="text-2xl font-bold leading-tight tracking-tight sm:text-3xl lg:text-4xl" data-i18n="hero.h1">PDF को अपलोड किए बिना हस्ताक्षर करें और भरें</h1>
+        <p class="mt-3 max-w-3xl text-base text-ink-600 dark:text-ink-300" data-i18n="hero.sub">PDF खोलें, उस पर हस्ताक्षर करें, फ़ॉर्म भरें, कोई अंक सुधारें या कोई पंक्ति ढकें, और नतीजा डाउनलोड करें। सब कुछ इसी ब्राउज़र टैब में होता है — पेज लोड होने के बाद वाई-फ़ाई बंद कर दें, फिर भी यह काम करेगा।</p>
+
+        <ul class="mt-4 flex flex-wrap gap-2" role="list">
+          <li class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-medium text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300">
+            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6l7-3z" />
+            </svg>
+            <span data-i18n="hero.privacy">आपकी फ़ाइल इस डिवाइस से कभी बाहर नहीं जाती</span>
+          </li>
+          <li class="inline-flex items-center gap-2 rounded-full bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700 dark:bg-ink-800 dark:text-ink-200">
+            <span data-i18n="hero.noLimits">पेज या आकार की कोई सीमा नहीं</span>
+          </li>
+          <li class="inline-flex items-center gap-2 rounded-full bg-ink-100 px-3 py-1.5 text-xs font-medium text-ink-700 dark:bg-ink-800 dark:text-ink-200">
+            <span data-i18n="hero.noSignin">न साइन-इन, न वॉटरमार्क</span>
+          </li>
+        </ul>
+
+        <p id="storage-note" hidden class="mt-3 text-xs text-amber-700 dark:text-amber-400" data-i18n="storage.note">यह ब्राउज़र लोकल स्टोरेज रोक रहा है, इसलिए आपकी सेटिंग्स और हस्ताक्षर अगली बार याद नहीं रखे जा सकेंगे। बाकी सब सामान्य रूप से काम करता है।</p>
+        <p id="unsupported-note" hidden class="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-200" data-i18n="error.unsupported-browser">{{t.error.unsupported-browser}}</p>
+
+        <!-- Work in progress found on this device -->
+        <div id="restore" hidden class="card card-pad mt-5 border-indigo-300 dark:border-indigo-700">
+          <h2 class="text-sm font-semibold" data-i18n="restore.heading">जहाँ छोड़ा था वहीं से शुरू करें</h2>
+          <p id="restore-text" class="hint mt-1"></p>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <button id="restore-open" type="button" class="btn-primary" data-i18n="restore.open">फिर खोलें</button>
+            <button id="restore-discard" type="button" class="btn-secondary" data-i18n="restore.discard">मिटा दें</button>
+          </div>
+        </div>
+
+        <div id="drop-zone" class="card card-pad mt-5 border-2 border-dashed transition-colors data-[dragging=true]:border-indigo-500 data-[dragging=true]:bg-indigo-50 dark:data-[dragging=true]:bg-indigo-500/10">
+          <div class="py-6 text-center">
+            <svg class="mx-auto h-10 w-10 text-ink-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L8 8m4-4l4 4M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2" />
+            </svg>
+            <p class="mt-3 text-sm font-medium" data-i18n="drop.title">PDF यहाँ छोड़ें</p>
+            <p class="hint mt-1" data-i18n="drop.hint">या अपने डिवाइस से कोई चुनें। यह इसी टैब में खुलती है और कहीं नहीं भेजी जाती।</p>
+            <label class="btn-primary mt-4 cursor-pointer">
+              <span data-i18n="drop.choose">PDF चुनें</span>
+              <input id="file-input" type="file" accept="application/pdf,.pdf" class="sr-only" />
+            </label>
+          </div>
+        </div>
+
+        <section class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.sign.title">हस्ताक्षर करके वापस भेजें</h2>
+            <p class="hint mt-1.5" data-i18n="job.sign.body">उँगली या माउस से अपने हस्ताक्षर बनाएँ, टाइप करें, या कागज़ पर किए हस्ताक्षर की फ़ोटो लें। अगली बार के लिए सहेजे जाते हैं, और धुंधली तस्वीर के बजाय असली वेक्टर रेखाओं के रूप में रखे जाते हैं।</p>
+          </div>
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.fill.title">फ़ॉर्म भरें</h2>
+            <p class="hint mt-1.5" data-i18n="job.fill.body">असली फ़ॉर्म फ़ील्ड पहचाने और ठीक से भरे जाते हैं, और उनका रूप फिर से बनाया जाता है ताकि हर व्यूअर आपके जवाब दिखाए — केवल Acrobat ही नहीं।</p>
+          </div>
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.text.title">कोई अंक या टाइपिंग की गलती सुधारें</h2>
+            <p class="hint mt-1.5" data-i18n="job.text.body">कहीं भी नया टेक्स्ट रखें, या पुराने टेक्स्ट को मिलते-जुलते रंग के खंड से ढककर दोबारा लिखें। दस अंतर्निहित फ़ॉन्ट, किसी एम्बेडिंग की ज़रूरत नहीं।</p>
+          </div>
+          <div class="card card-pad">
+            <h2 class="text-sm font-semibold" data-i18n="job.scan.title">स्कैन किया फ़ॉर्म भरें</h2>
+            <p class="hint mt-1.5" data-i18n="job.scan.body">स्कैन में भरने के लिए कोई फ़ील्ड नहीं होती, इसलिए यहाँ साफ़-साफ़ बताया जाता है और टूल क्लिक से टेक्स्ट और निशान रखने पर बदल जाता है। यही वह स्थिति है जिसे ज़्यादातर मुफ़्त टूल संभाल ही नहीं पाते।</p>
+          </div>
+        </section>
+      </section>
+
+      <!-- ====================== WORKSPACE (file open) ==================== -->
+      <section id="workspace" hidden>
+        <div class="mb-4 flex flex-wrap items-center gap-2">
+          <div class="min-w-0 flex-1">
+            <p id="file-name" class="truncate text-sm font-semibold"></p>
+            <p id="file-meta" class="hint"></p>
+          </div>
+
+          <div class="flex items-center gap-1 rounded-xl border border-ink-200 p-1 dark:border-ink-800">
+            <button id="btn-undo" type="button" class="btn-icon-sm h-9 w-9" aria-label="पहले जैसा करें" title="पहले जैसा करें" data-i18n-attr="aria-label:action.undo,title:action.undo" disabled>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5" /><path stroke-linecap="round" stroke-linejoin="round" d="M4 9h8a6 6 0 110 12H8" /></svg>
+            </button>
+            <button id="btn-redo" type="button" class="btn-icon-sm h-9 w-9" aria-label="फिर करें" title="फिर करें" data-i18n-attr="aria-label:action.redo,title:action.redo" disabled>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 14l5-5-5-5" /><path stroke-linecap="round" stroke-linejoin="round" d="M20 9h-8a6 6 0 100 12h4" /></svg>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1 rounded-xl border border-ink-200 p-1 dark:border-ink-800">
+            <button id="btn-zoom-out" type="button" class="btn-icon-sm h-9 w-9" aria-label="छोटा करें" title="छोटा करें" data-i18n-attr="aria-label:action.zoomOut,title:action.zoomOut">−</button>
+            <span id="zoom-level" class="min-w-[3.5rem] text-center font-mono text-xs tabular-nums">100%</span>
+            <button id="btn-zoom-in" type="button" class="btn-icon-sm h-9 w-9" aria-label="बड़ा करें" title="बड़ा करें" data-i18n-attr="aria-label:action.zoomIn,title:action.zoomIn">+</button>
+            <button id="btn-zoom-fit" type="button" class="btn-icon-sm w-auto px-2 h-9" data-i18n="action.fit">फ़िट करें</button>
+          </div>
+
+          <button id="btn-close" type="button" class="btn-secondary" data-i18n="action.closeFile">बंद करें</button>
+        </div>
+
+        <div class="grid gap-5 lg:grid-cols-12">
+          <!-- ---------------------- Tool palette ---------------------- -->
+          <div class="space-y-4 lg:col-span-4 xl:col-span-3">
+            <div class="card card-pad">
+              <div class="flex gap-1.5 rounded-xl bg-ink-100 p-1 dark:bg-ink-950" role="tablist" aria-label="संपादन टूल" data-i18n-attr="aria-label:nav.toolsLabel">
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="edit" role="tab" aria-selected="true" type="button" data-i18n="tool.edit">टेक्स्ट संपादित करें</button>
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="sign" role="tab" aria-selected="false" type="button" tabindex="-1" data-i18n="tool.sign">हस्ताक्षर</button>
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="fill" role="tab" aria-selected="false" type="button" tabindex="-1" data-i18n="tool.fill">भरें</button>
+                <button class="tab px-2 text-xs sm:text-sm" data-tool="text" role="tab" aria-selected="false" type="button" tabindex="-1" data-i18n="tool.text">टेक्स्ट</button>
+              </div>
+              <p id="placement-hint" class="hint mt-2.5"></p>
+            </div>
+
+            <!-- Edit the document's own text -->
+            <div data-tool-panel="edit" class="space-y-4">
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="edit.heading">दस्तावेज़ के अपने टेक्स्ट को संपादित करें</h2>
+                <p class="hint mt-1" data-i18n="edit.intro">पेज पर किसी पंक्ति पर क्लिक करें। हाइलाइट की गई पंक्तियाँ दोबारा लिखी जा सकती हैं; एम्बर रंग वाली पंक्तियाँ ऐसा फ़ॉन्ट इस्तेमाल करती हैं जिसे यह संस्करण दोबारा एन्कोड नहीं कर सकता।</p>
+
+                <div id="edit-status" class="mt-3 rounded-xl bg-ink-100 px-3 py-2 text-sm dark:bg-ink-800"></div>
+
+                <div id="edit-active" hidden class="mt-3 border-t border-ink-200 pt-3 dark:border-ink-800">
+                  <label class="label" for="edit-value" data-i18n="edit.valueLabel">इस पंक्ति के लिए नया टेक्स्ट</label>
+                  <textarea id="edit-value" class="textarea mt-1" rows="3" maxlength="2000"></textarea>
+                  <p id="edit-meta" class="hint mt-1"></p>
+                  <p id="edit-warning" hidden class="hint mt-1 text-amber-700 dark:text-amber-400"></p>
+                  <div class="mt-2 flex flex-wrap gap-2">
+                    <button id="edit-apply" type="button" class="btn-primary flex-1" data-i18n="edit.apply">लागू करें</button>
+                    <button id="edit-revert" type="button" class="btn-secondary" data-i18n="edit.revert">यह पंक्ति पहले जैसी करें</button>
+                    <button id="edit-cancel" type="button" class="btn-ghost" data-i18n="action.back">संपादन जारी रखें</button>
+                  </div>
+                </div>
+
+                <p class="hint mt-3" data-i18n="edit.note">टेक्स्ट दस्तावेज़ के भीतर ही बदला जाता है, ढका नहीं जाता। यहाँ टेक्स्ट अपने आप नहीं बहता: लंबी पंक्ति एक ही पंक्ति में रहती है।</p>
+              </div>
+            </div>
+
+            <!-- Sign -->
+            <div data-tool-panel="sign" class="space-y-4">
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.draw">बनाएँ</h2>
+                <canvas id="sig-canvas" class="sig-pad mt-2.5" aria-label="हस्ताक्षर बनाने का क्षेत्र — उँगली, माउस या स्टाइलस से बनाएँ" data-i18n-attr="aria-label:sign.padLabel" role="img"></canvas>
+                <div class="mt-2 flex flex-wrap gap-2">
+                  <button id="sig-use" type="button" class="btn-primary flex-1" disabled data-i18n="sign.use">इसे इस्तेमाल करें</button>
+                  <button id="sig-save" type="button" class="btn-secondary" disabled data-i18n="sign.save">सहेजें</button>
+                  <button id="sig-undo" type="button" class="btn-ghost px-3" data-i18n="sign.undoStroke">आख़िरी रेखा हटाएँ</button>
+                  <button id="sig-clear" type="button" class="btn-ghost px-3" data-i18n="action.clear">साफ़ करें</button>
+                </div>
+                <p class="hint mt-2" data-i18n="sign.vectorNote">बनाए गए हस्ताक्षर तस्वीर के बजाय वक्रों के रूप में सहेजे जाते हैं, इसलिए किसी भी आकार में और छपाई में भी साफ़ रहते हैं।</p>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.type">टाइप करें</h2>
+                <label class="label mt-2.5" for="sig-type-text" data-i18n="sign.typeLabel">आपका नाम</label>
+                <input id="sig-type-text" class="input mt-1" type="text" maxlength="80" autocomplete="name" placeholder="जैसे Alex Taylor" data-i18n-attr="placeholder:sign.typePlaceholder" />
+                <label class="label mt-3" for="sig-type-face" data-i18n="sign.typeFace">शैली</label>
+                <select id="sig-type-face" class="select mt-1">
+                  <option value="cursive" data-i18n="sign.faceCursive">हस्तलिखित</option>
+                  <option value="formal" data-i18n="sign.faceFormal">औपचारिक</option>
+                  <option value="plain" data-i18n="sign.facePlain">सामान्य</option>
+                </select>
+                <div id="sig-type-preview" class="mt-3 grid min-h-[3.5rem] place-items-center rounded-xl border border-ink-200 bg-white dark:border-ink-800" aria-hidden="true"></div>
+                <div class="mt-2 flex gap-2">
+                  <button id="sig-type-use" type="button" class="btn-primary flex-1" disabled data-i18n="sign.use">इसे इस्तेमाल करें</button>
+                  <button id="sig-type-save" type="button" class="btn-secondary" disabled data-i18n="sign.save">सहेजें</button>
+                </div>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.upload">फ़ोटो लें</h2>
+                <p class="hint mt-1" data-i18n="sign.uploadHint">सफ़ेद कागज़ पर हस्ताक्षर करें और उसकी फ़ोटो लें। कागज़ हटा दिया जाता है ताकि पेज पर केवल स्याही आए।</p>
+                <label class="btn-secondary mt-2.5 w-full cursor-pointer">
+                  <span data-i18n="sign.choosePhoto">फ़ोटो चुनें</span>
+                  <input id="sig-upload" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+                </label>
+                <label class="mt-2 flex min-h-[2.5rem] cursor-pointer items-center gap-2 text-sm">
+                  <input id="sig-remove-bg" type="checkbox" class="h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+                  <span data-i18n="sign.removeBackground">कागज़ की पृष्ठभूमि हटाएँ</span>
+                </label>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="sign.saved">आपके सहेजे हस्ताक्षर</h2>
+                <p id="sig-saved-empty" class="hint mt-1" data-i18n="sign.savedEmpty">अभी कुछ सहेजा नहीं गया। आप जो हस्ताक्षर सहेजेंगे वे केवल इस डिवाइस पर रहेंगे।</p>
+                <ul id="sig-saved" class="mt-2.5 space-y-2" role="list"></ul>
+                <p class="hint mt-2" data-i18n="sign.savedNote">इसी ब्राउज़र में सहेजे गए, कभी अपलोड नहीं होते। किसी को भी कभी भी हटा सकते हैं।</p>
+              </div>
+            </div>
+
+            <!-- Fill -->
+            <div data-tool-panel="fill" class="space-y-4" hidden>
+              <div class="card card-pad">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h2 class="text-sm font-semibold" data-i18n="form.heading">फ़ॉर्म फ़ील्ड</h2>
+                  <span id="form-count" class="hint"></span>
+                </div>
+                <div id="form-empty" hidden class="mt-2.5 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-200">
+                  <p class="font-medium" data-i18n="form.noFields">इस PDF में भरने योग्य कोई फ़ील्ड नहीं है।</p>
+                  <p class="mt-1" data-i18n="form.noFieldsHelp">आमतौर पर इसका मतलब है कि यह स्कैन है या इसे कभी फ़ॉर्म के रूप में बनाया ही नहीं गया। इसके बजाय नीचे दिए बॉक्स से सीधे पेज पर टेक्स्ट और निशान क्लिक करके रखें — पाने वाले को नतीजा वैसा ही दिखेगा।</p>
+                </div>
+                <div id="form-fields" class="mt-3 space-y-3"></div>
+              </div>
+
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="fill.manual">हाथ से रखें</h2>
+                <p class="hint mt-1" data-i18n="fill.manualHint">स्कैन के लिए, या उस फ़ॉर्म के लिए जिसके फ़ील्ड गलत जगह हैं। यह टेक्स्ट या निशान जहाँ चाहें वहाँ छोड़ने के लिए पेज पर क्लिक करें।</p>
+                <div class="mt-2.5 flex flex-wrap gap-3">
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="fill-mode" value="text" checked class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="fill.modeText">टेक्स्ट</span>
+                  </label>
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="fill-mode" value="check" class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="fill.modeCheck">निशान</span>
+                  </label>
+                </div>
+                <label class="label mt-3" for="fill-text" data-i18n="fill.textLabel">क्या रखना है</label>
+                <input id="fill-text" class="input mt-1" type="text" maxlength="300" placeholder="यहाँ लिखें" data-i18n-attr="placeholder:placeholder.text" />
+              </div>
+            </div>
+
+            <!-- Text -->
+            <div data-tool-panel="text" class="space-y-4" hidden>
+              <div class="card card-pad">
+                <h2 class="text-sm font-semibold" data-i18n="text.heading">टेक्स्ट जोड़ें या ढकें</h2>
+                <div class="mt-2.5 flex flex-wrap gap-3">
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="text-mode" value="add" checked class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="text.modeAdd">टेक्स्ट जोड़ें</span>
+                  </label>
+                  <label class="inline-flex min-h-[2.5rem] cursor-pointer items-center gap-1.5 text-sm">
+                    <input type="radio" name="text-mode" value="whiteout" class="h-4 w-4 border-ink-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="text.modeWhiteout">ढकें</span>
+                  </label>
+                </div>
+
+                <label class="label mt-3" for="text-value" data-i18n="text.valueLabel">टेक्स्ट</label>
+                <textarea id="text-value" class="textarea mt-1" rows="2" maxlength="2000" placeholder="यहाँ लिखें" data-i18n-attr="placeholder:placeholder.text"></textarea>
+
+                <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div>
+                    <label class="label" for="text-face" data-i18n="text.face">फ़ॉन्ट</label>
+                    <select id="text-face" class="select mt-1"></select>
+                  </div>
+                  <div>
+                    <label class="label" for="text-color" data-i18n="text.color">रंग</label>
+                    <input id="text-color" type="color" class="mt-1 h-11 w-full cursor-pointer rounded-xl border border-ink-300 bg-white p-1 dark:border-ink-700 dark:bg-ink-900" value="#101010" />
+                  </div>
+                </div>
+
+                <label class="label mt-3" for="text-size">
+                  <span data-i18n="text.size">आकार</span>
+                  <span id="text-size-value" class="font-mono">12 pt</span>
+                </label>
+                <input id="text-size" class="mt-2 w-full accent-indigo-600" type="range" min="6" max="48" step="1" value="12" />
+
+                <label class="label mt-3" for="whiteout-color" data-i18n="text.whiteoutColor">ढकने का रंग</label>
+                <input id="whiteout-color" type="color" class="mt-1 h-11 w-full cursor-pointer rounded-xl border border-ink-300 bg-white p-1 dark:border-ink-700 dark:bg-ink-900" value="#ffffff" />
+                <p class="hint mt-1.5" data-i18n="text.whiteoutHint">जिस टेक्स्ट को छिपाना है उसके पीछे के कागज़ का रंग चुनें, फिर ऊपर नया टेक्स्ट लिखें। ध्यान दें कि इससे पुराना टेक्स्ट दिखना बंद हो जाता है, पर वह फ़ाइल से मिटता नहीं।</p>
+              </div>
+            </div>
+
+            <!-- Explain why -->
+            <div id="explain" hidden class="card card-pad">
+              <h2 class="text-sm font-semibold" data-i18n="explain.heading">यह फ़ाइल क्या है</h2>
+              <p id="explain-verdict" class="mt-1.5 text-sm font-medium"></p>
+              <p id="explain-detail" class="hint mt-1"></p>
+              <ul id="explain-facts" class="hint mt-2.5 list-disc space-y-1 ps-4" role="list"></ul>
+            </div>
+
+            <!-- Save -->
+            <div class="card card-pad lg:sticky lg:bottom-4">
+              <h2 class="text-sm font-semibold" data-i18n="save.heading">सहेजें</h2>
+
+              <label class="mt-2.5 flex min-h-[2.75rem] cursor-pointer items-start gap-2 text-sm">
+                <input id="opt-flatten" type="checkbox" class="mt-1 h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+                <span>
+                  <span class="font-medium" data-i18n="save.flatten">जवाब स्थायी कर दें</span>
+                  <span class="hint block" data-i18n="save.flattenHint">फ़ॉर्म के जवाब पेज पर स्थायी रूप से बना देता है ताकि पाने वाला उन्हें बदल न सके।</span>
+                </span>
+              </label>
+              <label class="flex min-h-[2.75rem] cursor-pointer items-start gap-2 text-sm">
+                <input id="opt-strip" type="checkbox" class="mt-1 h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+                <span>
+                  <span class="font-medium" data-i18n="save.strip">छिपी जानकारी हटाएँ</span>
+                  <span class="hint block" data-i18n="save.stripHint">मूल फ़ाइल में मौजूद लेखक का नाम, सॉफ़्टवेयर का नाम और तारीखें हटा देता है।</span>
+                </span>
+              </label>
+
+              <button id="btn-save" type="button" class="btn-primary mt-3 w-full" data-disable-when-busy data-track="save" disabled data-i18n="action.save">सहेजें और देखें</button>
+              <p id="save-hint" class="hint mt-2"></p>
+            </div>
+          </div>
+
+          <!-- ---------------------- The document ---------------------- -->
+          <div class="relative lg:col-span-8 xl:col-span-9">
+            <div id="reflow-note" hidden class="mb-3 rounded-xl border border-indigo-300 bg-indigo-50 p-3 text-sm text-indigo-900 dark:border-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-200">
+              <p data-i18n="note.reflow">PDF पेज में टेक्स्ट अपने आप अगली पंक्ति में नहीं जाता। टेक्स्ट लंबा करने से बाकी पेज नीचे नहीं खिसकेगा, और छोटा करने से कुछ ऊपर नहीं आएगा — टेक्स्ट का हर हिस्सा ठीक वहीं रहता है जहाँ रखा गया है।</p>
+              <button id="reflow-dismiss" type="button" class="btn-ghost mt-1.5 px-2 py-1 text-xs" data-i18n="action.gotIt">समझ गया</button>
+            </div>
+
+            <div id="viewer-scroll" data-viewer-scroll class="relative max-h-[78vh] overflow-auto rounded-2xl border border-ink-200 bg-ink-100 p-4 dark:border-ink-800 dark:bg-ink-950">
+              <div id="pages" class="flex flex-col items-center"></div>
+
+              <div id="busy" hidden class="busy-curtain">
+                <span class="spinner" aria-hidden="true"></span>
+                <p id="busy-label" class="text-sm font-medium"></p>
+              </div>
+            </div>
+
+            <p class="hint mt-2" data-i18n="viewer.note">चुनने के लिए किसी वस्तु पर क्लिक करें, खींचकर हिलाएँ, कोना खींचकर आकार बदलें, और तीर कुंजियों से एक-एक बिंदु खिसकाएँ।</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================= CONTENT ========================== -->
+      <section class="mt-12 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="about.heading">यह आपकी फ़ाइल अपलोड क्यों नहीं करता</h2>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="about.body1">हर जाना-पहचाना ऑनलाइन PDF एडिटर आपका दस्तावेज़ सर्वर पर भेजता है, वहाँ उसे संसाधित करता है और वापस भेजता है। इसीलिए वे सब सीमाएँ लगाते हैं: हर फ़ाइल पर उनका कंप्यूटिंग समय ख़र्च होता है, इसलिए आपको दिन में दो-तीन काम, आकार की सीमा, पेज की हद, किसी आकार से ऊपर वॉटरमार्क, या साइन-इन की दीवार मिलती है। इस टूल में इनमें से कोई सीमा नहीं है, और वजह भी वही है — इसका कोई सर्वर बिल नहीं, क्योंकि काम आपके ही डिवाइस पर होता है।</p>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="about.body2">यह बात ठीक उन्हीं दस्तावेज़ों में सबसे ज़्यादा मायने रखती है जिनके बारे में लोग सबसे सतर्क रहते हैं: कोई अनुबंध, किरायानामा, बैंक स्टेटमेंट, पासपोर्ट का स्कैन, कोई मेडिकल फ़ॉर्म। ये वही फ़ाइलें हैं जो आप ऐसी कंपनी को देना नहीं चाहेंगे जिसकी डेटा रखने की नीति आपने पढ़ी ही नहीं। यहाँ पढ़ने के लिए कुछ नहीं है — पेज लोड करें, वाई-फ़ाई बंद करें, और एडिटर फिर भी चलता है; यह दावा सर्वर पर चलने वाला कोई टूल नहीं कर सकता।</p>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="about.body3">सीमाओं के बदले आपको यह मिलता है: असीमित दस्तावेज़, असीमित पेज, आपके डिवाइस की मेमोरी के अलावा आकार की कोई हद नहीं, तस्वीरों का पूरा रिज़ॉल्यूशन सुरक्षित, कोई वॉटरमार्क नहीं और कोई खाता नहीं।</p>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="limits.heading">यह संस्करण क्या नहीं कर सकता</h2>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="limits.body">साफ़-साफ़ बताया गया है, क्योंकि काम के बीच में पता चलना पहले से जानने से बुरा है।</p>
+        <ul class="mt-3 list-disc space-y-1.5 ps-5 text-ink-600 dark:text-ink-300" role="list">
+          <li data-i18n="limits.latin">आप जो टेक्स्ट जोड़ें वह लैटिन वर्णमाला में होना चाहिए। हिंदी, अरबी और अन्य लिपियों के लिए फ़ॉन्ट शेपिंग और एम्बेडिंग चाहिए, जो इस संस्करण में नहीं है — एडिटर इन्हें पहचान कर बता देता है, खाली चौकोर डिब्बों की कतार लिखने के बजाय।</li>
+          <li data-i18n="limits.reflow">फ़ाइल में पहले से मौजूद टेक्स्ट का संपादन जान-बूझकर सीमित रखा गया है। PDF पेज में फिर से बहने लायक अनुच्छेद ही नहीं होते, इसलिए ईमानदार विकल्प हैं नया टेक्स्ट जोड़ना और पुराना ढकना — और दोनों अच्छे से काम करते हैं। पूरी तरह से बहने वाला संपादन Acrobat भी ठीक से नहीं कर पाता।</li>
+          <li data-i18n="limits.esign">हस्ताक्षर की तस्वीर रखना कानूनी रूप से जाँचने योग्य इलेक्ट्रॉनिक हस्ताक्षर नहीं है। PDF पर हस्ताक्षर करने से लगभग सभी का मतलब यही होता है, पर यह DocuSign जैसी पहचान का प्रमाण नहीं है।</li>
+          <li data-i18n="limits.memory">बहुत बड़े दस्तावेज़ों की सीमा आपके डिवाइस की मेमोरी तय करती है, यहाँ का कोई नियम नहीं। किसी फ़ाइल के समस्या बनने से पहले आपको चेतावनी मिलेगी, बिना वजह बताए टैब खोने के बजाय।</li>
+        </ul>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="lp.relatedHeading">आप और क्या कर सकते हैं</h2>
+        <div class="mt-3 flex flex-wrap gap-2">
+          <a class="chip no-underline" href="./sign-pdf/">PDF पर हस्ताक्षर करें</a>
+          <a class="chip no-underline" href="./add-signature-to-pdf/">PDF में हस्ताक्षर जोड़ें</a>
+          <a class="chip no-underline" href="./draw-signature-on-pdf/">PDF पर हस्ताक्षर बनाएँ</a>
+          <a class="chip no-underline" href="./fill-pdf-form/">PDF फ़ॉर्म भरें</a>
+          <a class="chip no-underline" href="./fill-scanned-pdf-form/">स्कैन किया PDF फ़ॉर्म भरें</a>
+          <a class="chip no-underline" href="./fill-non-fillable-pdf/">जो PDF भरने योग्य नहीं है उसे भरें</a>
+          <a class="chip no-underline" href="./add-text-to-pdf/">PDF में टेक्स्ट जोड़ें</a>
+          <a class="chip no-underline" href="./edit-pdf-text/">PDF में टेक्स्ट संपादित करें</a>
+          <a class="chip no-underline" href="./white-out-text-in-pdf/">PDF में टेक्स्ट ढकें</a>
+          <a class="chip no-underline" href="./offline-pdf-editor/">ऑफ़लाइन PDF एडिटर</a>
+          <a class="chip no-underline" href="./pdf-editor-no-upload/">बिना अपलोड वाला PDF एडिटर</a>
+          <a class="chip no-underline" href="./why-cant-i-edit-text-in-my-pdf/">मैं अपनी PDF का टेक्स्ट संपादित क्यों नहीं कर पाता?</a>
+          <a class="chip no-underline" href="./why-is-my-pdf-not-fillable/">मेरी PDF भरने योग्य क्यों नहीं है?</a>
+        </div>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="faq.heading">सवाल</h2>
+        <div class="mt-4 space-y-2">
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q1">क्या सच में मेरी फ़ाइल अपलोड नहीं होती?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a1">सच में। यह पेज लोड करें, डिवाइस को फ़्लाइट मोड में डालें, और फिर PDF खोलकर संपादित करें — यह चलता है। संपादन का कोड आपके ब्राउज़र में चलता है, और फ़ाइल भेजने के लिए कोई सर्वर ही नहीं है। आप इसे अपने ब्राउज़र के नेटवर्क टैब में खुद देख सकते हैं: कोई भी अनुरोध आपका दस्तावेज़ नहीं ले जाता।</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q2">मेरी PDF का टेक्स्ट संपादित करने की कोशिश पर कुछ क्यों नहीं होता?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a2">लगभग हमेशा इसलिए कि पेज टेक्स्ट नहीं बल्कि तस्वीर है — कोई स्कैन या फ़ोटो। उसमें संपादित करने लायक टेक्स्ट ही नहीं है, इसलिए टूल के पास चुनने को कुछ नहीं होता। यह एडिटर दस्तावेज़ के बगल वाले पैनल में बताता है कि तीन संभावित वजहों में से कौन सी आपकी फ़ाइल पर लागू होती है, और फिर वह तरीका सुझाता है जो काम करता है: ऊपर अपना टेक्स्ट रखना।</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q3">फ़ॉर्म में टाइप नहीं हो रहा। क्या यह ठीक हो सकता है?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a3">हाँ। जिस फ़ॉर्म में आप टाइप नहीं कर पाते, उसमें या तो असली फ़ील्ड ही नहीं हैं — क्योंकि वह स्कैन है — या ऐसे फ़ील्ड हैं जो आपका व्यूअर दिखाता नहीं। दोनों हालत में आप यहाँ सीधे पेज पर टेक्स्ट और निशान क्लिक करके रख सकते हैं, और पाने वाले के लिए नतीजे में कोई फ़र्क नहीं दिखता। अगर फ़ाइल में असली फ़ील्ड हैं, तो वे दस्तावेज़ के बगल में सूचीबद्ध होते हैं और ठीक से भरे जाते हैं, और उनका रूप फिर से बनाया जाता है ताकि हर PDF व्यूअर आपके जवाब दिखाए।</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q4">जिसे मैं भेजूँ, वह मेरे जवाब बदल सकता है?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a4">नहीं, यदि आप «जवाब स्थायी कर दें» चालू रखें, जो डिफ़ॉल्ट है। इससे आपके जवाब पेज पर स्थायी रूप से बन जाते हैं और फ़ॉर्म हटा दिया जाता है, तो संपादित करने लायक कुछ बचता ही नहीं। यदि आप चाहते हैं कि पाने वाला उसे आगे भर सके, तो इसे बंद कर दें।</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q5">पेज, फ़ाइल आकार या इस्तेमाल की संख्या पर कोई सीमा है?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a5">नहीं। न रोज़ की सीमा, न पेज की हद, न वॉटरमार्क, न साइन-इन। एकमात्र असली सीमा बहुत बड़े दस्तावेज़ों पर आपके ही डिवाइस की मेमोरी है, और वह समस्या बनने से पहले आपको चेतावनी मिल जाती है।</p>
+          </details>
+          <details class="card card-pad">
+            <summary class="cursor-pointer text-sm font-semibold" data-i18n="faq.q6">क्या यह मेरे दस्तावेज़ की प्रति रखता है?</summary>
+            <p class="mt-2 text-sm text-ink-600 dark:text-ink-300" data-i18n="faq.a6">केवल आपके ही डिवाइस पर, केवल तब तक जब आप उस पर काम कर रहे हैं, और केवल इसलिए कि गलती से पेज रीफ़्रेश होने पर आपका काम न खोए। एक दिन बाद वह स्वतः मिट जाती है, «सब कुछ भुला दें» बटन से आप उसे तुरंत मिटा सकते हैं, और यह सुविधा पूरी तरह बंद भी कर सकते हैं। कुछ भी कहीं नहीं भेजा जाता।</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="mt-10 max-w-3xl">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="privacy.heading">आपके डिवाइस पर क्या रहता है</h2>
+        <p class="mt-3 text-ink-600 dark:text-ink-300" data-i18n="privacy.body">आपकी PDF इसी ब्राउज़र टैब में चल रहे कोड से खोली, पढ़ी और फिर लिखी जाती है। कोई अपलोड नहीं, कोई खाता नहीं, सर्वर पर कोई प्रति नहीं — यह साइट स्थिर फ़ाइलों का समूह है। आपके डिवाइस पर केवल ये लिखा जाता है: आपकी सेटिंग्स, आपके सहेजे हस्ताक्षर, और यदि आप यह विकल्प चालू रखें तो वह दस्तावेज़ जिसे आप संपादित कर रहे हैं, ताकि गलती से पेज रीफ़्रेश होने पर आपका काम न खोए।</p>
+        <div class="card card-pad mt-4">
+          <label class="flex min-h-[2.75rem] cursor-pointer items-start gap-2 text-sm">
+            <input id="opt-keep-work" type="checkbox" class="mt-1 h-4 w-4 rounded border-ink-300 text-indigo-600 focus:ring-indigo-500" checked />
+            <span>
+              <span class="font-medium" data-i18n="privacy.keepWork">सहेजा नहीं गया काम इस डिवाइस पर रखें</span>
+              <span class="hint block" data-i18n="privacy.keepWorkHint">खुले दस्तावेज़ और आपके बदलावों को इसी ब्राउज़र में रखता है ताकि रीफ़्रेश या ब्राउज़र बंद होने पर वे न खोएँ। एक दिन बाद स्वतः मिट जाता है।</span>
+            </span>
+          </label>
+          <button id="btn-forget" type="button" class="btn-secondary mt-3" data-i18n="privacy.forget">सब कुछ भुला दें</button>
+        </div>
+      </section>
+
+      <noscript>
+        <p class="mt-8 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+          This editor needs JavaScript, because your PDF is opened and edited in
+          this browser rather than on a server. The guide pages linked above
+          work without it.
+        </p>
+      </noscript>
+    </main>
+
+    <!-- What changed, shown before the file is handed over -->
+    <dialog id="summary-dialog" class="card w-[min(92vw,30rem)] p-0 backdrop:bg-ink-950/50">
+      <div class="card-pad">
+        <h2 class="text-base font-semibold" data-i18n="summary.heading">क्या बदला</h2>
+        <p class="hint mt-1" data-i18n="summary.intro">डाउनलोड करने से पहले देखें कि फ़ाइल में ठीक क्या लिखा गया है।</p>
+
+        <dl id="summary-list" class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-ink-200 pt-3 dark:border-ink-800"></dl>
+
+        <ul id="summary-warnings" hidden class="mt-3 list-disc space-y-1 rounded-xl border border-amber-300 bg-amber-50 p-3 ps-7 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-200" role="list"></ul>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button id="btn-download" type="button" class="btn-primary flex-1" data-track="download" data-i18n="action.download">डाउनलोड करें</button>
+          <button id="btn-print" type="button" class="btn-secondary" data-i18n="action.print">छापें</button>
+          <button id="summary-close" type="button" class="btn-ghost" data-i18n="action.back">संपादन जारी रखें</button>
+        </div>
+      </div>
+    </dialog>
+
+    <footer class="border-t border-ink-200 bg-white py-8 dark:border-ink-800 dark:bg-ink-900">
+      <div class="mx-auto max-w-content px-4 sm:px-6">
+        <p class="text-sm font-medium" data-i18n="footer.privacy">आपकी फ़ाइलें आपके डिवाइस से कभी बाहर नहीं जाती हैं।</p>
+        <p class="hint mt-1" data-i18n="footer.builtWith">बिना बैकएंड वाली स्थिर साइट। आपके ब्राउज़र में चलने वाले PDF इंजन से बनी।</p>
+        <nav class="mt-4 border-t border-ink-200 pt-4 dark:border-ink-800" aria-label="साइट की जानकारी">
+          <p class="text-sm font-medium">साइट की जानकारी</p>
+          <ul class="hint mt-2 flex flex-wrap gap-x-4 gap-y-1" role="list">
+            <li><a class="link" href="./privacy/">निजता</a></li>
+            <li><a class="link" href="./terms/">शर्तें</a></li>
+            <li><a class="link" href="./about/">परिचय</a></li>
+            <li><a class="link" href="./contact/">संपर्क</a></li>
+          </ul>
+        </nav>
+        <p class="hint mt-4 border-t border-ink-200 pt-4 dark:border-ink-800">
+          <span aria-hidden="true">©</span>
+          <span id="copyright-year">2026</span>
+          <span data-i18n="app.name">PDF एडिटर</span>
+          · <span data-i18n="footer.rights">सर्वाधिकार सुरक्षित।</span>
+        </p>
+      </div>
+    </footer>
+
+    <div id="toast" hidden role="status" class="fixed bottom-4 left-1/2 z-50 max-w-[92vw] -translate-x-1/2 rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg dark:bg-ink-50 dark:text-ink-900"></div>
+    <div id="live-region" class="sr-only" role="status" aria-live="polite"></div>
+
+    <script>
+      // Keeps the copyright current without a rebuild each January.
+      (function () {
+        var node = document.getElementById('copyright-year');
+        var year = String(new Date().getFullYear());
+        if (node && node.textContent !== year) node.textContent = year;
+      })();
+    </script>
+
+    <script type="module" src="../assets/js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,197 @@
+/**
+ * Builds one landing page per task, per locale.
+ *
+ *   node scripts/build-landing.js
+ */
+
+import { writeFile, mkdir, readFile, rm } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+import {
+  LOCALES,
+  DEFAULT_LOCALE,
+  SITE_URL,
+  USING_PLACEHOLDER_URL,
+  BUILD_DATE,
+  BUILD_YEAR,
+  urlFor, ga4Snippet, adsenseSnippet, adSlot } from './site.config.js';
+import { allLandingPages, alternatesFor, TOPICS, slugFor } from './landing-pages.js';
+import {
+  escapeHtml,
+  escapeJsonForScript,
+  loadDictionary,
+  applyTranslationTokens,
+  fill,
+  fillPlain,
+  hreflangTags,
+  langLinks,
+  assertNoTokensLeft,
+  cssVersion,
+} from './render-utils.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const TEMPLATE = path.join(ROOT, 'src', 'landing.template.html');
+
+const upPrefix = (urlPath) => '../'.repeat(urlPath.split('/').length);
+
+function relatedLinks(page, dict) {
+  return TOPICS.filter((t) => t.id !== page.topic.id)
+    .map((topic) => {
+      const href = `../${slugFor(page.locale.code, topic)}/`;
+      return `              <a class="chip no-underline" href="${escapeHtml(href)}">${escapeHtml(
+        dict[topic.titleKey],
+      )}</a>`;
+    })
+    .join('\n');
+}
+
+function jsonLd(page, dict, title, description) {
+  const canonical = `${SITE_URL}/${page.urlPath}/`;
+  const howTo = {
+    '@context': 'https://schema.org',
+    '@type': 'HowTo',
+    name: title,
+    description,
+    url: canonical,
+    inLanguage: page.locale.code,
+    dateModified: BUILD_DATE,
+    totalTime: 'PT1M',
+    step: [dict['lp.step1'], dict['lp.step2'], dict['lp.step3']].map((text, index) => ({
+      '@type': 'HowToStep',
+      position: index + 1,
+      text,
+    })),
+  };
+
+  const breadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: dict['lp.breadcrumbTool'], item: urlFor(page.locale) },
+      { '@type': 'ListItem', position: 2, name: title, item: canonical },
+    ],
+  };
+
+  return escapeJsonForScript(JSON.stringify([howTo, breadcrumb], null, 2));
+}
+
+async function buildPage(template, page, dict, cssV) {
+  const topicName = dict[page.topic.titleKey];
+  const topicLower = dict[page.topic.lowerKey];
+  const title = fillPlain(dict['lp.title'], { topic: topicName });
+  const description = fillPlain(dict['lp.metaDescription'], { topic: topicName, topicLower });
+  const up = upPrefix(page.urlPath);
+
+  const alternates = alternatesFor(page.topic);
+  const defaultAlt = alternates.find((a) => a.locale.code === DEFAULT_LOCALE);
+  // Tips and the expectation note are written per job, because "what to
+  // expect when you sign a PDF" and "what to expect when you fill a scanned
+  // form" are genuinely different answers — and a page that gives the generic
+  // one is the kind of thin content that does not rank.
+  const kind = page.topic.kind;
+  const tipPrefix = `lp.tip${kind[0].toUpperCase()}${kind.slice(1)}`;
+
+  let html = applyTranslationTokens(template, dict, page.locale.code);
+
+  const replacements = {
+    '{{LANG}}': page.locale.code,
+    '{{DIR}}': page.locale.dirAttr,
+    '{{SITE_URL}}': SITE_URL,
+    '{{CANONICAL}}': `${SITE_URL}/${page.urlPath}/`,
+    '{{HREFLANG_TAGS}}': hreflangTags(
+      alternates.map((a) => ({ code: a.locale.code, url: `${SITE_URL}/${a.urlPath}/` })),
+      `${SITE_URL}/${defaultAlt.urlPath}/`,
+    ),
+    '{{OG_LOCALE}}': page.locale.og,
+    '{{LANG_LINKS}}': langLinks(
+      alternates.map((a) => ({ locale: a.locale, href: `${up}${a.urlPath}/` })),
+      page.locale.code,
+    ),
+    '{{ASSET_BASE}}': `${up}assets`,
+    '{{GA4}}': ga4Snippet(`${up}assets`),
+    '{{ADS_HEAD}}': adsenseSnippet(`${up}assets`),
+    '{{AD_MID}}': adSlot('mid'),
+    '{{AD_END}}': adSlot('end'),
+    '{{HOME_HREF}}': '../',
+    '{{JSON_LD}}': jsonLd(page, dict, title, description),
+    '{{PAGE_TITLE}}': escapeHtml(title),
+    '{{PAGE_DESCRIPTION}}': escapeHtml(description),
+    '{{PAGE_H1}}': escapeHtml(title),
+    '{{PAGE_INTRO}}': fill(dict['lp.intro'], { topic: topicName, topicLower }),
+    '{{TOPIC_NAME}}': escapeHtml(topicName),
+    '{{HOW_HEADING}}': fill(dict['lp.howHeading'], { topic: topicName, topicLower }),
+    '{{STEP_1}}': fill(dict['lp.step1'], { topic: topicName, topicLower }),
+    '{{EXPECT}}': escapeHtml(dict[`expect.${kind}`]),
+    '{{TIP_1}}': escapeHtml(dict[`${tipPrefix}1`]),
+    '{{TIP_2}}': escapeHtml(dict[`${tipPrefix}2`]),
+    '{{TIP_3}}': escapeHtml(dict[`${tipPrefix}3`]),
+    '{{RELATED_LINKS}}': relatedLinks(page, dict),
+    '{{CSS_V}}': cssV,
+    '{{BUILD_DATE}}': BUILD_DATE,
+    '{{BUILD_YEAR}}': BUILD_YEAR,
+  };
+
+  for (const [token, value] of Object.entries(replacements)) {
+    html = html.replaceAll(token, value);
+  }
+  assertNoTokensLeft(html, `${page.locale.code}/${page.slug}`);
+
+  const outDir = path.join(ROOT, ...page.urlPath.split('/'));
+  await mkdir(outDir, { recursive: true });
+  await writeFile(path.join(outDir, 'index.html'), html, 'utf8');
+  return Buffer.byteLength(html);
+}
+
+/** Drop directories that are no longer generated, so no orphan stays indexable. */
+async function pruneStale(current) {
+  const manifestPath = path.join(ROOT, '.landing-manifest.json');
+  let previous = [];
+  try {
+    previous = JSON.parse(await readFile(manifestPath, 'utf8'));
+  } catch {
+    /* first run */
+  }
+
+  const live = new Set(current);
+  let removed = 0;
+  for (const urlPath of previous) {
+    if (live.has(urlPath)) continue;
+    await rm(path.join(ROOT, ...urlPath.split('/')), { recursive: true, force: true });
+    removed += 1;
+  }
+
+  await writeFile(manifestPath, JSON.stringify(current, null, 2) + '\n', 'utf8');
+  return removed;
+}
+
+async function main() {
+  if (USING_PLACEHOLDER_URL) {
+    console.warn(`! SITE_URL is not set — landing pages will use ${SITE_URL}.`);
+  }
+
+  const template = await readFile(TEMPLATE, 'utf8');
+  const cssV = await cssVersion();
+  const dicts = new Map();
+  for (const locale of LOCALES) dicts.set(locale.code, await loadDictionary(locale.code));
+
+  const pages = allLandingPages();
+  let bytes = 0;
+  for (const page of pages) {
+    bytes += await buildPage(template, page, dicts.get(page.locale.code), cssV);
+  }
+
+  const removed = await pruneStale(pages.map((p) => p.urlPath));
+
+  console.log(
+    `Built ${pages.length} landing pages (${TOPICS.length} topics × ${LOCALES.length} locales), ` +
+      `${(bytes / 1024 / 1024).toFixed(2)} MB total`,
+  );
+  if (removed) console.log(`  pruned ${removed} stale page${removed === 1 ? '' : 's'}`);
+  console.log(`  example: /${slugFor('en', TOPICS[0])}/ and /es/${slugFor('es', TOPICS[0])}/`);
+}
+
+main().catch((err) => {
+  console.error(err.message);
+  process.exitCode = 1;
+});
