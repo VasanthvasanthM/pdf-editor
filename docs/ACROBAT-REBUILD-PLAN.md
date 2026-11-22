@@ -287,11 +287,36 @@ Implementation notes worth keeping:
 - The panel rebuilds itself on `structureChanged`, since every thumbnail is of
   a page that may now be somewhere else, or gone.
 
+### Table cells (2026-11-22)
+
+A table can be typed into. Double-click a cell to edit it in place; **Tab**
+commits and steps to the next cell, Shift-Tab back, Enter commits, Escape
+reverts. A table dragged out opens on its first cell, because a grid that
+gives no sign it wants words is a dead end.
+
+The cells are **real elements over the SVG grid**, not text drawn into it.
+Drawing them into the SVG would have meant reimplementing the engine's
+wrapping to keep the two in step, and the cells have to be elements anyway —
+they are what a double-click edits. Their geometry comes from the same track
+fractions and padding `drawTable` uses, so what is typed is where it lands;
+this was checked by screenshotting the preview and the reopened saved file
+over the same region.
+
+**Two bugs fixed with it:**
+
+8. **The table preview drew an empty grid while the save wrote the wording.**
+   A straight preview/output mismatch — the one thing this editor must not
+   ship — and invisible until a table with content was actually looked at.
+9. **`editOnCreate` never fired for anything dragged out.** Only the click
+   gesture honoured it, so a callout and a text comment — both drag-created —
+   appeared as empty boxes with no caret and no hint they wanted words. Both
+   now go through one `openForTyping` door.
+
 **Still to do:** in-place editing of the document's own text beyond the
-existing line editor, table cell editing on the page, and the seven locale
-dictionaries for the tool-strip labels. All the page and panel strings *are*
-translated in all seven locales; the strip labels still fall back to English
-through `labelFor`, so the interface is usable but untranslated.
+existing line editor, and the seven locale dictionaries for the tool-strip
+labels. All the page, panel and command strings *are* translated in all seven
+locales; the strip labels still fall back to English through `labelFor`, so
+the interface is usable but untranslated.
 
 ## 6. Build order
 

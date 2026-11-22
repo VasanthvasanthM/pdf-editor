@@ -1680,3 +1680,45 @@
   background: #4f46e5;
   pointer-events: none;
 }
+
+/* ---------------------------------------------------------------------------
+   Table cells.
+
+   One element per cell over the SVG grid, positioned from the same track
+   fractions and padding the writer uses, so what is typed is where it lands.
+   --------------------------------------------------------------------------- */
+
+.obj-cells {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.obj-cell {
+  position: absolute;
+  overflow: hidden;
+  line-height: 1.18;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  outline: none;
+  /* The cell is the double-click target, so it takes the pointer back from
+     the layer above — a drag still reaches the object, because pointerdown
+     bubbles out of here to it. */
+  pointer-events: auto;
+  cursor: text;
+}
+
+.obj-cell:hover {
+  background: rgb(99 102 241 / 10%);
+}
+
+.obj-cell[data-editing] {
+  overflow: visible;
+  background: #fff;
+  box-shadow: 0 0 0 2px #4f46e5;
+}
+
+.dark .obj-cell[data-editing] {
+  background: #fff;
+  color: #111;
+}

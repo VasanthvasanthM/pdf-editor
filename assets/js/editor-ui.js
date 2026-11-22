@@ -862,6 +862,12 @@ export class EditorUI {
     node.addEventListener('pointerdown', (event) => this.onObjectPointerDown(event, placement));
     node.addEventListener('dblclick', (event) => {
       event.stopPropagation();
+      if (placement.kind === 'table') {
+        const cell = event.target.closest?.('.obj-cell');
+        const [row, col] = (cell?.dataset.cell ?? '0,0').split(',').map(Number);
+        this.beginCellEdit(placement, row, col);
+        return;
+      }
       this.beginTextEdit(placement);
     });
     return node;
@@ -908,6 +914,18 @@ export class EditorUI {
         return wrapper ? el('div', { style: 'position:relative;width:100%;height:100%' }, [wrapper, text]) : text;
       }
 
+      case 'table': {
+        // The grid is SVG; the wording is one element per cell over the top.
+        //
+        // Drawing the text into the SVG would have meant reimplementing the
+        // engine's wrapping to keep the two in step, and the cells have to be
+        // real elements anyway — they are what a double-click edits.
+        const holder = el('div', { style: 'position:relative;width:100%;height:100%' });
+        holder.append(this.shapeSvg(placement, width, height, toSvg, px));
+        holder.append(this.buildCells(placement, width, height));
+        return holder;
+      }
+
       case 'whiteout': {
         const fill = el('div', { class: 'obj-canvas' });
         fill.style.background = placement.color ?? '#ffffff';
@@ -932,6 +950,53 @@ export class EditorUI {
       default:
         return this.shapeSvg(placement, width, height, toSvg, px);
     }
+  }
+
+  /**
+   * One element per table cell, laid out over the grid.
+   *
+   * The geometry has to match `drawTable` in `pdf-shapes.js` exactly — the
+   * same track fractions, the same padding, rows counted from the top — or
+   * what is typed lands somewhere else in the saved file.
+   */
+  buildCells(placement, width, height) {
+    const cols = tracks(placement.columns);
+    const rows = tracks(placement.rows);
+    const scale = this.host.scale?.() ?? 1;
+    const weight = Number(placement.strokeWidth) || 0.75;
+    const padding = Math.max(1.5, Number(placement.padding) || weight * 3) * scale;
+    const size = (Number(placement.size) || 9) * scale;
+    const values = Array.isArray(placement.cells) ? placement.cells : [];
+
+    const layer = el('div', { class: 'obj-cells' });
+
+    let top = 0;
+    for (let row = 0; row < rows.length; row += 1) {
+      const rowHeight = rows[row] * height;
+      let left = 0;
+      for (let col = 0; col < cols.length; col += 1) {
+        const colWidth = cols[col] * width;
+        const cell = el('div', {
+          class: 'obj-cell',
+          dataset: { cell: `${row},${col}` },
+          text: values[row * cols.length + col] ?? '',
+        });
+        Object.assign(cell.style, {
+          left: `${left + padding}px`,
+          top: `${top + padding}px`,
+          width: `${Math.max(1, colWidth - padding * 2)}px`,
+          maxHeight: `${Math.max(1, rowHeight - padding * 2)}px`,
+          fontSize: `${size}px`,
+          color: placement.textColor ?? '#111111',
+          textAlign: placement.align ?? 'left',
+          fontFamily: faceStack(placement.face),
+        });
+        layer.append(cell);
+        left += colWidth;
+      }
+      top += rowHeight;
+    }
+    return layer;
   }
 
   /** The SVG body of a shape preview. */
@@ -1273,7 +1338,23 @@ export class EditorUI {
     // Everything else is a box.
     const box = atLeast(boxOf(origin, end), spec.minSize, scale);
     const rect = canvasRectToPdf(geometry, scale, box);
-    this.place(this.boxPlacement(spec, pageIndex, rect));
+    const added = this.place(this.boxPlacement(spec, pageIndex, rect));
+    if (added) this.openForTyping(added, spec);
+  }
+
+  /**
+   * Put the caret in whatever the new object expects to be typed into.
+   *
+   * Only the click gesture did this before, so a callout or a text comment —
+   * both dragged out — appeared as an empty box with no sign that it wanted
+   * words. A table opens on its first cell for the same reason.
+   */
+  openForTyping(added, spec) {
+    if (added.kind === 'table') {
+      this.beginCellEdit(added, 0, 0);
+      return;
+    }
+    if (spec.editOnCreate) this.beginTextEdit(added);
   }
 
   /** The placement a box-shaped tool produces. */
@@ -1350,7 +1431,7 @@ export class EditorUI {
     if (spec.kind === 'text') placement.text = '';
 
     const added = this.place(placement);
-    if (added && spec.editOnCreate) this.beginTextEdit(added);
+    if (added) this.openForTyping(added, spec);
   }
 
   /**
@@ -1797,6 +1878,90 @@ export class EditorUI {
    * appear, in the face and size they will be written at, rather than into a
    * panel that previews them somewhere else.
    */
+  /**
+   * Type into a table cell.
+   *
+   * A table you cannot type in is a picture of a table. This is the same
+   * in-place editing the text tool uses, scoped to one cell: Tab commits and
+   * steps to the next one, which is the only way filling a grid is bearable.
+   */
+  beginCellEdit(placement, row, col) {
+    const cols = tracks(placement.columns).length;
+    const rows = tracks(placement.rows).length;
+    if (row < 0 || col < 0 || row >= rows || col >= cols) return;
+
+    const overlay = this.viewer?.overlayFor(placement.pageIndex);
+    const node = overlay?.querySelector(`.obj[data-id="${placement.id}"]`);
+    const cell = node?.querySelector(`.obj-cell[data-cell="${row},${col}"]`);
+    if (!cell) return;
+
+    this.select(placement.id);
+    node.dataset.editing = 'true';
+    cell.dataset.editing = 'true';
+    cell.setAttribute('contenteditable', 'plaintext-only');
+    cell.focus({ preventScroll: true });
+
+    const range = document.createRange();
+    range.selectNodeContents(cell);
+    range.collapse(false);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+
+    const original = Array.isArray(placement.cells) ? placement.cells.slice() : [];
+    let next = null;
+
+    const finish = () => {
+      cell.removeEventListener('blur', finish);
+      cell.removeEventListener('keydown', onKey);
+      cell.removeAttribute('contenteditable');
+      delete cell.dataset.editing;
+      node.dataset.editing = 'false';
+
+      const text = cell.textContent ?? '';
+      const index = row * cols + col;
+      if ((original[index] ?? '') !== text) {
+        // Padded to the full grid, because a short array means "the rest are
+        // empty" and writing index 7 of a 3-item array would leave holes.
+        const cells = Array.from({ length: rows * cols }, (_, i) => original[i] ?? '');
+        cells[index] = text;
+        if (!this.update(placement.id, { cells })) {
+          // Refused — an unwritable script. Put the cell back to what the
+          // model still holds rather than leaving text that will not be saved.
+          this.renderPage(placement.pageIndex);
+          return;
+        }
+      }
+
+      if (next) this.beginCellEdit(this.session.placements.find((p) => p.id === placement.id), next.row, next.col);
+    };
+
+    const onKey = (event) => {
+      event.stopPropagation();
+      if (event.key === 'Escape') {
+        cell.textContent = original[row * cols + col] ?? '';
+        cell.blur();
+        return;
+      }
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        const flat = row * cols + col + (event.shiftKey ? -1 : 1);
+        if (flat >= 0 && flat < rows * cols) {
+          next = { row: Math.floor(flat / cols), col: flat % cols };
+        }
+        cell.blur();
+        return;
+      }
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        cell.blur();
+      }
+    };
+
+    cell.addEventListener('blur', finish, { once: true });
+    cell.addEventListener('keydown', onKey);
+  }
+
   beginTextEdit(placement) {
     if (!['text', 'callout', 'stamp'].includes(placement.kind)) return;
     const overlay = this.viewer?.overlayFor(placement.pageIndex);

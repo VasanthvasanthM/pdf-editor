@@ -682,6 +682,104 @@ async function main() {
   }
 
   // -----------------------------------------------------------------------
+  // Typing into a table
+  //
+  // A table that cannot be typed into is a picture of a table, and the cells
+  // have to show what the file will contain — the grid used to preview empty
+  // while the save wrote the wording.
+  // -----------------------------------------------------------------------
+  stage('typing into a table');
+  {
+    // Step back out of the page panel so the catalogue is reachable again.
+    const panelOpen = await page.$eval('[data-action="panel-back"]', (el) => el.hidden === false);
+    if (panelOpen) await page.click('[data-action="panel-back"]');
+    await page.waitForFunction(
+      () => document.querySelector('[data-catalogue="table"]')?.offsetParent !== null,
+      { timeout: 5000 },
+    );
+    await page.click('[data-catalogue="table"]');
+    is(
+      await page.evaluate(async () => (await import('./assets/js/app.js')).state.ui.mode),
+      'table',
+      'the catalogue selects the table tool',
+    );
+
+    await page.evaluate(() => {
+      document.querySelector('.stage-scroll').scrollTop = 0;
+    });
+    const area = await page.evaluate(() => {
+      const overlay = document.querySelector('.page-overlay[data-page-index="0"]');
+      const r = overlay.getBoundingClientRect();
+      const bottom = Math.min(r.bottom, window.innerHeight);
+      return {
+        x1: r.left + r.width * 0.15,
+        y1: r.top + (bottom - r.top) * 0.35,
+        x2: r.left + r.width * 0.75,
+        y2: r.top + (bottom - r.top) * 0.6,
+      };
+    });
+
+    await page.mouse.move(area.x1, area.y1);
+    await page.mouse.down();
+    await page.mouse.move(area.x2, area.y2, { steps: 12 });
+    await page.mouse.up();
+
+    await page.waitForFunction(() => document.querySelectorAll('.obj-cell').length > 0, { timeout: 5000 });
+    const cells = await page.$$eval('.obj-cell', (n) => n.length);
+    is(cells, 9, 'a new table has nine cells to type in');
+
+    // A new table opens on its first cell: a grid that gives no sign it wants
+    // words is the same dead end as the empty callout used to be.
+    await page.waitForFunction(() => document.querySelector('.obj-cell[data-editing]') !== null, { timeout: 5000 });
+    is(
+      await page.$eval('.obj-cell[data-editing]', (el) => el.dataset.cell),
+      '0,0',
+      'the first cell is ready to type into',
+    );
+
+    const words = ['Item', 'Qty', 'Price', 'Widget', '2', '4.00'];
+    for (let i = 0; i < words.length; i += 1) {
+      await page.keyboard.type(words[i]);
+      if (i < words.length - 1) await page.keyboard.press('Tab');
+    }
+    await page.keyboard.press('Enter');
+
+    const table = await page.evaluate(async () => {
+      const { state } = await import('./assets/js/app.js');
+      const entry = state.session.placements.find((p) => p.kind === 'table');
+      return {
+        cells: entry?.cells ?? [],
+        shown: [...document.querySelectorAll('.obj-cell')].map((n) => n.textContent),
+      };
+    });
+    is(table.cells.slice(0, 6).join('|'), words.join('|'), 'Tab walks the grid as it is typed');
+    is(table.shown.slice(0, 6).join('|'), words.join('|'), 'the cells show what the model holds');
+
+    // Double-click has to open the cell that was clicked, not the first one.
+    await page.evaluate(() => {
+      document
+        .querySelector('.obj-cell[data-cell="1,0"]')
+        .dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    });
+    await page.waitForFunction(() => document.querySelector('.obj-cell[data-editing]') !== null, { timeout: 5000 });
+    is(
+      await page.$eval('.obj-cell[data-editing]', (el) => el.dataset.cell),
+      '1,0',
+      'double-clicking opens the cell under the pointer',
+    );
+    await page.keyboard.press('Escape');
+
+    // And the wording has to reach the file.
+    const written = await page.evaluate(async () => {
+      const { state } = await import('./assets/js/app.js');
+      const { bytes } = await state.session.save({ flatten: false });
+      const text = new TextDecoder('latin1').decode(bytes);
+      return { widget: text.includes('Widget'), price: text.includes('Price') };
+    });
+    ok(written.widget && written.price, 'the cell wording is written into the saved file');
+  }
+
+  // -----------------------------------------------------------------------
   // Localisation and direction
   // -----------------------------------------------------------------------
   stage('checking each locale and text direction');

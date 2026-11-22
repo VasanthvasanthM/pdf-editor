@@ -11,7 +11,7 @@ npm install
 npm run build          # set SITE_URL before a real deploy (see docs/DEPLOY.md)
 npm run serve          # http://localhost:4173
 npm run check          # 5,556 engine and content assertions, in Node
-npm run check:browser  # 92 end-to-end assertions, in real Chrome (serve first)
+npm run check:browser  # 99 end-to-end assertions, in real Chrome (serve first)
 ```
 
 ---
@@ -125,7 +125,7 @@ in every locale. Fixtures are built with `pdf-lib` and every produced file is
 read back with `pdf-lib`, so an unrelated implementation has to agree before a
 check passes.
 
-**`npm run check:browser`** — 92 assertions in real Chrome against the dev
+**`npm run check:browser`** — 99 assertions in real Chrome against the dev
 server, which serves the real `_headers`. Covers what only exists in a browser:
 the renderer, canvas work, IndexedDB, pointer input, and whether the shipped
 Content-Security-Policy actually permits the app to run. That last one is
