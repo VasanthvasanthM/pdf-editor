@@ -70,6 +70,27 @@ export class SignaturePad {
     window.addEventListener('pointercancel', this.handlePointerUp);
 
     this.resize();
+
+    /**
+     * Keep the backing store matched to the box, for the whole life of the pad.
+     *
+     * Sizing once in the constructor is not enough, and the way it failed was
+     * invisible: the pad is built while its panel is still hidden, so the
+     * element measures zero and the canvas ends up one pixel square. Strokes
+     * were captured — the Use button even enabled — but they were drawn into
+     * a one-pixel bitmap, so the pad stayed blank and it looked like drawing
+     * simply did not work.
+     *
+     * An observer also covers the window being resized and the panel column
+     * changing width, neither of which fires anything else.
+     */
+    if (typeof ResizeObserver === 'function') {
+      this.observer = new ResizeObserver(() => this.resize());
+      this.observer.observe(canvas);
+    } else {
+      this.handleWindowResize = () => this.resize();
+      window.addEventListener('resize', this.handleWindowResize);
+    }
   }
 
   destroy() {
@@ -77,6 +98,8 @@ export class SignaturePad {
     window.removeEventListener('pointermove', this.handlePointerMove);
     window.removeEventListener('pointerup', this.handlePointerUp);
     window.removeEventListener('pointercancel', this.handlePointerUp);
+    this.observer?.disconnect();
+    if (this.handleWindowResize) window.removeEventListener('resize', this.handleWindowResize);
   }
 
   /**

@@ -636,7 +636,11 @@
   inset: 0;
   z-index: 30;
   display: grid;
-  grid-template-rows: var(--topbar-h) 1fr;
+  /* `minmax(0, 1fr)` rather than `1fr`: a grid track's automatic minimum is
+     its content, so a tall panel pushed this row past the window and the
+     column then had nothing to scroll — "Photograph it" and the saved
+     signatures sat below the fold and could not be reached at all. */
+  grid-template-rows: var(--topbar-h) minmax(0, 1fr);
   grid-template-columns: auto 1fr auto;
   grid-template-areas:
     'bar bar bar'
@@ -871,6 +875,9 @@
   display: flex;
   flex-direction: column;
   inline-size: var(--panel-w);
+  /* Lets the list below shrink instead of growing the column past the
+     window, which is what makes it scroll rather than overflow. */
+  min-block-size: 0;
   border-inline-end: 1px solid #d5d9e2;
   background: #fff;
 }
@@ -896,6 +903,7 @@
 
 .alltools-list {
   flex: 1 1 auto;
+  min-block-size: 0;
   overflow-y: auto;
   padding: 0 0.5rem 1rem;
   margin: 0;
@@ -1267,7 +1275,7 @@
    column of twelve buttons would not fit beside the page. */
 @media (max-width: 52rem) {
   .app-shell {
-    grid-template-rows: var(--topbar-h) 1fr auto;
+    grid-template-rows: var(--topbar-h) minmax(0, 1fr) auto;
     grid-template-areas:
       'bar bar bar'
       'panel stage stage'

@@ -277,6 +277,21 @@ async function main() {
     'the signature panel is hosted inside the tool column',
   );
 
+  // The column has to stay inside the window and scroll what does not fit.
+  // It used to grow to its content, so everything past the fold — the photo
+  // option, the saved signatures — could not be reached at all.
+  const column = await page.evaluate(() => {
+    const aside = document.querySelector('.alltools');
+    const body = [...document.querySelectorAll('.alltools-list')].find((n) => !n.hidden);
+    return {
+      overflows: aside.getBoundingClientRect().bottom > window.innerHeight + 1,
+      scrollable: body.scrollHeight > body.clientHeight,
+      fits: body.scrollHeight <= body.clientHeight,
+    };
+  });
+  ok(!column.overflows, 'the tool column stays inside the window');
+  ok(column.scrollable || column.fits, 'and scrolls whatever does not fit');
+
   stage('drawing a signature with pointer events');
   // Draw a signature with real pointer events, which is the only way to know
   // the pad's pointer handling works.
@@ -294,6 +309,25 @@ async function main() {
 
   await page.waitForFunction(() => !document.getElementById('sig-use').disabled, { timeout: 5000 });
   ok(true, 'drawing on the pad enables the use button');
+
+  // The ink has to be visible, not merely recorded.
+  //
+  // The pad sizes its backing store to its box, and it was built while its
+  // panel was still hidden — so the canvas was one pixel square while the
+  // element was 221x144. Strokes were captured and this button enabled, but
+  // nothing was drawn, and the pad looked completely dead. Checking the
+  // button alone is what let that ship.
+  const padState = await page.evaluate(() => {
+    const canvas = document.getElementById('sig-canvas');
+    const box = canvas.getBoundingClientRect();
+    const context = canvas.getContext('2d');
+    const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
+    let ink = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 20) ink += 1;
+    return { width: canvas.width, cssWidth: Math.round(box.width), ink };
+  });
+  ok(padState.width >= padState.cssWidth, `the pad's canvas matches its box (${padState.width} vs ${padState.cssWidth}px)`);
+  ok(padState.ink > 200, `the stroke leaves visible ink (${padState.ink} pixels)`);
 
   await page.click('#sig-use');
   await page.click('#sig-save');
