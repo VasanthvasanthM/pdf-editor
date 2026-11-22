@@ -1117,6 +1117,7 @@ ok(Buffer.from(modern).includes('ObjStm'), 'the fixture really uses object strea
   session.place({ kind: 'dot', pageIndex: 1, x: 90, y: 300, width: 16, height: 16 });
   session.place({ kind: 'circle-around', pageIndex: 1, x: 120, y: 290, width: 60, height: 24 });
   session.place({ kind: 'cross-out', pageIndex: 1, x: 200, y: 290, width: 60, height: 24 });
+  session.place({ kind: 'caret', pageIndex: 1, x: 270, y: 290, width: 10, height: 12 });
   session.place({ kind: 'stamp', pageIndex: 2, x: 60, y: 600, width: 120, height: 36, text: 'APPROVED' });
   session.place({ kind: 'note', pageIndex: 2, x: 220, y: 600, width: 20, height: 20 });
   session.place({

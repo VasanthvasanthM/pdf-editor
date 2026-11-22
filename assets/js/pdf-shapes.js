@@ -59,6 +59,7 @@ export const SHAPE_KINDS = new Set([
   'dot',
   'circle-around',
   'cross-out',
+  'caret',
   'stamp',
   'table',
   'note',
@@ -482,6 +483,37 @@ function drawCrossOut(builder, placement, box) {
 // ---------------------------------------------------------------------------
 
 /**
+ * A proofreader's caret, marking where words should be inserted.
+ *
+ * Drawn as the classic wedge sitting on the baseline rather than as a bare
+ * "v": on a dense page a plain tick reads as a checkmark, and the one thing
+ * this mark must not be mistaken for is approval.
+ */
+function drawCaret(builder, placement, box) {
+  const icon = markBox(placement, box);
+  drawCaretIcon(builder, placement, icon);
+  drawMarkText(builder, placement, box, icon);
+}
+
+function drawCaretIcon(builder, placement, box) {
+  const w = box.width;
+  const h = box.height;
+  const weight = strokeWidth(placement, Math.max(0.8, w * 0.12));
+
+  builder
+    .strokeColor(placement.color ?? '#d92b2b')
+    .lineWidth(weight)
+    .lineCap(1)
+    .lineJoin(1)
+    .moveTo(0, h)
+    .lineTo(w / 2, h * 0.32)
+    .lineTo(w, h)
+    .moveTo(w * 0.18, 0)
+    .lineTo(w * 0.82, 0)
+    .stroke();
+}
+
+/**
  * A text callout: a leader line from a point on the page to a labelled box.
  *
  * The box occupies the placement; the leader's origin is stored normalised and
@@ -560,6 +592,52 @@ function drawStamp(builder, placement, box) {
  * shapes are content streams" above is the place to pick that up.
  */
 function drawNote(builder, placement, box) {
+  const icon = markBox(placement, box);
+  drawNoteIcon(builder, placement, icon);
+  drawMarkText(builder, placement, box, icon);
+}
+
+/**
+ * The square a mark's icon occupies.
+ *
+ * A note or a caret with wording beside it is one object, not two: the icon
+ * takes a leading square and the words take the rest. Keeping them together
+ * is what makes the comment draggable, deletable and undoable as the single
+ * thing the user thinks they made.
+ */
+function markBox(placement, box) {
+  const side = Math.min(box.height, box.width);
+  return { width: side, height: box.height };
+}
+
+/** Wording to the right of a mark, vertically centred on it. */
+function drawMarkText(builder, placement, box, icon) {
+  const text = placement.text ?? '';
+  if (!text) return;
+
+  const face = placement.face ?? DEFAULT_FACE;
+  const size = Number(placement.size) || Math.max(7, box.height * 0.5);
+  const gap = Math.max(2, icon.width * 0.25);
+  const width = box.width - icon.width - gap;
+  if (width <= 1) return;
+
+  const lines = wrap(text, face, size, width);
+  const blockHeight = lines.length * size * LINE_HEIGHT_RATIO;
+  const top = box.height / 2 + blockHeight / 2;
+
+  builder.text(lines, {
+    x: icon.width + gap,
+    y: top - size * CAP_HEIGHT_RATIO,
+    face,
+    size,
+    color: placement.textColor ?? '#111111',
+    width,
+    align: 'left',
+    lineHeight: LINE_HEIGHT_RATIO,
+  });
+}
+
+function drawNoteIcon(builder, placement, box) {
   const w = box.width;
   const h = box.height;
   const r = Math.min(w, h) * 0.18;
@@ -738,6 +816,7 @@ const ROUTINES = {
   dot: drawDot,
   'circle-around': drawCircleAround,
   'cross-out': drawCrossOut,
+  caret: drawCaret,
   stamp: drawStamp,
   table: drawTable,
   note: drawNote,

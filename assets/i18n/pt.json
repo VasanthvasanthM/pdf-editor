@@ -314,5 +314,13 @@
   "tool.unavailable": "Essa ferramenta não está nesta versão.",
   "pages.reordered": "Página movida para a posição {page}.",
   "pages.hint": "Arraste uma página para movê-la.",
-  "pages.goTo": "Ir para a página {page}"
+  "pages.goTo": "Ir para a página {page}",
+  "busy.combining": "Adicionando os outros arquivos…",
+  "busy.compressing": "Criando uma cópia menor…",
+  "combine.done": "{count} páginas adicionadas ao final.",
+  "combine.formWarning": "Combinar remove os campos de formulário deste documento. Continuar?",
+  "compress.done": "Cópia menor salva: de {before} para {after}.",
+  "compress.none": "Este arquivo já está no menor tamanho útil.",
+  "error.combine-failed": "Não foi possível combinar esses arquivos.",
+  "error.compress-failed": "Não foi possível criar a cópia menor."
 }

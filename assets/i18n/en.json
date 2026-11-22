@@ -314,5 +314,13 @@
   "tool.unavailable": "That tool is not in this release.",
   "pages.reordered": "Page moved to position {page}.",
   "pages.hint": "Drag a page to move it.",
-  "pages.goTo": "Go to page {page}"
+  "pages.goTo": "Go to page {page}",
+  "busy.combining": "Adding the other files…",
+  "busy.compressing": "Making a smaller copy…",
+  "combine.done": "{count} pages added to the end.",
+  "combine.formWarning": "Combining removes this document’s form fields. Continue?",
+  "compress.done": "Smaller copy saved: {before} to {after}.",
+  "compress.none": "This file is already as small as it can usefully be.",
+  "error.combine-failed": "Those files could not be combined.",
+  "error.compress-failed": "The smaller copy could not be made."
 }

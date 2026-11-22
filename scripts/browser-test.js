@@ -780,6 +780,150 @@ async function main() {
   }
 
   // -----------------------------------------------------------------------
+  // The tools, driven the way they were reported broken
+  //
+  // Every check here stands for a bug that shipped and was found by someone
+  // using the editor rather than by a test.
+  // -----------------------------------------------------------------------
+  stage('comments, erasing and picking things up again');
+  {
+    await page.evaluate(() => {
+      document.querySelector('.stage-scroll').scrollTop = 0;
+    });
+    const area = await page.evaluate(() => {
+      const overlay = document.querySelector('.page-overlay[data-page-index="0"]');
+      const r = overlay.getBoundingClientRect();
+      // The page is taller than the window; fractions are of the visible part
+      // or the click lands below the fold and reaches nothing.
+      return { x: r.left, y: r.top, w: r.width, h: Math.min(r.bottom, window.innerHeight) - r.top };
+    });
+    const kinds = () =>
+      page.evaluate(async () => (await import('./assets/js/app.js')).state.session.placements.map((p) => p.kind));
+
+    // A comment has to be typeable. It used to place a bare icon with no way
+    // to say anything, and Enter inserted a newline instead of committing.
+    await page.evaluate(async () => { const { state } = await import('./assets/js/app.js'); await state.ui.setMode('note'); });
+    await page.mouse.click(area.x + area.w * 0.2, area.y + area.h * 0.2);
+    await page.waitForFunction(() => document.querySelector('.obj[data-editing="true"] [data-role="text"]') !== null, { timeout: 5000 });
+    await page.keyboard.type('Check this figure');
+    await page.keyboard.press('Enter');
+    const comment = await page.evaluate(async () => {
+      const { state } = await import('./assets/js/app.js');
+      return state.session.placements.find((p) => p.kind === 'note')?.text ?? null;
+    });
+    is(comment, 'Check this figure', 'a comment keeps what was typed into it');
+
+    // A vertex shape must be finishable. Double-click was the only way out
+    // and it was suppressed by the same preventDefault that protects text.
+    await page.evaluate(async () => { const { state } = await import('./assets/js/app.js'); await state.ui.setMode('polygon'); });
+    const corner = { x: area.x + area.w * 0.55, y: area.y + area.h * 0.35 };
+    await page.mouse.click(corner.x, corner.y);
+    await page.mouse.click(area.x + area.w * 0.72, area.y + area.h * 0.33);
+    await page.mouse.click(area.x + area.w * 0.68, area.y + area.h * 0.45);
+    await page.mouse.click(corner.x, corner.y);
+    await page.waitForFunction(
+      async () => (await import('./assets/js/app.js')).state.session.placements.some((p) => p.kind === 'polygon'),
+      { timeout: 5000 },
+    );
+    ok(true, 'a polygon closes by clicking its first corner');
+
+    // A hollow shape used to swallow every click inside it, which made
+    // anything underneath impossible to pick up and so impossible to delete.
+    await page.evaluate(async () => { const { state } = await import('./assets/js/app.js'); await state.ui.setMode('rectangle'); });
+    await page.mouse.move(area.x + area.w * 0.12, area.y + area.h * 0.55);
+    await page.mouse.down();
+    await page.mouse.move(area.x + area.w * 0.85, area.y + area.h * 0.8, { steps: 10 });
+    await page.mouse.up();
+
+    await page.evaluate(async () => { const { state } = await import('./assets/js/app.js'); await state.ui.setMode('dot'); });
+    const spot = { x: area.x + area.w * 0.5, y: area.y + area.h * 0.68 };
+    await page.mouse.click(spot.x, spot.y);
+    const dotId = await page.evaluate(async () => {
+      const { state } = await import('./assets/js/app.js');
+      return state.session.placements.filter((p) => p.kind === 'dot').pop()?.id ?? null;
+    });
+
+    await page.keyboard.press('Escape');
+    is(
+      await page.evaluate(async () => (await import('./assets/js/app.js')).state.ui.mode),
+      'select',
+      'escape puts the arrow back',
+    );
+
+    await page.mouse.click(spot.x + 6, spot.y + 6);
+    is(
+      await page.evaluate(async () => (await import('./assets/js/app.js')).state.ui.selectedId),
+      dotId,
+      'a small mark inside a hollow shape can still be picked up',
+    );
+
+    const beforeDelete = (await kinds()).length;
+    await page.keyboard.press('Delete');
+    is((await kinds()).length, beforeDelete - 1, 'and deleted');
+
+    // The eraser has to rub out what it is dragged over, in one undo.
+    await page.evaluate(async () => { const { state } = await import('./assets/js/app.js'); await state.ui.setMode('erase'); });
+    const beforeErase = (await kinds()).length;
+    await page.mouse.move(area.x + area.w * 0.12, area.y + area.h * 0.55);
+    await page.mouse.down();
+    await page.mouse.move(area.x + area.w * 0.85, area.y + area.h * 0.56, { steps: 20 });
+    await page.mouse.up();
+    const afterErase = (await kinds()).length;
+    ok(afterErase < beforeErase, `the eraser rubs things out (${beforeErase} -> ${afterErase})`);
+
+    await page.evaluate(async () => { const { state } = await import('./assets/js/app.js'); state.ui.undo(); });
+    is((await kinds()).length, beforeErase, 'one sweep of the eraser is one undo');
+
+    // Text formatting reaches the file as a real standard-14 face.
+    await page.evaluate(async () => { const { state } = await import('./assets/js/app.js'); await state.ui.setMode('type-text'); });
+    await page.mouse.click(area.x + area.w * 0.2, area.y + area.h * 0.3);
+    await page.waitForFunction(() => document.querySelector('.obj[data-editing="true"]') !== null, { timeout: 5000 });
+    await page.keyboard.type('Styled');
+    await page.keyboard.press('Enter');
+    await page.evaluate(() => {
+      [...document.querySelectorAll('.objbar button')].find((b) => /bold/i.test(b.title))?.click();
+    });
+    await page.evaluate(() => {
+      const select = [...document.querySelectorAll('.objbar select')].find((s) =>
+        /font/i.test(s.getAttribute('aria-label') || ''),
+      );
+      select.value = 'times';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    const styled = await page.evaluate(async () => {
+      const { state } = await import('./assets/js/app.js');
+      const entry = state.session.placements.filter((p) => p.kind === 'text').pop();
+      const { bytes } = await state.session.save({ flatten: false });
+      return { face: entry?.face, inFile: new TextDecoder('latin1').decode(bytes).includes('Times-Bold') };
+    });
+    is(styled.face, 'times-bold', 'bold and family combine into a real face');
+    ok(styled.inFile, 'the chosen face is written into the saved file');
+
+    // Combine and compress are engines the editor already had but never
+    // offered; the catalogue is where they are reachable from.
+    // The tab toggles, so clicking it blindly is as likely to close the column
+    // as open it. Ask for the catalogue instead.
+    await page.evaluate(async () => {
+      const { state } = await import('./assets/js/app.js');
+      state.ui.closePanel();
+      state.ui.togglePanel(true);
+    });
+    await page.waitForFunction(
+      () => document.querySelector('[data-catalogue="combine"]')?.offsetParent !== null,
+      { timeout: 5000 },
+    );
+    ok(await page.$('[data-catalogue="combine"]'), 'combine files is offered');
+    ok(await page.$('[data-catalogue="compress"]'), 'compress is offered');
+
+    await page.click('[data-catalogue="compress"]');
+    await page.waitForFunction(() => document.getElementById('busy')?.hidden !== false, { timeout: 60000 });
+    // A raw dictionary key is one unspaced token with a dot in it; a real
+    // sentence has spaces. That is the thing worth catching here.
+    const said = await page.$eval('#toast', (el) => el.textContent.trim());
+    ok(said.includes(' '), `compress reports what it did in words (${said.slice(0, 56)})`);
+  }
+
+  // -----------------------------------------------------------------------
   // Localisation and direction
   // -----------------------------------------------------------------------
   stage('checking each locale and text direction');

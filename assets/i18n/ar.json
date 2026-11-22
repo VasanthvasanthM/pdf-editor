@@ -314,5 +314,13 @@
   "tool.unavailable": "هذه الأداة غير متوفرة في هذا الإصدار.",
   "pages.reordered": "تم نقل الصفحة إلى الموضع {page}.",
   "pages.hint": "اسحب صفحة لنقلها.",
-  "pages.goTo": "الانتقال إلى الصفحة {page}"
+  "pages.goTo": "الانتقال إلى الصفحة {page}",
+  "busy.combining": "جارٍ إضافة الملفات الأخرى…",
+  "busy.compressing": "جارٍ إنشاء نسخة أصغر…",
+  "combine.done": "تمت إضافة {count} صفحة في النهاية.",
+  "combine.formWarning": "الدمج يزيل حقول النموذج من هذا المستند. هل تريد المتابعة؟",
+  "compress.done": "تم حفظ نسخة أصغر: من {before} إلى {after}.",
+  "compress.none": "هذا الملف صغير بالفعل بقدر الإمكان.",
+  "error.combine-failed": "تعذّر دمج تلك الملفات.",
+  "error.compress-failed": "تعذّر إنشاء النسخة الأصغر."
 }

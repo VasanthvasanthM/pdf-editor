@@ -74,7 +74,7 @@ export const ICONS = {
   table: 'M4 5h16v14H4zm0 5h16M4 15h16M10 5v14',
   whiteout: 'M4 16l9-9 5 5-9 9H4zm0 4h16',
   eraser: 'M7 20l-3-3a2 2 0 010-2.8l8-8a2 2 0 012.8 0l4 4a2 2 0 010 2.8L14 20zm3-11l6 6M5 20h14',
-  pin: 'M14 3l7 7-3 1-1.5 5L12 11m0 0L7 16m5-5L9.5 8.5M4 20l5-5',
+  pin: 'M9 4h6m-5 0v6L7 14h10l-3-4V4M12 14v6',
   undo: 'M9 14L4 9l5-5M4 9h8a6 6 0 110 12H8',
   redo: 'M15 14l5-5-5-5M20 9h-8a6 6 0 100 12h4',
   search: 'M11 4a7 7 0 100 14 7 7 0 000-14zm9 16l-4.5-4.5',
@@ -122,16 +122,42 @@ export const MODES = {
   select: { gesture: 'select', kind: null },
   pan: { gesture: 'pan', kind: null },
 
+  /**
+   * Rub things out by dragging over them.
+   *
+   * It was a flyout item that deleted the selection, which does nothing at
+   * all while a drawing tool is live — and a drawing tool is exactly what is
+   * live when someone reaches for an eraser.
+   */
+  erase: { gesture: 'erase', kind: null },
+
   // --- Comment -------------------------------------------------------------
   note: {
     gesture: 'click',
     kind: 'note',
-    size: { width: 22, height: 22 },
-    defaults: { color: '#ffc83d', outline: '#8a6100' },
-    prompt: 'comment',
+    size: { width: 190, height: 20 },
+    defaults: { color: '#ffc83d', outline: '#8a6100', size: 10 },
+    editOnCreate: true,
   },
-  'replace-text': { gesture: 'text', kind: 'replace', needsSelection: true },
-  'insert-text': { gesture: 'text', kind: 'insert', needsSelection: true },
+  /**
+   * Strike a run of the document's words and offer a replacement.
+   *
+   * Both of these used to name a placement kind that does not exist, so the
+   * tool threw on the first drag and appeared to do nothing.
+   */
+  'replace-text': {
+    gesture: 'text',
+    kind: 'strike',
+    defaults: { color: '#d92b2b' },
+    withCaret: true,
+  },
+  'insert-text': {
+    gesture: 'click',
+    kind: 'caret',
+    size: { width: 170, height: 14 },
+    defaults: { color: '#d92b2b', size: 10 },
+    editOnCreate: true,
+  },
   'text-comment': {
     gesture: 'drag',
     kind: 'text',
@@ -139,7 +165,6 @@ export const MODES = {
     defaults: { size: 11, color: '#c0392b', face: 'helvetica' },
     editOnCreate: true,
   },
-  attach: { gesture: 'click', kind: 'attachment', unavailable: 'no-attachments' },
 
   // --- Markup --------------------------------------------------------------
   highlight: {
@@ -297,7 +322,6 @@ export const GROUPS = [
       { mode: 'replace-text', icon: 'replaceText', label: ['tool.replaceText', 'Replace selected text'] },
       { mode: 'insert-text', icon: 'insertText', label: ['tool.insertText', 'Insert text'] },
       { mode: 'text-comment', icon: 'textComment', label: ['tool.textComment', 'Add text comment'] },
-      { mode: 'attach', icon: 'attach', label: ['tool.attach', 'Attach file'] },
     ],
   },
   {
@@ -326,9 +350,9 @@ export const GROUPS = [
       { mode: 'cloud', icon: 'cloud', label: ['tool.cloud', 'Cloud'] },
       { mode: 'polyline', icon: 'connected', label: ['tool.polyline', 'Connected lines'] },
       { mode: 'stamp', icon: 'stamp', label: ['tool.stamp', 'Stamps palette'] },
+      { mode: 'erase', icon: 'eraser', label: ['tool.erase', 'Eraser'], key: 'e' },
     ],
     swatch: true,
-    eraser: true,
   },
   {
     id: 'fill',
@@ -387,6 +411,8 @@ export const CATALOGUE = [
   { id: 'image', icon: 'image', label: ['cat.image', 'Add an image'], mode: 'image' },
   { id: 'table', icon: 'table', label: ['cat.table', 'Add a table'], mode: 'table' },
   { id: 'organize', icon: 'organize', label: ['cat.organize', 'Organise pages'], panel: 'pages' },
+  { id: 'combine', icon: 'combine', label: ['cat.combine', 'Combine files'], action: 'combine' },
+  { id: 'compress', icon: 'compress', label: ['cat.compress', 'Compress'], action: 'compress' },
   { id: 'export', icon: 'download', label: ['cat.export', 'Download'], action: 'save' },
 ];
 

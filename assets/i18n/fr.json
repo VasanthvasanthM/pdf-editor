@@ -314,5 +314,13 @@
   "tool.unavailable": "Cet outil ne fait pas partie de cette version.",
   "pages.reordered": "Page déplacée en position {page}.",
   "pages.hint": "Faites glisser une page pour la déplacer.",
-  "pages.goTo": "Aller à la page {page}"
+  "pages.goTo": "Aller à la page {page}",
+  "busy.combining": "Ajout des autres fichiers…",
+  "busy.compressing": "Création d’une copie plus légère…",
+  "combine.done": "{count} pages ajoutées à la fin.",
+  "combine.formWarning": "La combinaison supprime les champs de formulaire de ce document. Continuer ?",
+  "compress.done": "Copie plus légère enregistrée : de {before} à {after}.",
+  "compress.none": "Ce fichier est déjà aussi léger que possible.",
+  "error.combine-failed": "Ces fichiers n’ont pas pu être combinés.",
+  "error.compress-failed": "La copie plus légère n’a pas pu être créée."
 }

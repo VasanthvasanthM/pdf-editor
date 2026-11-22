@@ -314,5 +314,13 @@
   "tool.unavailable": "Alat itu tidak tersedia di versi ini.",
   "pages.reordered": "Halaman dipindahkan ke posisi {page}.",
   "pages.hint": "Seret halaman untuk memindahkannya.",
-  "pages.goTo": "Ke halaman {page}"
+  "pages.goTo": "Ke halaman {page}",
+  "busy.combining": "Menambahkan berkas lain…",
+  "busy.compressing": "Membuat salinan yang lebih kecil…",
+  "combine.done": "{count} halaman ditambahkan di akhir.",
+  "combine.formWarning": "Menggabungkan akan menghapus bidang formulir dokumen ini. Lanjutkan?",
+  "compress.done": "Salinan lebih kecil disimpan: {before} menjadi {after}.",
+  "compress.none": "Berkas ini sudah sekecil yang bisa dicapai.",
+  "error.combine-failed": "Berkas itu tidak dapat digabungkan.",
+  "error.compress-failed": "Salinan yang lebih kecil tidak dapat dibuat."
 }

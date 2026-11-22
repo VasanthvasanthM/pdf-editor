@@ -974,16 +974,35 @@
    The stage: the document and everything floating over it
    --------------------------------------------------------------------------- */
 
+/* `minmax(0, 1fr)` rather than a bare `1fr`: an auto-sized grid track takes
+   its height from the content, and the content here is a document thousands
+   of pixels tall. Without the zero minimum the track grows to fit it and the
+   whole shell scrolls instead of the document. */
 .stage {
   grid-area: stage;
   position: relative;
-  min-inline-size: 0;
   display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-inline-size: 0;
+  min-block-size: 0;
 }
 
+/* The document fills the stage.
+
+   The element carries utility classes from the layout it used to live in —
+   a card with `max-h-[78vh]`, a border and a radius. Inside the shell that
+   cap left a sixth of the window as dead space under the page, which is the
+   most valuable space on the screen. These override it rather than editing
+   the markup, so the element keeps working if it is ever shown outside the
+   shell again. */
 .stage-scroll {
   overflow: auto;
-  padding: 1.5rem 1rem 6rem;
+  max-block-size: none;
+  min-block-size: 0;
+  padding: 1.25rem 1rem 2.5rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
@@ -1354,6 +1373,14 @@
   box-shadow: 0 0 0 3px rgb(99 102 241 / 18%);
 }
 
+/* The object's box takes no pointer; the ink inside it does.
+
+   A rectangle element around a hollow shape covers everything beneath it,
+   which made older marks impossible to select once a few overlapped. */
+.obj {
+  pointer-events: none;
+}
+
 .obj-canvas,
 .obj-svg {
   display: block;
@@ -1361,6 +1388,27 @@
   block-size: 100%;
   overflow: visible;
   pointer-events: none;
+}
+
+/* Filled previews — images, white-out, highlight — are solid, so their whole
+   area is a fair target. */
+.obj-canvas,
+.obj-text,
+.obj-cell,
+.obj-handle,
+.obj-rotate,
+.obj-spin > .obj-canvas {
+  pointer-events: auto;
+}
+
+/* Painted geometry only: a hollow circle is clickable on its outline. */
+.obj-svg > * {
+  pointer-events: visiblePainted;
+}
+
+/* The generous invisible copy of each shape, so a thin line can be grabbed. */
+.obj-hit {
+  pointer-events: stroke;
 }
 
 /* Text objects are edited in place, so the element itself is the input. */

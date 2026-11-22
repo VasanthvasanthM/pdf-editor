@@ -314,5 +314,13 @@
   "tool.unavailable": "यह टूल इस रिलीज़ में नहीं है।",
   "pages.reordered": "पेज को स्थान {page} पर ले जाया गया।",
   "pages.hint": "पेज को खींचकर उसका क्रम बदलें।",
-  "pages.goTo": "पेज {page} पर जाएँ"
+  "pages.goTo": "पेज {page} पर जाएँ",
+  "busy.combining": "अन्य फ़ाइलें जोड़ी जा रही हैं…",
+  "busy.compressing": "छोटी प्रति बनाई जा रही है…",
+  "combine.done": "अंत में {count} पेज जोड़े गए।",
+  "combine.formWarning": "जोड़ने पर इस दस्तावेज़ के फ़ॉर्म फ़ील्ड हट जाएंगे। जारी रखें?",
+  "compress.done": "छोटी प्रति सहेजी गई: {before} से {after}।",
+  "compress.none": "यह फ़ाइल पहले से ही उतनी छोटी है जितनी हो सकती है।",
+  "error.combine-failed": "वे फ़ाइलें जोड़ी नहीं जा सकीं।",
+  "error.compress-failed": "छोटी प्रति नहीं बनाई जा सकी।"
 }

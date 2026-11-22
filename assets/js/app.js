@@ -25,6 +25,8 @@ import { Viewer, loadPdfjs } from './viewer.js';
 import { FACES, DEFAULT_FACE, encodable } from './pdf-fonts.js';
 import { pdfRectToCanvas } from './pdf-geometry.js';
 import { EditorUI } from './editor-ui.js';
+import { mergePdfs } from './pdf-merge.js';
+import { compressPdf } from './pdf-compress.js';
 import {
   SignaturePad,
   SCRIPT_FACES,
@@ -140,6 +142,11 @@ function buildEditorUI() {
       },
 
       pageCommand: (command, index, options) => runPageCommand(command, index, options),
+      action: (name) => {
+        if (name === 'combine') return combineFiles();
+        if (name === 'compress') return compressDocument();
+        return undefined;
+      },
 
       /**
        * The page tree changed underneath the viewer — after an undo, say.
@@ -156,6 +163,101 @@ function buildEditorUI() {
     },
   });
   return ui;
+}
+
+/**
+ * Append other PDFs to the one being edited.
+ *
+ * The merged pages go on the end, which is what keeps every placement, field
+ * value and text edit valid: nothing already in the document changes index.
+ * The session is rebuilt on the merged bytes and the work is restored into
+ * it, so combining is not a reason to lose twenty minutes of form filling.
+ *
+ * The merger deliberately drops `/AcroForm`, so a document with real fields
+ * loses them — said plainly before it happens rather than discovered after.
+ */
+async function combineFiles() {
+  const session = state.session;
+  if (!session || state.busy) return;
+
+  const files = await pickPdfFiles();
+  if (!files.length) return;
+
+  if (session.hasForm && !window.confirm(t('combine.formWarning'))) return;
+
+  setBusy(true, t('busy.combining'));
+  try {
+    const inputs = [{ bytes: await session.structureBytes() }];
+    for (const file of files) inputs.push({ bytes: new Uint8Array(await file.arrayBuffer()) });
+
+    const merged = await mergePdfs(inputs);
+    const snapshot = session.snapshot();
+    const before = session.pageCount;
+
+    await openBytes(merged, state.fileName);
+    // Page operations are already baked into the merged bytes, so only the
+    // overlay work is carried across.
+    state.session.restore({ ...snapshot, pageOps: [] });
+    state.ui?.structureChanged(state.viewer);
+    renderForm();
+    updateSaveState();
+    scheduleAutosave();
+
+    toast(t('combine.done', { count: state.session.pageCount - before }));
+  } catch (err) {
+    console.error(err);
+    toast(t('error.combine-failed'), { error: true });
+  } finally {
+    setBusy(false);
+  }
+}
+
+/**
+ * Write a smaller copy of the finished document.
+ *
+ * Compression acts on the output rather than on the session: recoding images
+ * is lossy, and doing it to the document being edited would mean every later
+ * save compounded the loss. This produces the file once, from the same bytes
+ * Download would have produced, and says what it saved.
+ */
+async function compressDocument() {
+  const session = state.session;
+  if (!session || state.busy) return;
+
+  setBusy(true, t('busy.compressing'));
+  try {
+    const { bytes } = await session.save({
+      flatten: store.get('flatten'),
+      stripMetadata: store.get('stripMetadata'),
+    });
+    const result = await compressPdf(bytes);
+    const after = result?.bytes ?? bytes;
+
+    const saved = bytes.length - after.length;
+    downloadBytes(after, outputName(state.fileName, '-small'));
+    toast(
+      saved > 0
+        ? t('compress.done', { before: formatBytes(bytes.length), after: formatBytes(after.length) })
+        : t('compress.none'),
+    );
+  } catch (err) {
+    console.error(err);
+    toast(t('error.compress-failed'), { error: true });
+  } finally {
+    setBusy(false);
+  }
+}
+
+/** Ask for one or more PDFs. */
+function pickPdfFiles() {
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'application/pdf,.pdf';
+    input.multiple = true;
+    input.addEventListener('change', () => resolve([...(input.files ?? [])]), { once: true });
+    input.click();
+  });
 }
 
 /**
@@ -1099,6 +1201,28 @@ function closeLineEditor() {
   for (const node of document.querySelectorAll('[data-line-id]')) delete node.dataset.selected;
 }
 
+/**
+ * Say once that a PDF page has no word wrap.
+ *
+ * People expect a longer line to push the rest of the page down, because
+ * every other editor they have used does that. A PDF page is not a document
+ * in that sense — each piece of text sits where it is placed — and finding
+ * that out by looking at a ruined page is worse than being told.
+ *
+ * Shown once per document and dismissed for the session: a note that returns
+ * every time is one nobody reads.
+ */
+let reflowNoteShown = false;
+
+function maybeShowReflowNote(kind) {
+  if (reflowNoteShown) return;
+  if (kind !== 'text') return;
+  const note = $('reflow-note');
+  if (!note) return;
+  reflowNoteShown = true;
+  note.hidden = false;
+}
+
 /** Map an engine refusal code onto its translation key suffix. */
 function refusalKey(code) {
   switch (code) {
@@ -1288,12 +1412,16 @@ function describeRejection(rejected) {
 function download() {
   const output = state.output;
   if (!output) return;
+  downloadBytes(output.bytes, outputName(state.fileName));
+}
 
-  const blob = new Blob([output.bytes], { type: 'application/pdf' });
+/** Hand bytes to the browser as a download. */
+function downloadBytes(bytes, name) {
+  const blob = new Blob([bytes], { type: 'application/pdf' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = outputName(state.fileName);
+  link.download = name;
   document.body.append(link);
   link.click();
   link.remove();
@@ -1304,9 +1432,9 @@ function download() {
   announce(t('a11y.downloaded'));
 }
 
-function outputName(name) {
+function outputName(name, suffix = '-edited') {
   const base = String(name || 'document.pdf').replace(/\.pdf$/i, '');
-  return `${base}-edited.pdf`;
+  return `${base}${suffix}.pdf`;
 }
 
 function printOutput() {

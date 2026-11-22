@@ -70,6 +70,9 @@ import {
 /** Minimum drag, in CSS pixels, before a press counts as a drag. */
 const DRAG_THRESHOLD = 4;
 
+/** How near the first corner a click must be to close a vertex shape. */
+const CLOSE_RADIUS = 12;
+
 /** How close two ink samples may be before one is dropped, in CSS pixels. */
 const INK_SAMPLE_GAP = 1.6;
 
@@ -152,6 +155,8 @@ export class EditorUI {
     this.activePanel = null;
     this.pendingPoints = null;
     this.drag = null;
+    /** Closes whatever is being typed into, if anything. */
+    this.openEditor = null;
 
     /** pageIndex -> extracted text lines, for markup snapping. */
     this.lineCache = new Map();
@@ -397,6 +402,7 @@ export class EditorUI {
       node.setAttribute('aria-current', String(node.dataset.catalogue === entry.id));
     }
     if (entry.action === 'save') this.host.save?.();
+    else if (entry.action) this.host.action?.(entry.action);
     else if (entry.mode) this.setMode(entry.mode);
     else if (entry.panel === 'pages') this.showPagesPanel();
     else if (entry.panel) this.host.panel?.(entry.panel);
@@ -747,6 +753,7 @@ export class EditorUI {
   }
 
   commitMode(mode) {
+    this.commitOpenEditor();
     this.mode = mode;
     const entry = MODE_INDEX.get(mode);
     if (entry) {
@@ -789,6 +796,39 @@ export class EditorUI {
     overlay.dataset.wired = 'true';
     overlay.addEventListener('pointerdown', (event) => this.onPagePointerDown(event, pageIndex));
     overlay.addEventListener('dblclick', (event) => this.onPageDoubleClick(event, pageIndex));
+  }
+
+  /**
+   * The object under a point on the screen, if any.
+   *
+   * Two passes, because neither alone is right. Painted geometry first: that
+   * is what lets a click inside a hollow circle reach whatever is underneath
+   * rather than grabbing the circle. Then the bounding boxes, smallest first,
+   * because a 14pt tick is a target a few pixels across and demanding a hit
+   * on its painted stroke makes it practically unselectable.
+   */
+  objectAt(clientX, clientY) {
+    const painted = document.elementsFromPoint(clientX, clientY);
+    for (const node of painted) {
+      const obj = node.closest?.('.obj');
+      if (obj) return obj.dataset.id;
+    }
+
+    let best = null;
+    let bestArea = Infinity;
+    for (const page of this.viewer?.pages ?? []) {
+      for (const node of page.overlay.querySelectorAll('.obj')) {
+        const box = node.getBoundingClientRect();
+        if (clientX < box.left || clientX > box.right) continue;
+        if (clientY < box.top || clientY > box.bottom) continue;
+        const area = box.width * box.height;
+        if (area < bestArea) {
+          bestArea = area;
+          best = node.dataset.id;
+        }
+      }
+    }
+    return best;
   }
 
   /** Re-draw every object on every laid-out page. */
@@ -895,7 +935,9 @@ export class EditorUI {
     switch (placement.kind) {
       case 'text':
       case 'callout':
-      case 'stamp': {
+      case 'stamp':
+      case 'note':
+      case 'caret': {
         const wrapper = placement.kind === 'text' ? null : this.shapeSvg(placement, width, height);
         const text = el('div', {
           class: 'obj-text',
@@ -906,7 +948,20 @@ export class EditorUI {
         text.style.fontSize = `${px(Number(placement.size) || 12)}px`;
         text.style.color = placement.textColor ?? (placement.kind === 'stamp' ? color : '#101010');
         text.style.textAlign = placement.align ?? 'left';
-        if (placement.kind !== 'text') {
+        if (placement.kind === 'note' || placement.kind === 'caret') {
+          // The icon takes a leading square and the words sit beside it, which
+          // is exactly how `drawMarkText` writes them into the file.
+          const side = Math.min(height, width);
+          const gap = Math.max(2, side * 0.25);
+          text.style.position = 'absolute';
+          text.style.insetInlineStart = `${side + gap}px`;
+          text.style.insetInlineEnd = '0';
+          text.style.top = '0';
+          text.style.display = 'flex';
+          text.style.alignItems = 'center';
+          text.style.minHeight = `${height}px`;
+          text.style.color = placement.textColor ?? '#111111';
+        } else if (placement.kind !== 'text') {
           text.style.position = 'absolute';
           text.style.inset = `${px(3)}px`;
           text.style.pointerEvents = 'none';
@@ -1157,6 +1212,36 @@ export class EditorUI {
       default:
         break;
     }
+
+    return this.#addHitAreas(svg, stroke);
+  }
+
+  /**
+   * Give every drawn shape a fat, invisible copy of itself to be clicked on.
+   *
+   * An object's element is a rectangle, and most shapes are not. A circle
+   * drawn round a paragraph has a bounding box covering the whole paragraph,
+   * so while that box took the pointer, nothing underneath it could be
+   * selected — draw a few overlapping marks and the older ones become
+   * unreachable, which is exactly how it felt.
+   *
+   * So the box takes no pointer at all and the geometry takes it instead.
+   * Hit-testing SVG geometry only counts where it is painted, which means a
+   * hollow shape is clickable on its outline and transparent in the middle.
+   * The copy exists because a 1pt line is an impossible target: it carries the
+   * same path at a generous width, painted in nothing.
+   */
+  #addHitAreas(svg, stroke) {
+    const width = Math.max(14, (Number(stroke) || 1) * 3);
+    for (const node of [...svg.children]) {
+      const hit = node.cloneNode(false);
+      hit.setAttribute('class', 'obj-hit');
+      hit.setAttribute('fill', node.getAttribute('fill') === 'none' ? 'none' : 'transparent');
+      hit.setAttribute('stroke', 'transparent');
+      hit.setAttribute('stroke-width', String(width));
+      hit.removeAttribute('stroke-dasharray');
+      svg.insertBefore(hit, svg.firstChild);
+    }
     return svg;
   }
 
@@ -1169,18 +1254,28 @@ export class EditorUI {
     const spec = MODES[this.mode];
     const overlay = event.currentTarget;
 
-    // A press that landed on an object is that object's business.
-    if (event.target.closest?.('.obj')) return;
+    // A press that landed on an object is that object's business — but only
+    // while a pointing tool is live. Now that a shape's ink takes the pointer
+    // rather than its bounding box, a press on a drawn line is a perfectly
+    // ordinary place to start drawing or erasing, and bailing out here meant
+    // neither gesture ever began over existing marks.
+    const pointing = spec.gesture === 'select' || spec.gesture === 'pan';
+    if (pointing && event.target.closest?.('.obj')) return;
 
     this.closeFlyout();
     this.hideSelectionPopup();
+    this.commitOpenEditor();
 
     if (spec.gesture === 'select') {
-      this.select(null);
+      this.select(this.objectAt(event.clientX, event.clientY));
       return;
     }
     if (spec.gesture === 'pan') {
       this.startPan(event);
+      return;
+    }
+    if (spec.gesture === 'erase') {
+      this.startErasing(event, overlay);
       return;
     }
 
@@ -1188,7 +1283,12 @@ export class EditorUI {
     // box created by this very click is blurred by it a moment later, which
     // commits an empty string over whatever the user was about to type — the
     // text tool appears to do nothing at all.
-    event.preventDefault();
+    //
+    // Not for the vertex tools. Calling preventDefault on pointerdown also
+    // suppresses the compatibility mouse events the browser would synthesise
+    // from it — including dblclick, which is how a polygon is closed. With it
+    // on, every vertex was captured and the shape could never be finished.
+    if (spec.gesture !== 'points') event.preventDefault();
 
     const local = localPoint(event, overlay);
 
@@ -1206,6 +1306,47 @@ export class EditorUI {
 
   onPageDoubleClick(event, pageIndex) {
     if (MODES[this.mode].gesture === 'points') this.finishPoints();
+  }
+
+  /**
+   * Rub out whatever the pointer passes over.
+   *
+   * Everything erased in one sweep is one undo, because one sweep is one
+   * action — having to press undo eleven times to recover from a slip is the
+   * reason people stop trusting an eraser.
+   */
+  startErasing(event, overlay) {
+    const removed = [];
+
+    const rubOut = (moveEvent) => {
+      const id = this.objectAt(moveEvent.clientX, moveEvent.clientY);
+      if (!id || removed.includes(id)) return;
+      removed.push(id);
+      // Taken off the screen at once so the sweep feels immediate; the model
+      // catches up in one batch when the pointer is lifted.
+      for (const page of this.viewer?.pages ?? []) {
+        page.overlay.querySelector(`.obj[data-id="${id}"]`)?.remove();
+      }
+    };
+
+    const up = () => {
+      overlay.removeEventListener('pointermove', rubOut);
+      window.removeEventListener('pointerup', up);
+      if (!removed.length) return;
+
+      const session = this.session;
+      session.batch(() => {
+        for (const id of removed) session.remove(id);
+      });
+      this.selectedId = null;
+      this.showObjbar(null);
+      this.renderAll();
+      this.host.changed?.();
+    };
+
+    rubOut(event);
+    overlay.addEventListener('pointermove', rubOut);
+    window.addEventListener('pointerup', up);
   }
 
   /** Dragging the page itself, with the pan tool. */
@@ -1421,14 +1562,10 @@ export class EditorUI {
       height: height * scale,
     });
 
-    const placement = {
-      kind: spec.kind,
-      pageIndex,
-      ...rect,
-      ...(spec.defaults ?? {}),
-    };
-    if (spec.kind !== 'text' && spec.kind !== 'note') placement.color = this.style.color;
+    const placement = this.boxPlacement(spec, pageIndex, rect);
+    if (!placement) return;
     if (spec.kind === 'text') placement.text = '';
+    if (spec.kind === 'note') placement.color = spec.defaults?.color ?? '#ffc83d';
 
     const added = this.place(placement);
     if (added) this.openForTyping(added, spec);
@@ -1552,7 +1689,27 @@ export class EditorUI {
     if (!this.pendingPoints || this.pendingPoints.pageIndex !== pageIndex) {
       this.finishPoints();
       this.pendingPoints = { pageIndex, points: [], spec };
+      // Say how to finish. A tool where every click does something invisible
+      // and the shape only appears on a gesture nobody mentioned reads as
+      // broken — which is exactly how it was reported.
+      this.host.toast?.(
+        labelFor(
+          ['tool.pointsHint', 'Click each corner, then click the first one again — or press Enter — to finish.'],
+          this.t,
+        ),
+      );
     }
+
+    // Clicking the first corner again closes the shape, which is what every
+    // polygon tool does and what a hand reaches for before a double-click.
+    const first = this.pendingPoints.points[0];
+    if (first && this.pendingPoints.points.length >= 2) {
+      if (Math.hypot(local.x - first.x, local.y - first.y) <= CLOSE_RADIUS) {
+        this.finishPoints();
+        return;
+      }
+    }
+
     this.pendingPoints.points.push(local);
 
     const overlay = this.viewer?.overlayFor(pageIndex);
@@ -1653,6 +1810,27 @@ export class EditorUI {
     if (!pointing && placement.id !== this.selectedId) return;
 
     event.stopPropagation();
+
+    // A click on a cell of a table that is already selected opens that cell.
+    //
+    // Double-click alone was not discoverable: the first cell opens itself
+    // when the table is made, so people type into it, press Enter, then click
+    // the next cell — and nothing happens. One click on a selected table is
+    // what every grid they have used does.
+    if (
+      pointing &&
+      placement.kind === 'table' &&
+      placement.id === this.selectedId &&
+      !event.target.closest?.('.obj-handle')
+    ) {
+      const cell = event.target.closest?.('.obj-cell');
+      if (cell) {
+        const [row, col] = cell.dataset.cell.split(',').map(Number);
+        this.beginCellEdit(placement, row, col);
+        return;
+      }
+    }
+
     this.select(placement.id);
 
     const handle = event.target.closest?.('.obj-handle');
@@ -1798,7 +1976,60 @@ export class EditorUI {
       controls.push(select);
     }
 
-    if (kind === 'text' || kind === 'callout' || kind === 'stamp' || kind === 'table') {
+    // The formatting people expect on text: family, weight, slant, alignment.
+    //
+    // Deliberately the short list. The standard-14 faces are what a PDF can
+    // carry without embedding a font, so family, bold and italic are not a
+    // free-text choice — they pick one of ten real faces, and offering a
+    // hundred names that silently fall back to Helvetica would be worse than
+    // offering three that are true.
+    if (TEXT_KINDS.has(kind)) {
+      const current = String(placement.face ?? 'helvetica');
+      const family = FAMILY_OF(current);
+
+      const picker = el('select', {
+        'aria-label': labelFor(['text.face', 'Font'], t),
+        onchange: (event) => this.update(placement.id, { face: faceFor(event.target.value, current) }),
+      });
+      for (const [value, label] of FAMILIES) {
+        picker.append(el('option', { value, text: label, selected: value === family ? true : null }));
+      }
+      controls.push(picker);
+
+      const toggle = (label, test, apply) =>
+        el(
+          'button',
+          {
+            type: 'button',
+            class: 'objbar-btn',
+            'aria-pressed': String(test),
+            title: label,
+            'aria-label': label,
+            onclick: () => this.update(placement.id, { face: apply }),
+          },
+          [el('span', { text: label.slice(0, 1) })],
+        );
+
+      controls.push(
+        toggle(labelFor(['text.bold', 'Bold'], t), isBold(current), toggleWeight(current, 'bold')),
+        toggle(labelFor(['text.italic', 'Italic'], t), isItalic(current), toggleWeight(current, 'italic')),
+      );
+
+      const align = el('select', {
+        'aria-label': labelFor(['text.align', 'Alignment'], t),
+        onchange: (event) => this.update(placement.id, { align: event.target.value }),
+      });
+      for (const [value, label] of [
+        ['left', labelFor(['text.alignLeft', 'Left'], t)],
+        ['center', labelFor(['text.alignCentre', 'Centre'], t)],
+        ['right', labelFor(['text.alignRight', 'Right'], t)],
+      ]) {
+        align.append(el('option', { value, text: label, selected: (placement.align ?? 'left') === value ? true : null }));
+      }
+      controls.push(align);
+    }
+
+    if (TEXT_KINDS.has(kind)) {
       const size = el('input', {
         type: 'number',
         min: '4',
@@ -1940,7 +2171,7 @@ export class EditorUI {
       event.stopPropagation();
       if (event.key === 'Escape') {
         cell.textContent = original[row * cols + col] ?? '';
-        cell.blur();
+        this.commitOpenEditor();
         return;
       }
       if (event.key === 'Tab') {
@@ -1960,10 +2191,14 @@ export class EditorUI {
 
     cell.addEventListener('blur', finish, { once: true });
     cell.addEventListener('keydown', onKey);
+    this.openEditor = () => {
+      cell.removeEventListener('blur', finish);
+      finish();
+    };
   }
 
   beginTextEdit(placement) {
-    if (!['text', 'callout', 'stamp'].includes(placement.kind)) return;
+    if (!['text', 'callout', 'stamp', 'note', 'caret'].includes(placement.kind)) return;
     const overlay = this.viewer?.overlayFor(placement.pageIndex);
     const node = overlay?.querySelector(`.obj[data-id="${placement.id}"]`);
     const field = node?.querySelector('[data-role="text"]');
@@ -2019,18 +2254,41 @@ export class EditorUI {
       event.stopPropagation();
       if (event.key === 'Escape') {
         field.textContent = placement.text ?? '';
-        field.blur();
+        this.commitOpenEditor();
+        return;
       }
-      // Enter commits a single-line box; Shift+Enter adds a line, which is
-      // the convention every form field on the web already uses.
-      if (event.key === 'Enter' && !event.shiftKey && placement.kind === 'text') {
+      // Enter commits a single-line mark; Shift+Enter adds a line, which is
+      // the convention every form field on the web already uses. Notes and
+      // carets are single-line too — Enter used to insert a newline in them
+      // and the wording was never committed at all.
+      if (event.key === 'Enter' && !event.shiftKey && placement.kind !== 'callout') {
         event.preventDefault();
-        field.blur();
+        this.commitOpenEditor();
       }
     };
 
     field.addEventListener('blur', finish, { once: true });
     field.addEventListener('keydown', onKey);
+
+    // Remembered so the next action can close it deliberately.
+    //
+    // Relying on `blur` alone is not enough: a press on the page calls
+    // preventDefault to stop focus moving — which is what keeps a new text
+    // box from blurring itself the instant it is made — and that same call
+    // stops an already-open editor losing focus, so its wording was never
+    // saved.
+    this.openEditor = () => {
+      field.removeEventListener('blur', finish);
+      finish();
+    };
+  }
+
+  /** Close whatever is being typed into, keeping what was typed. */
+  commitOpenEditor() {
+    const commit = this.openEditor;
+    if (!commit) return;
+    this.openEditor = null;
+    commit();
   }
 
   // -------------------------------------------------------------------------
@@ -2607,6 +2865,10 @@ export class EditorUI {
       this.finishPoints();
       this.hideSelectionPopup();
       this.select(null);
+      // Back to the arrow. Escape that only deselects leaves a drawing tool
+      // live, so the next click draws again when what was wanted was to pick
+      // something up — and the way back to Select is not obvious.
+      if (MODES[this.mode].gesture !== 'select') this.setMode('select');
       return;
     }
 
@@ -2757,6 +3019,53 @@ function tracks(value) {
   if (!list.length) return [0.5, 0.5];
   const total = list.reduce((sum, n) => sum + n, 0);
   return list.map((n) => n / total);
+}
+
+/** Kinds whose wording can be formatted. */
+const TEXT_KINDS = new Set(['text', 'callout', 'stamp', 'table', 'note', 'caret']);
+
+/** The three families the standard-14 set actually provides. */
+const FAMILIES = [
+  ['helvetica', 'Helvetica'],
+  ['times', 'Times'],
+  ['courier', 'Courier'],
+];
+
+const FAMILY_OF = (face) => (face.startsWith('times') ? 'times' : face.startsWith('courier') ? 'courier' : 'helvetica');
+const isBold = (face) => face.includes('bold');
+const isItalic = (face) => face.includes('italic') || face.includes('oblique');
+
+/**
+ * Build a face name from a family, a weight and a slant.
+ *
+ * Helvetica and Courier call their slanted cuts "oblique" and Times calls its
+ * "italic"; there is no Courier-BoldOblique in the standard set under any
+ * other spelling. Assembling the name here rather than at each call site is
+ * what keeps a bold Times from asking for a face that does not exist.
+ */
+function buildFace(family, bold, italic) {
+  const slant = family === 'times' ? 'italic' : 'oblique';
+  if (family === 'times') {
+    if (bold && italic) return 'times-bold-italic';
+    if (bold) return 'times-bold';
+    if (italic) return 'times-italic';
+    return 'times';
+  }
+  if (bold && italic) return `${family}-bold-${slant}`;
+  if (bold) return `${family}-bold`;
+  if (italic) return `${family}-${slant}`;
+  return family;
+}
+
+/** Keep the weight and slant, change the family. */
+const faceFor = (family, current) => buildFace(family, isBold(current), isItalic(current));
+
+/** Flip one of the two switches, keeping everything else. */
+function toggleWeight(current, which) {
+  const family = FAMILY_OF(current);
+  const bold = which === 'bold' ? !isBold(current) : isBold(current);
+  const italic = which === 'italic' ? !isItalic(current) : isItalic(current);
+  return buildFace(family, bold, italic);
 }
 
 /** A CSS stack approximating a standard-14 face, for the in-place preview. */
