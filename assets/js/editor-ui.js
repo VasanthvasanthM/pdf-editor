@@ -58,7 +58,8 @@ import {
   ICONS,
   MODES,
   GROUPS,
-  CATALOGUE,
+  TOOLBAR,
+  MORE_MENU,
   STAMPS,
   SWATCHES,
   WEIGHTS,
@@ -66,6 +67,18 @@ import {
   SHORTCUTS,
   labelFor,
 } from './editor-tools.js';
+
+/**
+ * Mode -> the toolbar button it belongs to.
+ *
+ * A tool is reachable either as a button of its own or from one menu, so this
+ * is what lets the bar show which tool is live however it was picked.
+ */
+const TOOLBAR_OWNER = new Map(
+  TOOLBAR.flatMap((row) =>
+    row.menu ? row.items.map((mode) => [mode, row.menu]) : [[row.mode, row.mode]],
+  ),
+);
 
 /** Minimum drag, in CSS pixels, before a press counts as a drag. */
 const DRAG_THRESHOLD = 4;
@@ -151,7 +164,7 @@ export class EditorUI {
 
     this.selectedId = null;
     this.openFlyout = null;
-    this.panelOpen = true;
+    this.panelOpen = false;
     this.activePanel = null;
     this.pendingPoints = null;
     this.drag = null;
@@ -183,9 +196,9 @@ export class EditorUI {
 
     this.nodes.shell.append(
       this.buildTopbar(),
+      this.buildToolbar(),
       this.buildCatalogue(),
       this.buildStage(viewerScroll),
-      this.buildRail(),
     );
 
     this.root.append(this.nodes.shell);
@@ -220,26 +233,6 @@ export class EditorUI {
 
   buildTopbar() {
     const t = this.t;
-    const tab = (label, props) => el('button', { type: 'button', class: 'topbar-tab', ...props }, [
-      document.createTextNode(label),
-    ]);
-
-    this.nodes.catalogueTab = tab(labelFor(['nav.allTools', 'All tools'], t), {
-      'aria-expanded': 'true',
-      'data-active': 'true',
-      'data-action': 'alltools',
-      // With a tool's panel open, this returns to the catalogue rather than
-      // closing the column — otherwise the only way back to the other tools
-      // is to close the panel and reopen it, which reads as a dead end.
-      onclick: () => {
-        if (this.panelOpen && this.activePanel) this.closePanel();
-        else this.togglePanel();
-      },
-    });
-
-    // `data-action` is the stable hook the browser suite drives the chrome
-    // by. Labels are translated and classes are styling, so neither can be
-    // depended on from a test without breaking it in six locales.
     const barButton = (name, label, onclick, props = {}) =>
       el(
         'button',
@@ -271,11 +264,6 @@ export class EditorUI {
     this.nodes.fileMeta = el('p', { class: 'bar-file-meta' });
 
     return el('header', { class: 'topbar' }, [
-      el('div', { class: 'topbar-tabs' }, [
-        this.nodes.catalogueTab,
-        tab(labelFor(['nav.edit', 'Edit'], t), { onclick: () => this.openCatalogue('edit-text') }),
-        tab(labelFor(['nav.sign', 'E-Sign'], t), { onclick: () => this.openCatalogue('sign') }),
-      ]),
       el('div', { class: 'bar-file' }, [this.nodes.fileName, this.nodes.fileMeta]),
       el('div', { class: 'topbar-spacer' }),
       el('div', { class: 'topbar-group' }, [
@@ -316,31 +304,23 @@ export class EditorUI {
   // Tool catalogue
   // -------------------------------------------------------------------------
 
+  /**
+   * The column a tool opens when it needs room.
+   *
+   * It used to hold a list of every tool as well, which was the same tools a
+   * second time: the toolbar is the place to find a tool, and a column
+   * repeating it took a sixth of the window to say nothing new. Now it is
+   * empty until something asks for it, and it closes when that thing is done.
+   */
   buildCatalogue() {
     const t = this.t;
-    const list = el('ul', { class: 'alltools-list' });
+    this.nodes.panelBody = el('div', { class: 'alltools-list' });
 
-    for (const entry of CATALOGUE) {
-      const button = el(
-        'button',
-        {
-          type: 'button',
-          class: 'alltools-item',
-          dataset: { catalogue: entry.id },
-          onclick: () => this.chooseCatalogue(entry),
-        },
-        [
-          el('span', { class: 'alltools-icon' }, [icon(entry.icon)]),
-          el('span', { text: labelFor(entry.label, t) }),
-        ],
-      );
-      list.append(el('li', {}, [button]));
-    }
+    this.nodes.panelTitle = el('span', {
+      class: 'alltools-title',
+      text: labelFor(['nav.allTools', 'Tools'], t),
+    });
 
-    this.nodes.panelBody = el('div', { class: 'alltools-list', hidden: true });
-
-    // Shown only while a tool's panel has replaced the catalogue, which is the
-    // one state the column can otherwise not be navigated out of.
     this.nodes.panelBack = el(
       'button',
       {
@@ -348,21 +328,15 @@ export class EditorUI {
         class: 'bar-btn',
         hidden: true,
         'data-action': 'panel-back',
-        title: labelFor(['action.allTools', 'Back to all tools'], t),
-        'aria-label': labelFor(['action.allTools', 'Back to all tools'], t),
+        title: labelFor(['action.closePanel', 'Close'], t),
+        'aria-label': labelFor(['action.closePanel', 'Close'], t),
         onclick: () => this.closePanel(),
       },
       [icon('chevronUp', { size: 18 })],
     );
 
-    this.nodes.panelTitle = el('span', {
-      class: 'alltools-title',
-      text: labelFor(['nav.allTools', 'All tools'], t),
-    });
-
-    this.nodes.panel = el('aside', { class: 'alltools' }, [
+    this.nodes.panel = el('aside', { class: 'alltools', hidden: true }, [
       el('div', { class: 'alltools-head' }, [
-        this.nodes.panelBack,
         this.nodes.panelTitle,
         el(
           'button',
@@ -371,41 +345,20 @@ export class EditorUI {
             class: 'bar-btn',
             'data-action': 'close-panel',
             'aria-label': labelFor(['action.closePanel', 'Close panel'], t),
-            onclick: () => this.togglePanel(false),
+            onclick: () => this.closePanel(),
           },
           [icon('close', { size: 18 })],
         ),
       ]),
-      list,
       this.nodes.panelBody,
     ]);
 
-    this.nodes.catalogueList = list;
     return this.nodes.panel;
   }
 
   togglePanel(force) {
     this.panelOpen = force === undefined ? !this.panelOpen : force;
     this.nodes.panel.hidden = !this.panelOpen;
-    this.nodes.catalogueTab.setAttribute('aria-expanded', String(this.panelOpen));
-    this.nodes.catalogueTab.dataset.active = String(this.panelOpen);
-  }
-
-  openCatalogue(id) {
-    this.togglePanel(true);
-    const entry = CATALOGUE.find((row) => row.id === id);
-    if (entry) this.chooseCatalogue(entry);
-  }
-
-  chooseCatalogue(entry) {
-    for (const node of this.nodes.catalogueList.querySelectorAll('[data-catalogue]')) {
-      node.setAttribute('aria-current', String(node.dataset.catalogue === entry.id));
-    }
-    if (entry.action === 'save') this.host.save?.();
-    else if (entry.action) this.host.action?.(entry.action);
-    else if (entry.mode) this.setMode(entry.mode);
-    else if (entry.panel === 'pages') this.showPagesPanel();
-    else if (entry.panel) this.host.panel?.(entry.panel);
   }
 
   // -------------------------------------------------------------------------
@@ -416,14 +369,13 @@ export class EditorUI {
     viewerScroll.classList.add('stage-scroll');
     this.nodes.viewerScroll = viewerScroll;
 
-    this.nodes.strip = this.buildStrip();
     this.nodes.flyout = el('div', { class: 'flyout', hidden: true, role: 'menu' });
     this.nodes.objbar = el('div', { class: 'objbar', hidden: true });
     this.nodes.selpopup = el('div', { class: 'selpopup', hidden: true });
 
     this.nodes.stage = el('div', { class: 'stage' }, [
       viewerScroll,
-      this.nodes.strip,
+      this.buildBottomBar(),
       this.nodes.flyout,
       this.nodes.objbar,
       this.nodes.selpopup,
@@ -431,156 +383,203 @@ export class EditorUI {
     return this.nodes.stage;
   }
 
-  buildStrip() {
-    const strip = el('div', { class: 'toolstrip', role: 'toolbar' });
-    strip.append(el('div', { class: 'toolstrip-grip', 'aria-hidden': 'true' }));
+  /**
+   * The toolbar, across the top of the document.
+   *
+   * A horizontal row of words, not a floating column of symbols. The tools
+   * someone reaches for are all on it; the rest are under More. Each button
+   * says what it does, because an icon on its own is a quiz.
+   */
+  buildToolbar() {
+    const t = this.t;
+    const bar = el('div', { class: 'toolbar', role: 'toolbar' });
+    this.nodes.toolButtons = new Map();
 
-    this.nodes.groupButtons = new Map();
-
-    for (const group of GROUPS) {
+    for (const row of TOOLBAR) {
       const button = el(
         'button',
         {
           type: 'button',
-          class: 'toolstrip-btn',
+          class: 'tool',
           'aria-pressed': 'false',
-          title: labelFor(group.label, this.t),
-          'aria-label': labelFor(group.label, this.t),
-          dataset: { group: group.id, flyout: group.items.length > 1 ? 'true' : null },
-          onclick: (event) => this.onGroupClick(event, group),
+          dataset: { tool: row.mode ?? row.menu, menu: row.menu ? 'true' : null },
+          onclick: (event) => {
+            if (row.menu) this.openToolMenu(row, event.currentTarget);
+            else this.setMode(row.mode);
+          },
         },
-        [icon(group.items[0].icon)],
+        [
+          icon(row.icon, { size: 19 }),
+          el('span', { class: 'tool-label', text: labelFor(row.label, t) }),
+        ],
       );
-      this.nodes.groupButtons.set(group.id, button);
-      strip.append(button);
+      this.nodes.toolButtons.set(row.mode ?? row.menu, button);
+      bar.append(button);
     }
 
-    strip.append(el('div', { class: 'toolstrip-sep' }));
+    bar.append(el('span', { class: 'toolbar-gap' }));
 
-    // The live colour, which every drawing tool picks up.
+    // The live colour, beside the tools it applies to rather than hidden
+    // underneath them.
     this.nodes.swatch = el('input', {
       type: 'color',
-      class: 'toolstrip-swatch',
+      class: 'tool-swatch',
       value: this.style.color,
-      title: labelFor(['tool.colour', 'Colour'], this.t),
-      'aria-label': labelFor(['tool.colour', 'Colour'], this.t),
+      title: labelFor(['tool.colour', 'Colour'], t),
+      'aria-label': labelFor(['tool.colour', 'Colour'], t),
       oninput: (event) => {
         this.style.color = event.target.value;
         this.applyStyleToSelection({ color: event.target.value });
       },
     });
-    strip.append(this.nodes.swatch);
 
     this.nodes.weight = el(
       'button',
       {
         type: 'button',
-        class: 'toolstrip-btn',
-        title: labelFor(['tool.weight', 'Thickness'], this.t),
-        'aria-label': labelFor(['tool.weight', 'Thickness'], this.t),
-        dataset: { flyout: 'true' },
+        class: 'tool tool-compact',
+        dataset: { tool: 'weight' },
+        title: labelFor(['tool.weight', 'Thickness'], t),
+        'aria-label': labelFor(['tool.weight', 'Thickness'], t),
         onclick: (event) => this.openWeightMenu(event.currentTarget),
       },
-      [icon('line')],
+      [icon('line', { size: 18 })],
     );
 
-    this.nodes.pin = el(
+    this.nodes.more = el(
       'button',
       {
         type: 'button',
-        class: 'toolstrip-btn',
-        'aria-pressed': String(this.pinned),
-        title: labelFor(['tool.pin', 'Keep tool selected'], this.t),
-        'aria-label': labelFor(['tool.pin', 'Keep tool selected'], this.t),
-        onclick: () => {
-          this.pinned = !this.pinned;
-          this.nodes.pin.setAttribute('aria-pressed', String(this.pinned));
-        },
+        class: 'tool',
+        dataset: { tool: 'more' },
+        onclick: (event) => this.openMoreMenu(event.currentTarget),
       },
-      [icon('pin')],
+      [
+        icon('menu', { size: 18 }),
+        el('span', { class: 'tool-label', text: labelFor(['bar.more', 'More'], t) }),
+      ],
     );
 
-    strip.append(this.nodes.weight, this.nodes.pin);
-    return strip;
+    bar.append(this.nodes.swatch, this.nodes.weight, this.nodes.more);
+    this.nodes.toolbar = bar;
+    return bar;
   }
 
-  // -------------------------------------------------------------------------
-  // Page rail
-  // -------------------------------------------------------------------------
-
-  buildRail() {
+  /**
+   * Page and zoom, in a pill at the foot of the document.
+   *
+   * These follow the eye downwards in every reader people already use, and a
+   * rail of twelve identical squares made the two anyone needs as hard to
+   * find as the ten they do not.
+   */
+  buildBottomBar() {
     const t = this.t;
-    // `data-action` again, for the same reason as the command bar: the labels
-    // are translated and the classes are styling, so neither is a hook a test
-    // can hold on to across seven locales.
-    const railButton = (name, label, onclick, props = {}) =>
+    const round = (name, label, onclick, props = {}) =>
       el(
         'button',
-        { type: 'button', class: 'rail-btn', title: label, 'aria-label': label, onclick, ...props },
-        [icon(name)],
+        { type: 'button', class: 'pill-btn', title: label, 'aria-label': label, onclick, ...props },
+        [icon(name, { size: 17 })],
       );
 
     this.nodes.pageBox = el('input', {
-      class: 'rail-page',
+      class: 'pill-page',
       type: 'text',
       inputmode: 'numeric',
       value: '1',
       'aria-label': labelFor(['rail.page', 'Page number'], t),
       onchange: (event) => this.goToPage(Number(event.target.value)),
     });
-    this.nodes.pageCount = el('span', { class: 'rail-count', text: '/ 1' });
-    this.nodes.zoomLabel = el('span', { class: 'rail-count', text: '100%' });
+    this.nodes.pageCount = el('span', { class: 'pill-count', text: '/ 1' });
+    this.nodes.zoomLabel = el('span', { class: 'pill-zoom', text: '100%' });
 
-    this.nodes.rail = el('aside', { class: 'rightrail' }, [
-      railButton('rotate', labelFor(['rail.rotate', 'Rotate page'], t), () => this.rotatePage(), {
-        'data-action': 'page-rotate',
+    this.nodes.bottom = el('div', { class: 'pill' }, [
+      round('chevronUp', labelFor(['rail.previous', 'Previous page'], t), () => this.stepPage(-1), {
+        'data-action': 'page-prev',
       }),
-      railButton('addPage', labelFor(['rail.addPage', 'Insert a blank page'], t), () => this.insertPage(), {
-        'data-action': 'page-insert',
-      }),
-      railButton('deletePage', labelFor(['rail.deletePage', 'Delete page'], t), () => this.deletePage(), {
-        'data-action': 'page-delete',
-      }),
-      railButton('duplicate', labelFor(['rail.duplicate', 'Duplicate page'], t), () => this.duplicatePage(), {
-        'data-action': 'page-duplicate',
-      }),
-      railButton('extract', labelFor(['rail.extract', 'Save this page only'], t), () => this.extractPage(), {
-        'data-action': 'page-extract',
-      }),
-      el('span', { class: 'rail-sep' }),
-      railButton('pages', labelFor(['rail.thumbnails', 'Page thumbnails'], t), () => this.showPagesPanel(), {
-        'data-action': 'pages-panel',
-      }),
-      el('span', { class: 'rail-sep' }),
-      railButton('chevronUp', labelFor(['rail.previous', 'Previous page'], t), () => this.stepPage(-1)),
       this.nodes.pageBox,
       this.nodes.pageCount,
-      railButton('chevronDown', labelFor(['rail.next', 'Next page'], t), () => this.stepPage(1)),
-      el('span', { class: 'rail-sep' }),
-      railButton('zoomIn', labelFor(['action.zoomIn', 'Zoom in'], t), () => this.zoom(1)),
-      this.nodes.zoomLabel,
-      railButton('zoomOut', labelFor(['action.zoomOut', 'Zoom out'], t), () => this.zoom(-1)),
-      railButton('fit', labelFor(['action.fit', 'Fit width'], t), () => this.host.fitScale?.()),
+      round('chevronDown', labelFor(['rail.next', 'Next page'], t), () => this.stepPage(1), {
+        'data-action': 'page-next',
+      }),
+      el('span', { class: 'pill-sep' }),
+      round('zoomOut', labelFor(['action.zoomOut', 'Zoom out'], t), () => this.zoom(-1)),
+      el(
+        'button',
+        {
+          type: 'button',
+          class: 'pill-zoom-btn',
+          title: labelFor(['action.fit', 'Fit width'], t),
+          onclick: () => this.host.fitScale?.(),
+        },
+        [this.nodes.zoomLabel],
+      ),
+      round('zoomIn', labelFor(['action.zoomIn', 'Zoom in'], t), () => this.zoom(1)),
+      el('span', { class: 'pill-sep' }),
+      round('pages', labelFor(['rail.thumbnails', 'Pages'], t), () => this.showPagesPanel(), {
+        'data-action': 'pages-panel',
+      }),
     ]);
-    return this.nodes.rail;
+    return this.nodes.bottom;
+  }
+
+  /** The variants behind one toolbar button. */
+  openToolMenu(row, anchor) {
+    const items = row.items.map((mode) => {
+      const entry = MODE_INDEX.get(mode);
+      return el(
+        'button',
+        {
+          type: 'button',
+          class: 'menu-item',
+          role: 'menuitemradio',
+          'aria-checked': String(mode === this.mode),
+          dataset: { mode },
+          onclick: () => {
+            this.closeFlyout();
+            this.setMode(mode);
+          },
+        },
+        [
+          icon(entry?.icon ?? row.icon, { size: 17 }),
+          el('span', { class: 'menu-label', text: labelFor(entry?.label ?? [mode, mode], this.t) }),
+          el('span', { class: 'menu-check' }, [icon('check', { size: 14 })]),
+        ],
+      );
+    });
+    this.showFlyout(items, anchor);
+  }
+
+  /** Everything that is not an everyday tool. */
+  openMoreMenu(anchor) {
+    const items = MORE_MENU.map((row) => {
+      if (row.separator) return el('div', { class: 'menu-sep' });
+      return el(
+        'button',
+        {
+          type: 'button',
+          class: 'menu-item',
+          role: 'menuitem',
+          dataset: { more: row.mode ?? row.panel ?? row.action },
+          onclick: () => {
+            this.closeFlyout();
+            if (row.mode) this.setMode(row.mode);
+            else if (row.panel === 'pages') this.showPagesPanel();
+            else if (row.panel) this.host.panel?.(row.panel);
+            else if (row.action) this.host.action?.(row.action);
+          },
+        },
+        [
+          icon(row.icon, { size: 17 }),
+          el('span', { class: 'menu-label', text: labelFor(row.label, this.t) }),
+        ],
+      );
+    });
+    this.showFlyout(items, anchor);
   }
 
   // =========================================================================
   // Tool selection
   // =========================================================================
-
-  onGroupClick(event, group) {
-    // A click on the wedge, or on an already-active group, opens the flyout;
-    // otherwise the group simply becomes active with its last-used tool. That
-    // is what makes the common case one click rather than two.
-    const button = event.currentTarget;
-    const active = MODE_INDEX.get(this.mode)?.group.id === group.id;
-    if (active && group.items.length > 1) {
-      this.openGroupFlyout(group, button);
-      return;
-    }
-    this.setMode(this.groupMode.get(group.id) ?? group.items[0].mode);
-  }
 
   openGroupFlyout(group, anchor) {
     const items = group.items.map((item) =>
@@ -657,7 +656,7 @@ export class EditorUI {
   }
 
   openStampPalette(onPick) {
-    const anchor = this.nodes.groupButtons.get('draw');
+    const anchor = this.nodes.toolButtons.get('shapes') ?? this.nodes.more;
     const items = STAMPS.map((stamp) =>
       el(
         'button',
@@ -756,16 +755,23 @@ export class EditorUI {
     this.commitOpenEditor();
     this.mode = mode;
     const entry = MODE_INDEX.get(mode);
-    if (entry) {
-      this.groupMode.set(entry.group.id, mode);
-      // The group button takes the icon of the tool chosen inside it, which
-      // is how the strip says which variant is live without opening anything.
-      const button = this.nodes.groupButtons.get(entry.group.id);
-      if (button) button.replaceChildren(icon(entry.icon));
+    if (entry) this.groupMode.set(entry.group.id, mode);
+
+    // Light up the button this tool belongs to — its own, or the menu it was
+    // chosen from — and give a menu button the icon of the live variant so
+    // the toolbar says what is active without being opened.
+    const owner = TOOLBAR_OWNER.get(mode) ?? null;
+    for (const [key, button] of this.nodes.toolButtons) {
+      button.setAttribute('aria-pressed', String(key === owner));
     }
 
-    for (const [groupId, button] of this.nodes.groupButtons) {
-      button.setAttribute('aria-pressed', String(entry?.group.id === groupId));
+    const row = TOOLBAR.find((item) => (item.mode ?? item.menu) === owner);
+    const button = owner ? this.nodes.toolButtons.get(owner) : null;
+    if (row?.menu && button && entry) {
+      button.replaceChildren(
+        icon(entry.icon, { size: 19 }),
+        el('span', { class: 'tool-label', text: labelFor(entry.label, this.t) }),
+      );
     }
 
     const spec = MODES[mode];
@@ -2634,9 +2640,27 @@ export class EditorUI {
     // is the same mistake the main viewer already avoids.
     this.#observeThumbs(list);
 
+    // Inserting a blank page and keeping only one page lived on the rail that
+    // the toolbar replaced. They belong here anyway: this is the only place
+    // the document is visible as a sequence of pages.
+    const add = el(
+      'button',
+      {
+        type: 'button',
+        class: 'pages-add',
+        'data-action': 'page-insert',
+        onclick: () => this.host.pageCommand?.('insert', this.currentPage()),
+      },
+      [
+        icon('addPage', { size: 16 }),
+        el('span', { text: labelFor(['rail.addPage', 'Add a blank page'], t) }),
+      ],
+    );
+
     return el('div', { class: 'pages-panel' }, [
       el('p', { class: 'pages-hint', text: labelFor(['pages.hint', 'Drag a page to move it.'], t) }),
       list,
+      add,
     ]);
   }
 
@@ -2654,12 +2678,13 @@ export class EditorUI {
       },
     });
 
-    const action = (iconName, label, run) =>
+    const action = (iconName, label, run, hook) =>
       el(
         'button',
         {
           type: 'button',
           class: 'thumb-act',
+          'data-action': hook,
           title: labelFor(label, t),
           'aria-label': labelFor(label, t),
           onclick: (event) => {
@@ -2678,13 +2703,16 @@ export class EditorUI {
       el('div', { class: 'thumb-bar' }, [
         el('span', { class: 'thumb-num', text: String(index + 1) }),
         action('rotate', ['rail.rotate', 'Rotate page'], () =>
-          this.host.pageCommand?.('rotate', index),
+          this.host.pageCommand?.('rotate', index), 'page-rotate',
         ),
         action('duplicate', ['rail.duplicate', 'Duplicate page'], () =>
-          this.host.pageCommand?.('duplicate', index),
+          this.host.pageCommand?.('duplicate', index), 'page-duplicate',
+        ),
+        action('extract', ['rail.extract', 'Keep only this page'], () =>
+          this.host.pageCommand?.('extract', index), 'page-extract',
         ),
         action('deletePage', ['rail.deletePage', 'Delete page'], () =>
-          this.host.pageCommand?.('delete', index),
+          this.host.pageCommand?.('delete', index), 'page-delete',
         ),
       ]),
     ]);
@@ -2808,23 +2836,19 @@ export class EditorUI {
     if (!element) return;
     this.togglePanel(true);
     this.activePanel = id;
-    this.nodes.catalogueList.hidden = true;
-    this.nodes.panelBody.hidden = false;
     this.nodes.panelBody.replaceChildren(element);
-    this.nodes.panelBack.hidden = false;
 
-    const row = CATALOGUE.find((entry) => entry.panel === id);
+    const row = MORE_MENU.find((entry) => entry.panel === id);
     this.nodes.panelTitle.textContent = row
       ? labelFor(row.label, this.t)
-      : labelFor(['nav.allTools', 'All tools'], this.t);
+      : labelFor(['nav.allTools', 'Tools'], this.t);
   }
 
+  /** Put the column away. There is nothing behind it any more. */
   closePanel() {
     this.activePanel = null;
-    this.nodes.catalogueList.hidden = false;
-    this.nodes.panelBody.hidden = true;
-    this.nodes.panelBack.hidden = true;
-    this.nodes.panelTitle.textContent = labelFor(['nav.allTools', 'All tools'], this.t);
+    this.nodes.panelBody.replaceChildren();
+    this.togglePanel(false);
   }
 
   // =========================================================================

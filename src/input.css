@@ -1778,3 +1778,545 @@
   background: #fff;
   color: #111;
 }
+
+/* ===========================================================================
+   The friendly shell.
+
+   The first version of this chrome copied Acrobat: a dark floating column of
+   unlabelled symbols, a second column of the same tools as a list, and a rail
+   of twelve identical squares. It was accurate and nobody would choose to
+   open it twice.
+
+   This replaces it with one horizontal toolbar whose buttons are words, a
+   panel column that appears only when a tool needs the room, and a soft pill
+   at the foot for the page number and the zoom. Warm paper rather than grey
+   steel; round corners; one accent colour.
+
+   The behaviour underneath — modes, gestures, the live object layer — is
+   untouched. This is only what it looks like and where things sit.
+   =========================================================================== */
+
+.app-shell {
+  --topbar-h: 3.5rem;
+  --toolbar-h: 3.5rem;
+  --panel-w: 17.5rem;
+
+  /* Warm paper, not blue-grey steel. */
+  --paper: #f6f4f1;
+  --surface: #ffffff;
+  --edge: #e7e2dc;
+  --text: #2c2a27;
+  --muted: #6f6a63;
+  --accent: #5b51e0;
+  --accent-soft: #eeecfd;
+  --radius: 0.875rem;
+
+  grid-template-rows: var(--topbar-h) var(--toolbar-h) minmax(0, 1fr);
+  grid-template-areas:
+    'bar bar bar'
+    'tools tools tools'
+    'panel stage stage';
+  background: var(--paper);
+}
+
+.dark .app-shell {
+  --paper: #1b1a19;
+  --surface: #262422;
+  --edge: #383532;
+  --text: #f0ece7;
+  --muted: #a9a29a;
+  --accent: #9b93ff;
+  --accent-soft: #312c57;
+}
+
+.app-shell {
+  color: var(--text);
+}
+
+/* --- Command bar ---------------------------------------------------------- */
+
+.topbar {
+  background: var(--surface);
+  border-block-end: 1px solid var(--edge);
+  padding-inline: 0.875rem;
+  gap: 0.75rem;
+}
+
+.topbar-tabs {
+  display: none; /* The toolbar below replaced these. */
+}
+
+.bar-file-name {
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.bar-file-meta {
+  color: var(--muted);
+}
+
+.bar-btn {
+  border-radius: 0.625rem;
+  color: var(--muted);
+}
+
+.bar-btn:hover:not(:disabled) {
+  background: var(--paper);
+  color: var(--text);
+}
+
+.dark .bar-btn:hover:not(:disabled) {
+  background: #332f2c;
+}
+
+.topbar-divider {
+  background: var(--edge);
+}
+
+.bar-cta {
+  border-radius: 999px;
+  border-color: var(--edge);
+  font-size: 0.875rem;
+}
+
+.bar-cta:hover {
+  background: var(--paper);
+}
+
+.bar-cta-primary,
+.dark .bar-cta-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 12%);
+}
+
+.bar-cta-primary:hover,
+.dark .bar-cta-primary:hover {
+  background: #4a40d0;
+}
+
+/* --- The toolbar ---------------------------------------------------------- */
+
+.toolbar {
+  grid-area: tools;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding-inline: 0.75rem;
+  border-block-end: 1px solid var(--edge);
+  background: var(--surface);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.toolbar-gap {
+  flex: 1 1 auto;
+  min-inline-size: 0.5rem;
+}
+
+/* A button is a picture and a word. An icon alone is a quiz. */
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex: none;
+  min-block-size: 2.375rem;
+  padding-inline: 0.625rem;
+  border: 0;
+  border-radius: 0.625rem;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tool:hover {
+  background: var(--paper);
+}
+
+.dark .tool:hover {
+  background: #332f2c;
+}
+
+.tool[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tool[data-menu]::after {
+  content: '';
+  inline-size: 0;
+  block-size: 0;
+  margin-inline-start: 0.1rem;
+  border-inline: 3.5px solid transparent;
+  border-block-start: 4px solid currentColor;
+  opacity: 0.5;
+}
+
+.tool-compact {
+  padding-inline: 0.5rem;
+}
+
+.tool-swatch {
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  flex: none;
+  padding: 2px;
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+/* Labels fold away before the bar starts scrolling on a narrow window. */
+@media (max-width: 70rem) {
+  .tool-label {
+    display: none;
+  }
+
+  .tool {
+    padding-inline: 0.5rem;
+  }
+}
+
+/* --- Menus ---------------------------------------------------------------- */
+
+.flyout {
+  min-inline-size: 12rem;
+  padding: 0.3rem;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 12%);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  inline-size: 100%;
+  min-block-size: 2.375rem;
+  padding-inline: 0.625rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8438rem;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  background: var(--paper);
+}
+
+.dark .menu-item:hover {
+  background: #332f2c;
+}
+
+.menu-item[aria-checked='true'] {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.menu-label {
+  flex: 1 1 auto;
+}
+
+.menu-check {
+  visibility: hidden;
+  color: var(--accent);
+}
+
+.menu-item[aria-checked='true'] .menu-check {
+  visibility: visible;
+}
+
+.menu-sep {
+  block-size: 1px;
+  margin-block: 0.3rem;
+  background: var(--edge);
+}
+
+/* The old dark flyout rules, kept only where the weight menu still uses them. */
+.flyout-item {
+  color: var(--text);
+}
+
+.flyout-item:hover {
+  background: var(--paper);
+}
+
+.dark .flyout-item:hover {
+  background: #332f2c;
+}
+
+.flyout-sep {
+  background: var(--edge);
+}
+
+/* --- Panel column --------------------------------------------------------- */
+
+.alltools {
+  background: var(--surface);
+  border-inline-end: 1px solid var(--edge);
+}
+
+.alltools-title {
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.alltools-item {
+  border-radius: 0.625rem;
+}
+
+.alltools-item:hover {
+  background: var(--paper);
+}
+
+.dark .alltools-item:hover {
+  background: #332f2c;
+}
+
+.alltools-item[aria-current='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.alltools-icon {
+  color: var(--accent);
+}
+
+/* --- The page itself ------------------------------------------------------ */
+
+.stage-scroll {
+  padding: 1.5rem 1rem 5rem;
+}
+
+/* The blue band belonged to the Acrobat screenshot and nothing else. */
+.stage-band {
+  display: none;
+}
+
+.page-shell {
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 10px 28px rgb(0 0 0 / 8%);
+}
+
+/* --- The bottom pill ------------------------------------------------------ */
+
+.pill {
+  position: absolute;
+  inset-block-end: 1rem;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.3rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: 0 6px 22px rgb(0 0 0 / 14%);
+}
+
+.pill-btn {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.pill-btn:hover {
+  background: var(--paper);
+  color: var(--text);
+}
+
+.dark .pill-btn:hover {
+  background: #332f2c;
+}
+
+.pill-page {
+  inline-size: 2.25rem;
+  padding-block: 0.2rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.pill-count {
+  padding-inline-end: 0.2rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-zoom-btn {
+  min-inline-size: 3.25rem;
+  padding-block: 0.3rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pill-zoom-btn:hover {
+  background: var(--paper);
+}
+
+.dark .pill-zoom-btn:hover {
+  background: #332f2c;
+}
+
+.pill-zoom {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-sep {
+  inline-size: 1px;
+  block-size: 1.25rem;
+  margin-inline: 0.25rem;
+  background: var(--edge);
+}
+
+/* On a phone the pill sits above the thumb rather than under it. */
+@media (max-width: 52rem) {
+  .app-shell {
+    grid-template-rows: var(--topbar-h) var(--toolbar-h) minmax(0, 1fr);
+    grid-template-areas:
+      'bar bar bar'
+      'tools tools tools'
+      'panel stage stage';
+  }
+
+  .pill {
+    inset-block-end: 0.75rem;
+    max-inline-size: calc(100vw - 1.5rem);
+    overflow-x: auto;
+  }
+}
+
+/* --- The selected object -------------------------------------------------- */
+
+.objbar {
+  border: 1px solid var(--edge);
+  border-radius: 0.75rem;
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+}
+
+.objbar-btn {
+  border-radius: 0.5rem;
+  color: var(--muted);
+}
+
+.objbar-btn:hover {
+  background: var(--paper);
+  color: var(--text);
+}
+
+.dark .objbar-btn:hover {
+  background: #332f2c;
+}
+
+.objbar select,
+.objbar input[type='number'] {
+  border-color: var(--edge);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.objbar input[type='color'] {
+  border-color: var(--edge);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.objbar-sep {
+  background: var(--edge);
+}
+
+/* --- The text selection popup --------------------------------------------- */
+
+.selpopup {
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 12px 32px rgb(0 0 0 / 14%);
+}
+
+.selpopup-row {
+  border-block-end-color: var(--edge);
+}
+
+.selpopup-btn {
+  border-radius: 0.5rem;
+  color: var(--muted);
+}
+
+.selpopup-btn:hover {
+  background: var(--paper);
+  color: var(--text);
+}
+
+.dark .selpopup-btn:hover {
+  background: #332f2c;
+}
+
+/* Adding a page is an action on the sequence, so it sits under the list of
+   pages rather than in a rail of unrelated squares. */
+.pages-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  inline-size: calc(100% - 1.5rem);
+  min-block-size: 2.5rem;
+  margin: 0 0.75rem 1rem;
+  border: 1px dashed var(--edge, #e7e2dc);
+  border-radius: 0.625rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.pages-add:hover {
+  border-style: solid;
+  border-color: var(--accent, #5b51e0);
+  color: var(--accent, #5b51e0);
+}
+
+/* Toasts clear the page controls.
+
+   Both sat bottom-centre, and the toast is above everything, so for the few
+   seconds a message was showing it silently ate every click on the page
+   number and the zoom. Raising it is enough; on the start screen, where
+   there is no pill, it simply sits a little higher. */
+#toast {
+  inset-block-end: 4.75rem;
+}

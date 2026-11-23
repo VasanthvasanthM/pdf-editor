@@ -287,6 +287,36 @@ Implementation notes worth keeping:
 - The panel rebuilds itself on `structureChanged`, since every thumbnail is of
   a page that may now be somewhere else, or gone.
 
+### Redesigned away from Acrobat (2026-11-23)
+
+The user looked at the finished Acrobat-shaped interface and said it looked
+like Adobe and Microsoft, and asked for something people would enjoy opening.
+Fair: §3 of this note is an acceptance list copied from screenshots of a
+professional tool, and following it faithfully produced a professional tool.
+
+What changed — chrome only; modes, gestures and the object layer are
+untouched:
+
+- **One horizontal toolbar with words on it.** Eleven buttons, each an icon
+  *and* a label, with a menu only where the variants are genuinely siblings
+  (markup, shapes, sign, ticks, comments). Everything rarer is under one
+  **More** button. The dark floating column of unlabelled symbols is gone.
+- **The catalogue column is gone.** It listed the same tools a second time and
+  cost a sixth of the window. The column now opens only when a tool needs the
+  room — the signature pad, the form, the page thumbnails — and closes after.
+- **The right rail is gone.** Page number and zoom live in a soft pill at the
+  foot of the document, where every reader people already use puts them. The
+  page commands moved onto the thumbnails, which is the only place the
+  document is visible as a sequence; "Add a blank page" sits under that list.
+- **Warm palette.** Paper rather than steel, one violet accent, rounder
+  corners, softer shadows, and the blue Acrobat band removed.
+
+**One real bug fell out of it:** the toast and the new pill both sat
+bottom-centre, and the toast is above everything, so for the seconds a
+message was showing it silently swallowed every click on the page and zoom
+controls. The toast is raised, and the suite now asserts the two do not
+overlap.
+
 ### Table cells (2026-11-22)
 
 A table can be typed into. Double-click a cell to edit it in place; **Tab**

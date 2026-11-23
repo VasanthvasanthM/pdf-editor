@@ -100,6 +100,24 @@ async function writePlainFixture(dir) {
   return file;
 }
 
+/** Open a panel from the More menu, the way a person would. */
+async function openFromMore(page, panel) {
+  await page.click('.tool[data-tool="more"]');
+  await page.waitForFunction(() => document.querySelector('.menu-item[data-more]') !== null, { timeout: 5000 });
+  await page.click(`.menu-item[data-more="${panel}"]`);
+  await page.waitForFunction(() => document.querySelector('.alltools')?.hidden === false, { timeout: 5000 });
+}
+
+/** The page panel, which is where the page commands live now. */
+async function openPagesPanel(page) {
+  const open = await page.evaluate(
+    async () => (await import('./assets/js/app.js')).state.ui.activePanel === 'pages',
+  );
+  if (open) return;
+  await page.click('[data-action="pages-panel"]');
+  await page.waitForFunction(() => document.querySelectorAll('.thumb').length > 0, { timeout: 10000 });
+}
+
 async function main() {
   const tmp = path.join(os.tmpdir(), 'pdf-editor-browser-test');
   await mkdir(tmp, { recursive: true });
@@ -191,7 +209,7 @@ async function main() {
 
   stage('reading and filling the form fields');
   // Switch to the fill tool and check the fields were read out of the file.
-  await page.click('[data-catalogue="fill-sign"]');
+  await openFromMore(page, 'form');
   await page.waitForFunction(() => document.querySelectorAll('#form-fields .field-row').length > 0, { timeout: 5000 });
   const fieldCount = await page.$$eval('#form-fields .field-row', (rows) => rows.length);
   is(fieldCount, 3, 'all three form fields are listed');
@@ -263,15 +281,17 @@ async function main() {
   );
   is(await page.$$eval('.page-shell', (s) => s.length), 2, 'both pages of the plain fixture are laid out');
 
-  await page.click('[data-catalogue="sign"]');
+  await page.evaluate(async () => {
+    const { state } = await import('./assets/js/app.js');
+    state.ui.host.panel('sign');
+  });
 
-  // Opening a tool's panel replaces the catalogue, so the way back has to
-  // appear with it — without that the column is a dead end.
+  // A panel has to actually appear, and bring a way to close it.
   await page.waitForFunction(
-    () => document.querySelector('[data-action="panel-back"]')?.hidden === false,
+    () => document.querySelector('.alltools')?.hidden === false,
     { timeout: 5000 },
   );
-  ok(true, 'opening a tool panel reveals the way back to the catalogue');
+  ok(await page.$('[data-action="close-panel"]'), 'an open panel can be closed again');
   ok(
     await page.$eval('#sig-canvas', (el) => el.closest('.alltools') !== null),
     'the signature panel is hosted inside the tool column',
@@ -504,26 +524,19 @@ async function main() {
   // -----------------------------------------------------------------------
   stage('refusing text the built-in fonts cannot draw');
   {
-    // A tool panel may still be covering the catalogue — whether it is
-    // depends on whether the reload check above ran — so step back only if
-    // the way back is actually showing.
-    const panelOpen = await page.$eval(
-      '[data-action="panel-back"]',
-      (el) => el.hidden === false,
-    );
-    if (panelOpen) await page.click('[data-action="panel-back"]');
-    await page.waitForFunction(
-      () => document.querySelector('[data-catalogue="add-text"]')?.offsetParent !== null,
-      { timeout: 5000 },
-    );
+    // Put the tool column away, whether or not anything opened it.
+    await page.evaluate(async () => {
+      const { state } = await import('./assets/js/app.js');
+      state.ui.closePanel();
+    });
 
     // Text is typed straight onto the page now, so the refusal has to happen
     // on the keystrokes that commit it rather than on a panel field.
-    await page.click('[data-catalogue="add-text"]');
+    await page.click('.tool[data-tool="type-text"]');
     is(
       await page.evaluate(async () => (await import('./assets/js/app.js')).state.ui.mode),
       'type-text',
-      'the catalogue selects the text tool',
+      'the toolbar selects the text tool',
     );
 
     // Scroll back to the top first. A rendered page is far taller than its
@@ -594,12 +607,19 @@ async function main() {
         return {
           model: state.session.pageCount,
           shells: document.querySelectorAll('.page-shell').length,
-          rail: document.querySelector('.rail-count')?.textContent?.trim(),
+          rail: document.querySelector('.pill-count')?.textContent?.trim(),
         };
       });
 
+    // Page commands live on the thumbnails now, one row per page.
     const railClick = async (action) => {
-      await page.click(`[data-action="${action}"]`);
+      await openPagesPanel(page);
+      const selector =
+        action === 'page-insert'
+          ? '[data-action="page-insert"]'
+          : `.thumb[data-index="0"] [data-action="${action}"]`;
+      await page.waitForFunction((sel) => document.querySelector(sel) !== null, { timeout: 10000 }, selector);
+      await page.click(selector);
       await page.waitForFunction(() => document.getElementById('busy')?.hidden !== false, { timeout: 20000 });
       await page.waitForFunction(
         async () => {
@@ -617,7 +637,7 @@ async function main() {
     const inserted = await pageState();
     is(inserted.model, start.model + 1, 'inserting adds a page to the document');
     is(inserted.shells, inserted.model, 'the renderer shows the inserted page');
-    is(inserted.rail, `/ ${inserted.model}`, 'the rail reports the new count');
+    is(inserted.rail, `/ ${inserted.model}`, 'the page pill reports the new count');
 
     await railClick('page-duplicate');
     const duplicated = await pageState();
@@ -663,6 +683,21 @@ async function main() {
       return bytes.length;
     });
     ok(written > 400, 'the document with its changed pages still saves');
+  }
+
+  // A message must not sit on top of the controls it is reporting about.
+  {
+    const clash = await page.evaluate(() => {
+      const toast = document.getElementById('toast');
+      const pill = document.querySelector('.pill');
+      if (!toast || !pill) return 'missing';
+      toast.hidden = false;
+      const t = toast.getBoundingClientRect();
+      const p = pill.getBoundingClientRect();
+      toast.hidden = true;
+      return !(t.bottom < p.top || t.top > p.bottom || t.right < p.left || t.left > p.right);
+    });
+    is(clash, false, 'a toast does not cover the page and zoom controls');
   }
 
   stage('reordering pages in the page panel');
@@ -724,18 +759,20 @@ async function main() {
   // -----------------------------------------------------------------------
   stage('typing into a table');
   {
-    // Step back out of the page panel so the catalogue is reachable again.
-    const panelOpen = await page.$eval('[data-action="panel-back"]', (el) => el.hidden === false);
-    if (panelOpen) await page.click('[data-action="panel-back"]');
+    // Put the page panel away so the document has the width again.
+    await page.evaluate(async () => {
+      const { state } = await import('./assets/js/app.js');
+      state.ui.closePanel();
+    });
     await page.waitForFunction(
-      () => document.querySelector('[data-catalogue="table"]')?.offsetParent !== null,
+      () => document.querySelector('.tool[data-tool="table"]')?.offsetParent !== null,
       { timeout: 5000 },
     );
-    await page.click('[data-catalogue="table"]');
+    await page.click('.tool[data-tool="table"]');
     is(
       await page.evaluate(async () => (await import('./assets/js/app.js')).state.ui.mode),
       'table',
-      'the catalogue selects the table tool',
+      'the toolbar selects the table tool',
     );
 
     await page.evaluate(() => {
@@ -935,21 +972,13 @@ async function main() {
 
     // Combine and compress are engines the editor already had but never
     // offered; the catalogue is where they are reachable from.
-    // The tab toggles, so clicking it blindly is as likely to close the column
-    // as open it. Ask for the catalogue instead.
-    await page.evaluate(async () => {
-      const { state } = await import('./assets/js/app.js');
-      state.ui.closePanel();
-      state.ui.togglePanel(true);
-    });
-    await page.waitForFunction(
-      () => document.querySelector('[data-catalogue="combine"]')?.offsetParent !== null,
-      { timeout: 5000 },
-    );
-    ok(await page.$('[data-catalogue="combine"]'), 'combine files is offered');
-    ok(await page.$('[data-catalogue="compress"]'), 'compress is offered');
+    await page.click('.tool[data-tool="more"]');
+    await page.waitForFunction(() => document.querySelector('.menu-item[data-more]') !== null, { timeout: 5000 });
+    const more = await page.$$eval('.menu-item[data-more]', (n) => n.map((e) => e.dataset.more));
+    ok(more.includes('combine'), 'combine files is offered under More');
+    ok(more.includes('compress'), 'compress is offered under More');
 
-    await page.click('[data-catalogue="compress"]');
+    await page.click('.menu-item[data-more="compress"]');
     await page.waitForFunction(() => document.getElementById('busy')?.hidden !== false, { timeout: 60000 });
     // A raw dictionary key is one unspaced token with a dot in it; a real
     // sentence has spaces. That is the thing worth catching here.

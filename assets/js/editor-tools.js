@@ -302,6 +302,86 @@ export const MODES = {
   },
 };
 
+/**
+ * The toolbar people actually see.
+ *
+ * ## Why this exists alongside GROUPS
+ *
+ * `GROUPS` describes the tools the way a professional tool does: seven dense
+ * icon-only clusters, each hiding its variants behind a flyout. That is how
+ * Acrobat does it and it is why Acrobat is a thing people are trained on
+ * rather than a thing they enjoy.
+ *
+ * This is the same tools arranged for someone who opened a PDF to do one
+ * small job. The rules it follows:
+ *
+ *  - **Every button is a word and a picture.** An icon alone is a guess.
+ *  - **Ten or eleven choices, not thirty.** What is left lives under More,
+ *    which is a promise that the common things are on top rather than a
+ *    dumping ground.
+ *  - **A menu only where the variants are genuinely siblings** — the four
+ *    ways to mark up a line, the eight shapes. Never a menu to reach the
+ *    single most likely thing.
+ */
+export const TOOLBAR = [
+  { mode: 'select', icon: 'cursor', label: ['tool.select', 'Select'] },
+  { mode: 'type-text', icon: 'typeText', label: ['bar.text', 'Text'] },
+  {
+    menu: 'markup',
+    icon: 'highlight',
+    label: ['bar.highlight', 'Highlight'],
+    items: ['highlight', 'underline', 'strike'],
+  },
+  { mode: 'draw', icon: 'draw', label: ['tool.draw', 'Draw'] },
+  {
+    menu: 'shapes',
+    icon: 'rectangle',
+    label: ['bar.shapes', 'Shapes'],
+    items: ['rectangle', 'ellipse', 'line', 'arrow', 'polygon', 'cloud', 'polyline', 'callout'],
+  },
+  {
+    menu: 'sign',
+    icon: 'signature',
+    label: ['bar.sign', 'Sign'],
+    items: ['signature', 'initials'],
+  },
+  {
+    menu: 'marks',
+    icon: 'checkmark',
+    label: ['bar.marks', 'Tick'],
+    items: ['checkmark', 'crossmark', 'dot', 'circle-around', 'cross-out'],
+  },
+  { mode: 'image', icon: 'image', label: ['bar.image', 'Image'] },
+  { mode: 'table', icon: 'table', label: ['bar.table', 'Table'] },
+  {
+    menu: 'comment',
+    icon: 'comment',
+    label: ['bar.comment', 'Comment'],
+    items: ['note', 'text-comment', 'insert-text', 'replace-text'],
+  },
+  { mode: 'erase', icon: 'eraser', label: ['bar.erase', 'Erase'] },
+];
+
+/**
+ * Everything else, behind one More button.
+ *
+ * Rows that open a panel or run a command sit here too, so there is one place
+ * to look for "the thing I only do occasionally" rather than two.
+ */
+export const MORE_MENU = [
+  { panel: 'pages', icon: 'pages', label: ['cat.organize', 'Organise pages'] },
+  { panel: 'edit', icon: 'edit', label: ['cat.editText', 'Edit existing text'] },
+  { panel: 'form', icon: 'form', label: ['cat.fillSign', 'Fill a form'] },
+  { separator: true },
+  { mode: 'whiteout', icon: 'whiteout', label: ['tool.whiteout', 'White out'] },
+  { mode: 'stamp', icon: 'stamp', label: ['tool.stamp', 'Stamp'] },
+  { mode: 'snapshot', icon: 'snapshot', label: ['tool.snapshot', 'Snapshot'] },
+  { mode: 'pan', icon: 'pan', label: ['tool.pan', 'Move the page'] },
+  { separator: true },
+  { action: 'combine', icon: 'combine', label: ['cat.combine', 'Combine files'] },
+  { action: 'compress', icon: 'compress', label: ['cat.compress', 'Make it smaller'] },
+];
+
 /** Strip groups, in the order they appear, each with its flyout. */
 export const GROUPS = [
   {
