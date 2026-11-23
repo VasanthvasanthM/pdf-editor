@@ -178,6 +178,48 @@ async function main() {
   is(await page.$eval('#pages', (el) => el.dataset.tool), 'edit', 'the default tool is applied by app.js');
 
   // -----------------------------------------------------------------------
+  // Starting from nothing
+  //
+  // The tool is not only an editor: a blank page has to be one click, and
+  // what it produces has to be an ordinary PDF the rest of this file can
+  // open, edit and save.
+  // -----------------------------------------------------------------------
+  stage('starting a blank document');
+  await page.click('#btn-blank');
+  await page.waitForFunction(() => document.querySelector('.page-shell[data-rendered="true"]'), { timeout: 20000 });
+  const blank = await page.evaluate(async () => {
+    const { state } = await import('./assets/js/app.js');
+    const geometry = state.session.geometryFor(0);
+    return {
+      pages: state.session.pageCount,
+      width: Math.round(geometry.width),
+      height: Math.round(geometry.height),
+    };
+  });
+  is(blank.pages, 1, 'a blank document has one page');
+  is(blank.width, 595, 'it is A4 wide');
+  is(blank.height, 842, 'and A4 tall');
+
+  const blankSaved = await page.evaluate(async () => {
+    const { state } = await import('./assets/js/app.js');
+    const geometry = state.session.geometryFor(0);
+    state.session.place({
+      kind: 'text', pageIndex: 0, x: 60, y: geometry.height - 80,
+      width: 300, height: 20, text: 'Written from nothing', size: 14,
+    });
+    const { bytes } = await state.session.save({ flatten: false });
+    return { bytes: bytes.length, hasText: new TextDecoder('latin1').decode(bytes).includes('Written from nothing') };
+  });
+  ok(blankSaved.hasText, 'a blank page can be written on and saved');
+  await page.evaluate(async () => {
+    const { state } = await import('./assets/js/app.js');
+    const { work } = await import('./assets/js/store.js');
+    await work.discard();
+    state.ui.host.close();
+  });
+  await page.waitForFunction(() => document.getElementById('workspace').hidden, { timeout: 10000 });
+
+  // -----------------------------------------------------------------------
   // Opening a form, filling it, and saving
   // -----------------------------------------------------------------------
   stage('opening a fillable form');
@@ -229,9 +271,24 @@ async function main() {
   await page.click('[data-action="save"]');
   await page.waitForFunction(() => document.getElementById('summary-dialog')?.open === true, { timeout: 20000 });
 
-  const summary = await page.$$eval('#summary-list dd', (nodes) => nodes.map((n) => n.textContent));
-  ok(summary.length >= 5, 'the summary lists what changed');
-  ok(summary.some((v) => v === '3'), 'the summary reports three fields filled');
+  // The dialog answers one question first — is it ready — and then says what
+  // changed in sentences rather than as a table of measurements.
+  const done = await page.evaluate(() => ({
+    name: document.getElementById('summary-name')?.textContent ?? '',
+    size: document.getElementById('summary-size')?.textContent ?? '',
+    lines: [...document.querySelectorAll('#summary-list li')].map((n) => n.textContent),
+  }));
+  ok(done.name.endsWith('.pdf'), `the finished file is named (${done.name})`);
+  ok(/\d/.test(done.size), `and measured (${done.size})`);
+  ok(done.lines.length > 0, 'the dialog says what changed');
+  ok(
+    done.lines.some((line) => line.includes('3') && /field/i.test(line)),
+    `three filled fields are reported (${done.lines.join(' | ')})`,
+  );
+  ok(
+    !done.lines.some((line) => /: 0|^0 /.test(line)),
+    'nothing is listed at zero',
+  );
   is(await page.$eval('#summary-warnings', (el) => el.hidden), true, 'no warnings for a clean fill');
 
   // Capture the produced bytes and verify them with pdf-lib, which is the only

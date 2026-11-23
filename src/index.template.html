@@ -156,10 +156,32 @@
             </svg>
             <p class="mt-3 text-sm font-medium" data-i18n="drop.title">{{t.drop.title}}</p>
             <p class="hint mt-1" data-i18n="drop.hint">{{t.drop.hint}}</p>
-            <label class="btn-primary mt-4 cursor-pointer">
-              <span data-i18n="drop.choose">{{t.drop.choose}}</span>
-              <input id="file-input" type="file" accept="application/pdf,.pdf" class="sr-only" />
-            </label>
+            <div class="mt-4 flex flex-wrap items-center justify-center gap-2">
+              <label class="btn-primary cursor-pointer">
+                <span data-i18n="drop.choose">{{t.drop.choose}}</span>
+                <input id="file-input" type="file" accept="application/pdf,.pdf" class="sr-only" />
+              </label>
+
+              <!--
+                Starting from nothing is the other half of the job: this is a
+                PDF tool, not only a PDF *editor*, and a blank page is one
+                click rather than "find a PDF to vandalise first".
+              -->
+              <button id="btn-blank" type="button" class="btn-secondary">
+                <span data-i18n="drop.blank">{{t.drop.blank}}</span>
+              </button>
+
+              <label class="sr-only" for="blank-size" data-i18n="drop.blankSize">{{t.drop.blankSize}}</label>
+              <select id="blank-size" class="select w-auto py-2 text-sm">
+                <option value="a4">A4</option>
+                <option value="a4-landscape">A4 &#8212; landscape</option>
+                <option value="letter">Letter</option>
+                <option value="letter-landscape">Letter &#8212; landscape</option>
+                <option value="legal">Legal</option>
+                <option value="a3">A3</option>
+                <option value="a5">A5</option>
+              </select>
+            </div>
           </div>
         </div>
 
@@ -238,6 +260,7 @@
                   <p id="edit-warning" hidden class="hint mt-1 text-amber-700 dark:text-amber-400"></p>
                   <div class="mt-2 flex flex-wrap gap-2">
                     <button id="edit-apply" type="button" class="btn-primary flex-1" data-i18n="edit.apply">{{t.edit.apply}}</button>
+                    <button id="edit-delete" type="button" class="btn-secondary" data-i18n="edit.delete">{{t.edit.delete}}</button>
                     <button id="edit-revert" type="button" class="btn-secondary" data-i18n="edit.revert">{{t.edit.revert}}</button>
                     <button id="edit-cancel" type="button" class="btn-ghost" data-i18n="action.back">{{t.action.back}}</button>
                   </div>
@@ -506,20 +529,34 @@
     </main>
 
     <!-- What changed, shown before the file is handed over -->
-    <dialog id="summary-dialog" class="card w-[min(92vw,30rem)] p-0 backdrop:bg-ink-950/50">
-      <div class="card-pad">
-        <h2 class="text-base font-semibold" data-i18n="summary.heading">{{t.summary.heading}}</h2>
-        <p class="hint mt-1" data-i18n="summary.intro">{{t.summary.intro}}</p>
+    <!--
+      The finish line, not a report.
 
-        <dl id="summary-list" class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 border-t border-ink-200 pt-3 dark:border-ink-800"></dl>
+      This used to be a two-column definition list of seven measurements under
+      the heading "What changed" — accurate, and the shape of a log file. The
+      only question at this moment is "is my file ready", so that is the
+      heading, the size is the one number on show, and what changed is a short
+      readable list underneath for anyone who wants it.
+    -->
+    <dialog id="summary-dialog" class="done-dialog">
+      <div class="done-head">
+        <span class="done-tick" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 13l5 5L20 6" />
+          </svg>
+        </span>
+        <h2 class="done-title" data-i18n="summary.heading">{{t.summary.heading}}</h2>
+        <p class="done-sub"><span id="summary-name"></span><span id="summary-size" class="done-size"></span></p>
+      </div>
 
-        <ul id="summary-warnings" hidden class="mt-3 list-disc space-y-1 rounded-xl border border-amber-300 bg-amber-50 p-3 ps-7 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-500/10 dark:text-amber-200" role="list"></ul>
+      <ul id="summary-list" class="done-list" role="list"></ul>
 
-        <div class="mt-4 flex flex-wrap gap-2">
-          <button id="btn-download" type="button" class="btn-primary flex-1" data-track="download" data-i18n="action.download">{{t.action.download}}</button>
-          <button id="btn-print" type="button" class="btn-secondary" data-i18n="action.print">{{t.action.print}}</button>
-          <button id="summary-close" type="button" class="btn-ghost" data-i18n="action.back">{{t.action.back}}</button>
-        </div>
+      <ul id="summary-warnings" hidden class="done-warnings" role="list"></ul>
+
+      <div class="done-actions">
+        <button id="btn-download" type="button" class="btn-primary done-primary" data-track="download" data-i18n="action.download">{{t.action.download}}</button>
+        <button id="btn-print" type="button" class="btn-secondary" data-i18n="action.print">{{t.action.print}}</button>
+        <button id="summary-close" type="button" class="btn-ghost" data-i18n="action.back">{{t.action.back}}</button>
       </div>
     </dialog>
 

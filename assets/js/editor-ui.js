@@ -559,10 +559,11 @@ export class EditorUI {
           type: 'button',
           class: 'menu-item',
           role: 'menuitem',
-          dataset: { more: row.mode ?? row.panel ?? row.action },
+          dataset: { more: row.mode ?? row.panel ?? row.action ?? row.command },
           onclick: () => {
             this.closeFlyout();
-            if (row.mode) this.setMode(row.mode);
+            if (row.command) this.host.pageCommand?.(row.command, this.currentPage());
+            else if (row.mode) this.setMode(row.mode);
             else if (row.panel === 'pages') this.showPagesPanel();
             else if (row.panel) this.host.panel?.(row.panel);
             else if (row.action) this.host.action?.(row.action);
@@ -655,8 +656,7 @@ export class EditorUI {
     this.showFlyout(items, anchor);
   }
 
-  openStampPalette(onPick) {
-    const anchor = this.nodes.toolButtons.get('shapes') ?? this.nodes.more;
+  openStampPalette(onPick, anchor = this.nodes.more) {
     const items = STAMPS.map((stamp) =>
       el(
         'button',
@@ -731,7 +731,9 @@ export class EditorUI {
       this.pendingStamp = stamp;
     }
 
-    if (spec.picksFile) {
+    // A snapshot arms the image tool itself, so only ask for a file when
+    // there is nothing waiting to be placed.
+    if (spec.picksFile && !this.pendingImage) {
       const picked = await this.host.pickImage?.();
       if (!picked) return;
       this.pendingImage = picked;
@@ -779,6 +781,7 @@ export class EditorUI {
     for (const page of this.viewer?.pages ?? []) {
       page.overlay.dataset.drawing = String(drawing);
       page.wrapper.dataset.drawing = String(drawing);
+      page.overlay.dataset.pan = String(spec.gesture === 'pan');
     }
 
     if (spec.gesture !== 'select') this.select(null);
@@ -1790,10 +1793,19 @@ export class EditorUI {
       canvas.height,
     );
 
-    canvas.toBlob((blob) => {
-      if (blob) this.host.snapshotTaken?.(blob, canvas);
+    // Hand it straight to the image tool and say so.
+    //
+    // It used to capture the region, put it in a variable and toast "copied",
+    // which from the outside is indistinguishable from the tool doing
+    // nothing at all. Now the next drag places what was just captured.
+    canvas.toBlob(async (blob) => {
+      if (!blob) return;
+      await this.host.snapshotTaken?.(blob, canvas);
+      await this.setMode('image');
+      this.host.toast?.(
+        labelFor(['snapshot.taken', 'Snapshot taken — now drag on the page to place it.'], this.t),
+      );
     });
-    this.host.toast?.(labelFor(['snapshot.taken', 'Snapshot copied.'], this.t));
   }
 
   // =========================================================================

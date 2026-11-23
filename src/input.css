@@ -2320,3 +2320,150 @@
 #toast {
   inset-block-end: 4.75rem;
 }
+
+/* Dragging to scroll needs to look draggable, or it reads as a dead tool. */
+.page-overlay[data-pan='true'],
+.page-overlay[data-pan='true'] ~ * {
+  cursor: grab;
+}
+
+.page-overlay[data-pan='true']:active {
+  cursor: grabbing;
+}
+
+/* ---------------------------------------------------------------------------
+   The finished-file dialog.
+
+   One question is being answered — is my file ready — so there is one green
+   tick, one file name, one size, and a short list of what changed for anyone
+   who wants it. The seven-row measurement table it replaced was accurate and
+   read like a log.
+   --------------------------------------------------------------------------- */
+
+.done-dialog {
+  inline-size: min(92vw, 27rem);
+  padding: 1.5rem 1.5rem 1.25rem;
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--surface, #fff);
+  color: var(--text, #2c2a27);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 22%);
+}
+
+.dark .done-dialog {
+  background: #262422;
+  color: #f0ece7;
+}
+
+.done-dialog::backdrop {
+  background: rgb(28 26 24 / 45%);
+  backdrop-filter: blur(2px);
+}
+
+.done-head {
+  text-align: center;
+}
+
+.done-tick {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  margin-inline: auto;
+  border-radius: 999px;
+  background: #e8f6ed;
+  color: #1f7a3d;
+}
+
+.dark .done-tick {
+  background: #16331f;
+  color: #6ddc97;
+}
+
+.done-tick svg {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.done-title {
+  margin-block: 0.75rem 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.done-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.875rem;
+  word-break: break-all;
+}
+
+.done-size {
+  color: var(--muted, #6f6a63);
+  font-variant-numeric: tabular-nums;
+}
+
+.done-list {
+  margin-block: 1.125rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.75rem;
+  background: var(--paper, #f6f4f1);
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.dark .done-list {
+  background: #1f1d1c;
+}
+
+.done-list:empty {
+  display: none;
+}
+
+.done-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding-block: 0.2rem;
+}
+
+.done-list li::before {
+  content: '';
+  flex: none;
+  inline-size: 0.35rem;
+  block-size: 0.35rem;
+  margin-block-start: 0.45rem;
+  border-radius: 999px;
+  background: var(--accent, #5b51e0);
+}
+
+.done-warnings {
+  margin-block-end: 1rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid #f0c674;
+  border-radius: 0.75rem;
+  background: #fdf6e7;
+  color: #70501a;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.dark .done-warnings {
+  border-color: #6b5420;
+  background: #2a2316;
+  color: #f0d79b;
+}
+
+.done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.done-primary {
+  flex: 1 1 10rem;
+}

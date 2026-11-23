@@ -563,6 +563,32 @@ export class EditSession {
     return { bytes: rewriter.write(), pages };
   }
 
+  /**
+   * The document as it should currently *look*, for the renderer.
+   *
+   * Structure and the document's own retyped text, but not the overlays —
+   * placements are drawn over the page by the interface, and writing them in
+   * here would show every mark twice.
+   *
+   * This exists because a text edit changes bytes the renderer has already
+   * parsed. Without it the page kept showing the original wording and the
+   * change only appeared in the downloaded file, which reads as the edit
+   * having silently failed.
+   */
+  async previewBytes() {
+    if (!this.pageOps.length && this.textEditCount === 0) return this.original;
+
+    const doc = await PdfDocument.load(this.original);
+    const rewriter = new DocumentRewriter(doc);
+    await rewriter.copyAll();
+    this.applyPageOps(rewriter);
+
+    for (const [pageIndex, edits] of Object.entries(this.textEdits)) {
+      await this.#applyTextEdits(rewriter, Number(pageIndex), edits);
+    }
+    return rewriter.write();
+  }
+
   /** The current structure as bytes, for reopening the viewer. */
   async structureBytes() {
     if (!this.pageOps.length) return this.original;

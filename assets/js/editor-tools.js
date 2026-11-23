@@ -369,6 +369,9 @@ export const TOOLBAR = [
  * to look for "the thing I only do occasionally" rather than two.
  */
 export const MORE_MENU = [
+  { command: 'rotate', icon: 'rotate', label: ['more.rotate', 'Rotate this page'] },
+  { command: 'delete', icon: 'deletePage', label: ['more.deletePage', 'Delete this page'] },
+  { separator: true },
   { panel: 'pages', icon: 'pages', label: ['cat.organize', 'Organise pages'] },
   { panel: 'edit', icon: 'edit', label: ['cat.editText', 'Edit existing text'] },
   { panel: 'form', icon: 'form', label: ['cat.fillSign', 'Fill a form'] },
@@ -376,10 +379,10 @@ export const MORE_MENU = [
   { mode: 'whiteout', icon: 'whiteout', label: ['tool.whiteout', 'White out'] },
   { mode: 'stamp', icon: 'stamp', label: ['tool.stamp', 'Stamp'] },
   { mode: 'snapshot', icon: 'snapshot', label: ['tool.snapshot', 'Snapshot'] },
-  { mode: 'pan', icon: 'pan', label: ['tool.pan', 'Move the page'] },
+  { mode: 'pan', icon: 'pan', label: ['tool.pan', 'Drag to scroll'] },
   { separator: true },
-  { action: 'combine', icon: 'combine', label: ['cat.combine', 'Combine files'] },
-  { action: 'compress', icon: 'compress', label: ['cat.compress', 'Make it smaller'] },
+  { action: 'combine', icon: 'combine', label: ['cat.combine', 'Merge PDFs'] },
+  { action: 'compress', icon: 'compress', label: ['cat.compress', 'Compress'] },
 ];
 
 /** Strip groups, in the order they appear, each with its flyout. */

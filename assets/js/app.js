@@ -27,6 +27,7 @@ import { pdfRectToCanvas } from './pdf-geometry.js';
 import { EditorUI } from './editor-ui.js';
 import { mergePdfs } from './pdf-merge.js';
 import { compressPdf } from './pdf-compress.js';
+import { blankDocument } from './pdf-create.js';
 import {
   SignaturePad,
   SCRIPT_FACES,
@@ -132,13 +133,17 @@ function buildEditorUI() {
         return picked;
       },
 
-      snapshotTaken: (blob) => {
-        // A snapshot is a picture of the page, so it becomes the pending image
-        // and the next drag places it — which is what makes it useful rather
-        // than a file that lands in Downloads and is never seen again.
-        blobToBitmap(blob).then((bitmap) => {
-          if (bitmap) state.ui.pendingImage = { bitmap, aspect: bitmap.width / bitmap.height };
-        });
+      /**
+       * A snapshot becomes the image waiting to be placed.
+       *
+       * Awaited rather than fired and forgotten: the shell switches to the
+       * image tool the moment this returns, and that tool asks for a file
+       * when nothing is armed — so returning early meant a file dialog
+       * instead of the snapshot that had just been taken.
+       */
+      snapshotTaken: async (blob) => {
+        const bitmap = await blobToBitmap(blob);
+        if (bitmap) state.ui.pendingImage = { bitmap, aspect: bitmap.width / bitmap.height };
       },
 
       pageCommand: (command, index, options) => runPageCommand(command, index, options),
@@ -258,6 +263,67 @@ function pickPdfFiles() {
     input.addEventListener('change', () => resolve([...(input.files ?? [])]), { once: true });
     input.click();
   });
+}
+
+/**
+ * Re-render the page from the document as it now reads.
+ *
+ * A retyped line changes bytes pdf.js has already parsed, so the canvas went
+ * on showing the original wording and the change only appeared once the file
+ * was downloaded — which looks exactly like the edit not working. Reopening
+ * the renderer on the edited bytes is the only way to show it, the same way a
+ * page command has to.
+ *
+ * The session keeps reading its lines from the *original* document, so the
+ * line ids the edits are keyed by stay valid however many times this runs.
+ */
+async function refreshPreview() {
+  const session = state.session;
+  if (!session || !state.viewer) return;
+
+  const bytes = await session.previewBytes();
+  const scroll = $('viewer-scroll')?.scrollTop ?? 0;
+
+  await state.viewer.open(bytes);
+  await relayout({ fit: state.fitMode });
+  state.ui?.structureChanged(state.viewer);
+  refreshTextLayers();
+
+  // Put the reader back where they were rather than at the top of page one.
+  const scroller = $('viewer-scroll');
+  if (scroller) scroller.scrollTop = scroll;
+}
+
+/**
+ * Begin a document that does not exist yet.
+ *
+ * The editor was only ever a way to change a PDF somebody sent you. A blank
+ * page makes it a way to produce one: a note, a sign, an invoice built from
+ * the table tool. Everything downstream — placing text, pages, saving — is
+ * the same code, because what it opens is an ordinary PDF.
+ */
+async function startBlankDocument() {
+  if (state.busy) return;
+  const choice = String($('blank-size')?.value ?? 'a4');
+  const landscape = choice.endsWith('-landscape');
+  const size = landscape ? choice.replace('-landscape', '') : choice;
+
+  setBusy(true, t('busy.opening'));
+  try {
+    const bytes = blankDocument({ size, landscape });
+    await openBytes(bytes, t('blank.name'));
+    await work.save({
+      bytes,
+      name: state.fileName,
+      pageCount: state.session.pageCount,
+      snapshot: state.session.snapshot(),
+    });
+    toast(t('blank.started'));
+  } catch (err) {
+    reportOpenFailure(err);
+  } finally {
+    setBusy(false);
+  }
 }
 
 /**
@@ -1249,7 +1315,7 @@ function applyLineEdit() {
   try {
     const plan = session.editText(active.pageIndex, active.line, input.value);
     state.textLines.delete(active.pageIndex);
-    refreshTextLayers();
+    refreshPreview();
     updateSaveState();
     updateEditStatus();
     scheduleAutosave();
@@ -1275,7 +1341,7 @@ function revertLineEdit() {
 
   session.revertText(active.pageIndex, active.line.id);
   state.textLines.delete(active.pageIndex);
-  refreshTextLayers();
+  refreshPreview();
   updateSaveState();
   updateEditStatus();
   scheduleAutosave();
@@ -1362,27 +1428,38 @@ function showSummary(summary) {
   const dialog = $('summary-dialog');
   if (!dialog) return;
 
+  // The file, named and measured, as the one fact anyone wants here.
+  const name = $('summary-name');
+  if (name) name.textContent = outputName(state.fileName);
+  const size = $('summary-size');
+  if (size) {
+    const delta = summary.bytesAfter - summary.bytesBefore;
+    size.textContent = `${formatBytes(summary.bytesAfter)}${
+      delta === 0 ? '' : ` (${delta > 0 ? '+' : '−'}${formatBytes(Math.abs(delta))})`
+    }`;
+  }
+
+  // Then what changed, as lines someone would actually read. Nothing is
+  // listed at zero: "Fields filled: 0" is a row that costs attention to
+  // learn nothing.
   const list = $('summary-list');
   list.replaceChildren();
 
-  const rows = [
-    [t('summary.pages'), summary.pagesTouched.length ? summary.pagesTouched.map((p) => p + 1).join(', ') : t('summary.none')],
-    [t('summary.fields'), formatNumber(summary.fieldsFilled)],
-    [t('summary.placements'), formatNumber(summary.placements)],
-  ];
-  if (summary.textEdits) rows.push([t('summary.textEdits'), formatNumber(summary.textEdits)]);
-  if (summary.flattened) rows.push([t('summary.flattened'), formatNumber(summary.flattened)]);
-  rows.push([t('summary.metadata'), summary.metadataRemoved ? t('summary.removed') : t('summary.kept')]);
-  rows.push([t('summary.size'), `${formatBytes(summary.bytesBefore)} → ${formatBytes(summary.bytesAfter)}`]);
+  const rows = [];
+  if (summary.pagesTouched.length) {
+    rows.push(t('summary.linePages', { pages: summary.pagesTouched.map((p) => p + 1).join(', ') }));
+  }
+  if (summary.placements) rows.push(t('summary.lineMarks', { count: summary.placements }));
+  if (summary.fieldsFilled) rows.push(t('summary.lineFields', { count: summary.fieldsFilled }));
+  if (summary.textEdits) rows.push(t('summary.lineText', { count: summary.textEdits }));
+  if (summary.flattened) rows.push(t('summary.lineLocked', { count: summary.flattened }));
+  if (summary.metadataRemoved) rows.push(t('summary.lineMetadata'));
+  if (!rows.length) rows.push(t('summary.lineNothing'));
 
-  for (const [label, value] of rows) {
-    const dt = document.createElement('dt');
-    dt.className = 'stat-label';
-    dt.textContent = label;
-    const dd = document.createElement('dd');
-    dd.className = 'text-sm font-medium';
-    dd.textContent = value;
-    list.append(dt, dd);
+  for (const line of rows) {
+    const li = document.createElement('li');
+    li.textContent = line;
+    list.append(li);
   }
 
   const warnings = $('summary-warnings');
@@ -1685,11 +1762,22 @@ function initToolbar() {
   });
   $('text-color')?.addEventListener('input', (event) => store.set({ color: event.target.value }));
 
+  $('btn-blank')?.addEventListener('click', startBlankDocument);
+
   $('reflow-dismiss')?.addEventListener('click', () => {
     $('reflow-note').hidden = true;
   });
 
   $('edit-apply')?.addEventListener('click', applyLineEdit);
+  $('edit-delete')?.addEventListener('click', () => {
+    const input = $('edit-value');
+    if (!input) return;
+    // Deleting a line is retyping it as nothing: the words come out of the
+    // content stream rather than being covered over, so they are not still
+    // in the file for anyone who looks.
+    input.value = '';
+    applyLineEdit();
+  });
   $('edit-revert')?.addEventListener('click', revertLineEdit);
   $('edit-cancel')?.addEventListener('click', closeLineEditor);
   $('edit-value')?.addEventListener('keydown', (event) => {
