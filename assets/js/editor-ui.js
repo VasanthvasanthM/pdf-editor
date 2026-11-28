@@ -328,8 +328,8 @@ export class EditorUI {
         class: 'bar-btn',
         hidden: true,
         'data-action': 'panel-back',
-        title: labelFor(['action.closePanel', 'Close'], t),
-        'aria-label': labelFor(['action.closePanel', 'Close'], t),
+        title: labelFor(['action.closePanel', 'Close panel'], t),
+        'aria-label': labelFor(['action.closePanel', 'Close panel'], t),
         onclick: () => this.closePanel(),
       },
       [icon('chevronUp', { size: 18 })],
@@ -647,7 +647,7 @@ export class EditorUI {
         [
           el('span', {
             class: 'flyout-label',
-            text: labelFor(['tool.weightValue', `${weight} pt`], this.t),
+            text: labelFor(['tool.weightValue', `${weight} pt`], this.t, { weight }),
           }),
           el('span', { class: 'flyout-check' }, [icon('check', { size: 14 })]),
         ],
@@ -786,6 +786,10 @@ export class EditorUI {
 
     if (spec.gesture !== 'select') this.select(null);
     this.hideSelectionPopup();
+
+    // The document's own words are only live under the arrow, so the layer
+    // that carries them is the one thing a mode change has to rebuild.
+    this.host.modeChanged?.(mode);
   }
 
   // =========================================================================
@@ -2313,6 +2317,173 @@ export class EditorUI {
   // The popup over selected document text
   // -------------------------------------------------------------------------
 
+  // -------------------------------------------------------------------------
+  // Editing the document's own words, on the page
+  // -------------------------------------------------------------------------
+
+  /**
+   * Retype a line of the document where it sits.
+   *
+   * This was the last thing still done in a side panel: click a line, find a
+   * textarea somewhere else, type, press Apply, and watch the page not
+   * change. Everything else in this editor is direct, and the one operation
+   * people most expect to be direct was not.
+   *
+   * The line is covered with a box the colour of the paper around it and the
+   * words are retyped into that box, in the face and size the file uses. The
+   * cover is necessary: the original glyphs are painted into the page canvas
+   * and cannot be hidden, so editing on top of them without it shows both at
+   * once. Paper and ink colours are sampled from the canvas rather than
+   * assumed white-on-black, which is what makes this work on a coloured page.
+   */
+  async beginLineEdit(pageIndex, line) {
+    if (!line) return;
+
+    // A line this release cannot re-encode is refused here, with the reason,
+    // rather than opening a box that cannot be committed.
+    if (!line.editable) {
+      this.host.explainLine?.(line);
+      return;
+    }
+
+    const overlay = this.viewer?.overlayFor(pageIndex);
+    const geometry = this.session?.geometryFor(pageIndex);
+    if (!overlay || !geometry) return;
+
+    this.commitOpenEditor();
+    this.hideSelectionPopup();
+
+    const scale = this.host.scale?.() ?? 1;
+    const box = pdfRectToCanvas(geometry, scale, line.rect);
+    const colours = this.sampleColours(pageIndex, box);
+    const current = this.session.textEdits?.[pageIndex]?.[line.id] ?? line.text;
+
+    const field = el('div', {
+      class: 'line-edit',
+      text: current,
+      contenteditable: 'plaintext-only',
+      spellcheck: 'false',
+      // Deliberately not `data-line-id`: the text layer clears everything
+      // carrying that attribute whenever a page re-renders, which deleted
+      // this box mid-sentence and committed the two letters typed so far.
+      dataset: { editingLine: line.id },
+    });
+
+    // A little wider than the line: retyped words are usually longer, and a
+    // box that stops at the last glyph looks like it has run out of room.
+    Object.assign(field.style, {
+      left: `${box.x - 2}px`,
+      top: `${box.y - 1}px`,
+      minWidth: `${Math.max(24, box.width + 6)}px`,
+      minHeight: `${box.height + 2}px`,
+      background: colours.paper,
+      color: colours.ink,
+      fontFamily: faceStack(line.font?.face),
+      fontSize: `${Math.max(6, (line.size ?? 11) * scale * 0.94)}px`,
+      fontWeight: /bold/i.test(line.font?.face ?? '') ? '700' : '400',
+      fontStyle: /italic|oblique/i.test(line.font?.face ?? '') ? 'italic' : 'normal',
+    });
+
+    // Hide the clickable strip for this line so it cannot be re-opened from
+    // underneath the box that is already open on it.
+    const strip = overlay.querySelector(`[data-line-id="${line.id}"]`);
+    if (strip) strip.hidden = true;
+
+    overlay.append(field);
+    field.focus({ preventScroll: true });
+
+    const range = document.createRange();
+    range.selectNodeContents(field);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+
+    let cancelled = false;
+
+    const finish = async () => {
+      field.removeEventListener('blur', finish);
+      field.removeEventListener('keydown', onKey);
+      const text = field.textContent ?? '';
+      field.remove();
+      if (strip) strip.hidden = false;
+
+      if (cancelled || text === current) return;
+      await this.host.commitLine?.(pageIndex, line, text);
+    };
+
+    const onKey = (event) => {
+      event.stopPropagation();
+      if (event.key === 'Escape') {
+        cancelled = true;
+        this.commitOpenEditor();
+        return;
+      }
+      // A PDF line has no wrap, so Enter means "done" rather than "new line".
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        this.commitOpenEditor();
+      }
+    };
+
+    field.addEventListener('blur', finish, { once: true });
+    field.addEventListener('keydown', onKey);
+    this.openEditor = () => {
+      field.removeEventListener('blur', finish);
+      return finish();
+    };
+  }
+
+  /**
+   * The paper and ink colours around a line, read off the rendered page.
+   *
+   * Assuming black on white is wrong on a shaded table row, a coloured
+   * heading band or a dark theme export, and the cover box would then be a
+   * white scar across the page. The brightest and darkest pixels in the line
+   * box are a good enough stand-in for both, and cost one small read.
+   */
+  sampleColours(pageIndex, box) {
+    const fallback = { paper: '#ffffff', ink: '#111111' };
+    const page = this.viewer?.pages[pageIndex];
+    if (!page?.canvas?.width) return fallback;
+
+    const ratio = page.canvas.width / page.viewport.width;
+    const context = page.canvas.getContext('2d', { willReadFrequently: true });
+    if (!context) return fallback;
+
+    const x = Math.max(0, Math.round(box.x * ratio));
+    const y = Math.max(0, Math.round(box.y * ratio));
+    const width = Math.max(1, Math.min(Math.round(box.width * ratio), page.canvas.width - x));
+    const height = Math.max(1, Math.min(Math.round(box.height * ratio), page.canvas.height - y));
+
+    let data;
+    try {
+      data = context.getImageData(x, y, width, height).data;
+    } catch {
+      return fallback;
+    }
+
+    let lightest = -1;
+    let darkest = 1e9;
+    let paper = fallback.paper;
+    let ink = fallback.ink;
+
+    for (let i = 0; i < data.length; i += 4) {
+      const luma = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+      if (luma > lightest) {
+        lightest = luma;
+        paper = `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`;
+      }
+      if (luma < darkest) {
+        darkest = luma;
+        ink = `rgb(${data[i]},${data[i + 1]},${data[i + 2]})`;
+      }
+    }
+
+    // A line of pale text on pale paper gives two near-identical colours;
+    // falling back keeps the typed words readable rather than invisible.
+    return lightest - darkest < 40 ? { paper, ink: fallback.ink } : { paper, ink };
+  }
+
   /**
    * Show the markup menu against a run of the document's own text.
    *
@@ -2380,9 +2551,9 @@ export class EditorUI {
           }
         },
       ),
-      item('edit', labelFor(['selection.edit', 'Edit text'], t), () => {
+      item('edit', labelFor(['selection.edit', 'Edit these words'], t), () => {
         this.hideSelectionPopup();
-        this.host.editLine?.(pageIndex, line);
+        this.beginLineEdit(pageIndex, line);
       }),
       item('share', labelFor(['selection.share', 'Share text'], t), async () => {
         this.hideSelectionPopup();

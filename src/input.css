@@ -2467,3 +2467,32 @@
 .done-primary {
   flex: 1 1 10rem;
 }
+
+/* A line of the document being retyped where it sits.
+
+   It covers the original glyphs — they are painted into the page canvas and
+   cannot be hidden — in the paper colour sampled from around them, so what
+   is being typed reads as the line itself rather than as a box over it. */
+.line-edit {
+  position: absolute;
+  z-index: 4;
+  padding: 1px 2px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px var(--accent, #5b51e0);
+  line-height: 1.15;
+  white-space: pre;
+  outline: none;
+  cursor: text;
+}
+
+/* A line retyped to nothing has been deleted, so it is marked by its absence
+   rather than by a green rectangle where the words used to be. */
+.text-line[data-removed='true'] {
+  background: transparent;
+  border-color: transparent;
+}
+
+.text-line[data-removed='true']:hover {
+  background: rgb(99 102 241 / 10%);
+  border-color: rgb(99 102 241 / 35%);
+}

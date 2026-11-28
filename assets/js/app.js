@@ -106,6 +106,27 @@ function buildEditorUI() {
       textLines: (pageIndex) => state.session?.textLines(pageIndex) ?? [],
       editLine: (pageIndex, line) => openLineEditor(pageIndex, line),
 
+      /** Commit words retyped on the page itself. */
+      commitLine: (pageIndex, line, text) => commitLineEdit(pageIndex, line, text),
+
+      /** Say why a line cannot be retyped, in the sentence for its reason. */
+      explainLine: (line) => {
+        toast(t(`edit.refuse.${refusalKey(line.reason)}`, { chars: '' }), { error: true });
+      },
+
+      /**
+       * Rebuild the text layer whenever the live tool changes.
+       *
+       * Whether the document's own lines are reachable depends on the mode —
+       * they are, with the arrow; they are not, under a drawing tool, or a
+       * stroke across a paragraph would select it instead of drawing. So the
+       * layer has to be rebuilt on a mode change, and nothing did: it was
+       * only rebuilt when a page re-rendered, which meant picking any tool
+       * and coming back to the arrow left the lines gone until something
+       * else happened to redraw the page.
+       */
+      modeChanged: () => refreshTextLayers(),
+
       /** Hand the shell whichever side panel the catalogue asked for. */
       panel: (id) => {
         const map = { edit: 'edit', sign: 'sign', form: 'fill', text: 'text' };
@@ -263,6 +284,37 @@ function pickPdfFiles() {
     input.addEventListener('change', () => resolve([...(input.files ?? [])]), { once: true });
     input.click();
   });
+}
+
+/**
+ * Write words retyped on the page back into the document.
+ *
+ * The same engine call the side panel used to make, with the same refusals,
+ * but reached by typing on the line rather than by filling in a form about
+ * it. The page is re-rendered afterwards so the new words are there to read.
+ */
+async function commitLineEdit(pageIndex, line, text) {
+  const session = state.session;
+  if (!session) return;
+
+  try {
+    const plan = session.editText(pageIndex, line, text);
+    state.textLines.delete(pageIndex);
+    await refreshPreview();
+    updateSaveState();
+    updateEditStatus();
+    scheduleAutosave();
+    maybeShowReflowNote('text');
+    toast(plan.mixedFonts ? t('edit.appliedMixed') : t('edit.applied'));
+    announce(t('edit.applied'));
+  } catch (err) {
+    toast(
+      t(`edit.refuse.${refusalKey(err?.code)}`, {
+        chars: (err?.characters ?? []).slice(0, 6).join(' '),
+      }),
+      { error: true },
+    );
+  }
 }
 
 /**
@@ -1174,7 +1226,18 @@ async function renderTextLayer(pageIndex) {
   if (!session || !overlay || !geometry) return;
 
   overlay.querySelectorAll('[data-line-id]').forEach((n) => n.remove());
-  if (state.tool !== 'edit') return;
+
+  // The document's own words are editable whenever the arrow is the live
+  // tool, not only inside a panel. Picking a drawing tool takes them out of
+  // the way again so a stroke across a paragraph draws rather than selects.
+  const editable = state.ui?.mode === 'select' || state.tool === 'edit';
+  if (!editable) return;
+
+  // Never rebuild the layer while a line is being typed into. Pages render
+  // lazily, so a refresh can land in the middle of a sentence; the box
+  // survives it, but the strip underneath reappearing on top of it does not
+  // help anyone. The refresh after the commit puts everything right.
+  if (state.ui?.openEditor) return;
 
   let lines = state.textLines.get(pageIndex);
   if (!lines) {
@@ -1198,14 +1261,30 @@ async function renderTextLayer(pageIndex) {
 
     const edited = session.textEdits[pageIndex]?.[line.id];
     if (edited !== undefined) node.dataset.edited = 'true';
+    // A line retyped to nothing is deleted, so it gets no "changed" tint:
+    // an empty green rectangle where words used to be looks like a fault
+    // rather than like the words having gone.
+    if (edited === '') node.dataset.removed = 'true';
     if (!line.editable) node.dataset.locked = 'true';
 
     node.title = edited ?? line.text;
     node.setAttribute('aria-label', t('edit.lineLabel', { text: (edited ?? line.text).slice(0, 60) }));
 
+    // One click offers what can be done with the words; two edits them where
+    // they are. The same pair as every object on the page.
     node.addEventListener('click', (event) => {
       event.stopPropagation();
-      openLineEditor(pageIndex, line);
+      if (event.detail > 1) return;
+      state.ui?.showSelectionPopup({
+        pageIndex,
+        line,
+        box: pdfRectToCanvas(geometry, state.scale, line.rect),
+      });
+    });
+
+    node.addEventListener('dblclick', (event) => {
+      event.stopPropagation();
+      state.ui?.beginLineEdit(pageIndex, line);
     });
 
     overlay.append(node);

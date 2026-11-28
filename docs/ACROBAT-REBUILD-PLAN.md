@@ -342,11 +342,77 @@ over the same region.
    appeared as empty boxes with no caret and no hint they wanted words. Both
    now go through one `openForTyping` door.
 
-**Still to do:** in-place editing of the document's own text beyond the
-existing line editor, and the seven locale dictionaries for the tool-strip
-labels. All the page, panel and command strings *are* translated in all seven
-locales; the strip labels still fall back to English through `labelFor`, so
-the interface is usable but untranslated.
+### Retyping the document's own words, on the page (2026-11-25)
+
+The last operation still done in a side panel. Clicking a line offered what
+could be done with it; now double-clicking retypes it where it sits, and the
+side panel is the fallback rather than the way.
+
+- The line is **covered** before it is edited, because the original glyphs are
+  painted into the page canvas and cannot be hidden — editing on top of them
+  without a cover shows both copies at once.
+- The cover's paper and ink colours are **sampled from the canvas** (brightest
+  and darkest pixel in the line box), not assumed black-on-white, so a shaded
+  table row or a coloured heading band does not get a white scar across it.
+  Two near-identical samples fall back to dark ink, or pale text on pale paper
+  would be typed invisibly.
+- The box carries `data-editing-line`, deliberately **not** `data-line-id`:
+  the text layer clears everything with that attribute whenever a page
+  re-renders, which deleted the box mid-sentence and committed the two letters
+  typed so far. The layer also refuses to rebuild at all while a line is open.
+- **Enter commits** rather than inserting a newline — a PDF line has no wrap —
+  and Escape reverts. A line retyped to nothing is a deletion, and is marked
+  by its absence: the "changed" tint is dropped, because an empty green
+  rectangle where words used to be reads as a fault.
+- The commit path is the engine call the panel already made, with the same
+  refusals, so a line this release cannot re-encode is refused **before** a box
+  opens on it, with the reason.
+
+The document's own lines are now live whenever the arrow is the tool, not only
+inside the edit panel; picking a drawing tool takes them out of the way so a
+stroke across a paragraph draws rather than selects.
+
+**One bug came with that last sentence:**
+
+10. **Nothing rebuilt the text layer when the tool changed.** Making the lines
+    depend on the mode meant the layer had to be rebuilt on a mode change, and
+    it was only ever rebuilt when a page re-rendered — so picking any tool and
+    coming back to the arrow left the document's words unreachable until
+    something else happened to redraw the page. `commitMode` now tells the host
+    (`modeChanged`), which refreshes the layer. The browser suite caught this
+    on the first run of the stage above, which is the stage existing because of
+    it.
+
+### The tool labels, in all seven locales (2026-11-25)
+
+The 98 keys the chrome asks for — the eleven toolbar buttons, everything under
+**More**, the catalogue, the flyouts, the options bar, the page commands, the
+selection popup and the sentences the tools say while being used — are
+translated in all seven dictionaries. 436 keys each, parity enforced.
+
+**The interesting part is why nobody noticed they were missing.** `labelFor`
+falls back to the English written beside the key, which is what let the
+interface ship before the translation pass — and also meant every locale
+rendered `Highlight` with nothing failing anywhere. The existing parity check
+could not catch it either: a key absent from *all seven* dictionaries is
+perfectly consistent.
+
+So two checks were added, and both were confirmed to fail before they passed:
+
+- `npm run check` now scans `editor-tools.js`, `editor-ui.js` and `app.js` for
+  `labelFor` pairs and asserts **every key exists in `en.json`** — with a key
+  missing everywhere, this is the only assertion in 7,466 that fails.
+- `npm run check:browser` reads each locale's shipped dictionary and asserts
+  the **rendered** toolbar words equal its values. The toolbar is built at
+  runtime, so its text never reaches the markup the other checks grep.
+
+`labelFor` also takes interpolation vars now, for the thickness menu: the
+dictionary holds `{weight} pt`, so Hindi reads `3 पॉइंट` rather than a literal
+brace. A key cannot itself contain a placeholder — asserted — or substituting
+into it would defeat the `value === key` miss test.
+
+**Still to do:** nothing from §3 that is in scope. `Convert`, OCR and the AI
+items remain the open questions in §7.
 
 ## 6. Build order
 

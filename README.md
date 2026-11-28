@@ -10,8 +10,8 @@ JavaScript shipped to the visitor's tab.
 npm install
 npm run build          # set SITE_URL before a real deploy (see docs/DEPLOY.md)
 npm run serve          # http://localhost:4173
-npm run check          # 5,669 engine and content assertions, in Node
-npm run check:browser  # 116 end-to-end assertions, in real Chrome (serve first)
+npm run check          # 7,466 engine and content assertions, in Node
+npm run check:browser  # 142 end-to-end assertions, in real Chrome (serve first)
 ```
 
 ---
@@ -41,11 +41,15 @@ end-to-end test of this project and the most persuasive thing about it.
 | **Fill a form** | AcroForm fields are detected and filled, with `/AP` appearance streams regenerated so every viewer shows the answers — not just Acrobat. Optionally flattened so the recipient cannot change them. |
 | **Fill a form that has no fields** | The scanned-form case. Detected and said plainly, then click-to-place text and ticks instead. |
 | **Add or cover text** | Ten standard-14 faces, so nothing needs embedding. White-out with a colour picker, then retype on top. |
+| **Retype a line that is already there** | Double-click a line and type over it where it sits. The line is covered in the paper colour sampled from around it, so one copy of the words shows rather than two; a line retyped to nothing is deleted. Lines this release cannot re-encode are refused before a box opens, with the reason. |
 | **Explain why** | When a file cannot be text-edited, it says which of the three reasons applies: it is a scan, the font is not embedded, or the glyph is not in the subset. |
 | **What changed** | A summary before download: pages touched, fields filled, metadata removed, size before and after. |
 
 Seven locales: English, Spanish, Portuguese, French, Hindi, Indonesian and
-Arabic (right-to-left), each on its own crawlable URL.
+Arabic (right-to-left), each on its own crawlable URL. Every string the
+interface can show is in all seven dictionaries, including the ones the
+toolbar builds at runtime — which the suites now check, in the markup and in
+the rendered page, because an English fallback is invisible by design.
 
 ## What it deliberately does not do
 
@@ -117,7 +121,7 @@ refer to the same point.
 
 Two suites, split by what each can actually reach.
 
-**`npm run check`** — 5,669 assertions in Node. Everything that is a pure
+**`npm run check`** — 7,466 assertions in Node. Everything that is a pure
 function of its input: parsing, writing, geometry round-trips at every page
 rotation, font metrics against published AFM widths, form reading and filling,
 appearance streams, flattening, the object-graph rewrite, and every dictionary
@@ -125,7 +129,7 @@ in every locale. Fixtures are built with `pdf-lib` and every produced file is
 read back with `pdf-lib`, so an unrelated implementation has to agree before a
 check passes.
 
-**`npm run check:browser`** — 116 assertions in real Chrome against the dev
+**`npm run check:browser`** — 142 assertions in real Chrome against the dev
 server, which serves the real `_headers`. Covers what only exists in a browser:
 the renderer, canvas work, IndexedDB, pointer input, and whether the shipped
 Content-Security-Policy actually permits the app to run. That last one is

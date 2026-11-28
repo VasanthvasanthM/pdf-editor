@@ -1044,6 +1044,79 @@ async function main() {
   }
 
   // -----------------------------------------------------------------------
+  // Retyping the document's own words, on the page
+  // -----------------------------------------------------------------------
+  stage('editing existing text in place');
+  {
+    await page.evaluate(async () => {
+      const { state } = await import('./assets/js/app.js');
+      state.ui.closePanel();
+      await state.ui.setMode('select');
+      document.querySelector('.stage-scroll').scrollTop = 0;
+    });
+    await page.waitForFunction(() => document.querySelectorAll('.text-line').length > 0, { timeout: 10000 });
+    ok(true, 'the document’s own lines are clickable with the arrow');
+
+    // Two clicks open the words where they sit, as they do for everything
+    // else on the page. This was the last thing still done in a side panel.
+    await page.evaluate(() => {
+      const line = [...document.querySelectorAll('.text-line')].find((n) => (n.title || '').trim().length > 4);
+      line.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    });
+    await page.waitForFunction(() => document.querySelector('.line-edit') !== null, { timeout: 5000 });
+
+    const dressed = await page.evaluate(() => {
+      const field = document.querySelector('.line-edit');
+      const style = getComputedStyle(field);
+      return {
+        focused: document.activeElement === field,
+        size: parseFloat(style.fontSize),
+        opaque: style.backgroundColor !== 'rgba(0, 0, 0, 0)',
+      };
+    });
+    ok(dressed.focused, 'the caret is already in the words');
+    ok(dressed.size > 6, `it is set in the size the file uses (${Math.round(dressed.size)}px)`);
+    ok(dressed.opaque, 'and covers the original glyphs so only one copy shows');
+
+    const before = await page.evaluate(async () => (await import('./assets/js/app.js')).state.session.textEditCount);
+    await page.keyboard.down('Control');
+    await page.keyboard.press('KeyA');
+    await page.keyboard.up('Control');
+    await page.keyboard.type('Retyped on the page', { delay: 8 });
+    await page.keyboard.press('Enter');
+
+    await page.waitForFunction(
+      async (was) => (await import('./assets/js/app.js')).state.session.textEditCount > was,
+      { timeout: 20000 },
+      before,
+    );
+    const stored = await page.evaluate(async () => {
+      const { state } = await import('./assets/js/app.js');
+      return Object.values(state.session.textEdits).flatMap((page) => Object.values(page));
+    });
+    ok(stored.includes('Retyped on the page'), `the whole line is kept (${JSON.stringify(stored)})`);
+
+    // And the page shows it, rather than only the downloaded file doing so.
+    const written = await page.evaluate(async () => {
+      const { state } = await import('./assets/js/app.js');
+      const { bytes } = await state.session.save({ flatten: false });
+      return new TextDecoder('latin1').decode(bytes).includes('Retyped on the page');
+    });
+    ok(written, 'and it reaches the saved file');
+
+    // A line retyped to nothing is deleted, and marked by its absence.
+    await page.evaluate(async () => {
+      const { state } = await import('./assets/js/app.js');
+      const lines = await state.session.textLines(0);
+      const target = lines.find((l) => l.editable && l.text.trim().length > 6);
+      await state.ui.host.commitLine(0, target, '');
+    });
+    await page.waitForFunction(() => document.querySelector('.text-line[data-removed="true"]') !== null, { timeout: 20000 });
+    const marker = await page.$eval('.text-line[data-removed="true"]', (el) => getComputedStyle(el).backgroundColor);
+    is(marker, 'rgba(0, 0, 0, 0)', 'a deleted line leaves no coloured box behind');
+  }
+
+  // -----------------------------------------------------------------------
   // Localisation and direction
   // -----------------------------------------------------------------------
   stage('checking each locale and text direction');
@@ -1056,6 +1129,26 @@ async function main() {
     const body = await page.$eval('body', (el) => el.textContent);
     ok(!body.includes('{{'), `/${locale}/ has no unreplaced template tokens`);
     ok(!/\bundefined\b/.test(body), `/${locale}/ renders no "undefined"`);
+
+    // The toolbar is built at runtime, so its words come from the inlined
+    // dictionary rather than from the rendered markup — which is how all of
+    // them stayed English in every locale without anything failing. Checking
+    // against the dictionary file, not against a literal, is what makes this
+    // assert "translated" rather than "equal to the Spanish I typed here".
+    await page.click('#btn-blank');
+    await page.waitForFunction(() => document.querySelector('.tool[data-tool="select"] .tool-label') !== null, {
+      timeout: 15000,
+    });
+    const dict = await dictionaryFor(locale);
+    for (const [tool, key] of [
+      ['select', 'tool.select'],
+      ['type-text', 'bar.text'],
+      ['erase', 'bar.erase'],
+      ['more', 'bar.more'],
+    ]) {
+      const shown = await page.$eval(`.tool[data-tool="${tool}"] .tool-label`, (el) => el.textContent.trim());
+      is(shown, dict[key], `/${locale}/ labels the ${tool} tool from ${key}`);
+    }
   }
 
   stage('checking a landing page and its structured data');
@@ -1111,13 +1204,18 @@ async function main() {
 }
 
 let dictionaries = null;
-async function expectedTitle(locale) {
+/** The shipped dictionary for a locale, read once. */
+async function dictionaryFor(locale) {
   if (!dictionaries) dictionaries = new Map();
   if (!dictionaries.has(locale)) {
     const dict = JSON.parse(await readFile(path.join(ROOT, 'assets', 'i18n', `${locale}.json`), 'utf8'));
     dictionaries.set(locale, dict);
   }
-  return dictionaries.get(locale)['meta.title'];
+  return dictionaries.get(locale);
+}
+
+async function expectedTitle(locale) {
+  return (await dictionaryFor(locale))['meta.title'];
 }
 
 main().catch((err) => {

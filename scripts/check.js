@@ -1361,6 +1361,32 @@ ok(Buffer.from(modern).includes('ObjStm'), 'the fixture really uses object strea
       ok(dict[`theme.${theme}`], `${locale.code}: theme.${theme} exists`);
     }
   }
+
+  // Every label the editor chrome asks for must be in the dictionary.
+  //
+  // `labelFor(['tool.highlight', 'Highlight'], t)` falls back to the English
+  // beside the key when the dictionary has no entry, which keeps an
+  // untranslated build usable — and hides the fact that it is untranslated.
+  // Ninety-eight of these were missing for three weeks: every locale read
+  // "Highlight" and nothing failed. The parity loop above cannot catch it,
+  // because a key absent from *every* dictionary is consistent.
+  //
+  // The key may not itself carry a placeholder, or the miss test inside
+  // `labelFor` — value === key — would compare an interpolated string against
+  // a raw one and report a hit as a miss.
+  const pairs = /\[\s*'([a-zA-Z0-9_.]+)'\s*,\s*(?:'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)\s*\]/g;
+  const labelled = new Set();
+  for (const file of ['editor-tools.js', 'editor-ui.js', 'app.js']) {
+    const source = await readFile(path.join(ROOT, 'assets', 'js', file), 'utf8');
+    for (const [, key] of source.matchAll(pairs)) {
+      if (key.includes('.')) labelled.add(key);
+    }
+  }
+  ok(labelled.size > 90, `the chrome asks for ${labelled.size} labels by key`);
+  for (const key of labelled) {
+    ok(Object.hasOwn(english, key), `en.json has the chrome's ${key}`);
+    ok(!key.includes('{'), `${key} is a bare key, so a miss is still detectable`);
+  }
 }
 
 {

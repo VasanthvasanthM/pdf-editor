@@ -393,7 +393,7 @@ export const GROUPS = [
     label: ['tool.group.select', 'Select'],
     items: [
       { mode: 'select', icon: 'cursor', label: ['tool.select', 'Select'], key: 'v' },
-      { mode: 'pan', icon: 'pan', label: ['tool.pan', 'Pan'], key: 'h' },
+      { mode: 'pan', icon: 'pan', label: ['tool.pan', 'Drag to scroll'], key: 'h' },
     ],
   },
   {
@@ -432,7 +432,7 @@ export const GROUPS = [
       { mode: 'polygon', icon: 'polygon', label: ['tool.polygon', 'Polygon'] },
       { mode: 'cloud', icon: 'cloud', label: ['tool.cloud', 'Cloud'] },
       { mode: 'polyline', icon: 'connected', label: ['tool.polyline', 'Connected lines'] },
-      { mode: 'stamp', icon: 'stamp', label: ['tool.stamp', 'Stamps palette'] },
+      { mode: 'stamp', icon: 'stamp', label: ['tool.stamp', 'Stamp'] },
       { mode: 'erase', icon: 'eraser', label: ['tool.erase', 'Eraser'], key: 'e' },
     ],
     swatch: true,
@@ -485,16 +485,16 @@ export const GROUPS = [
  * a command immediately.
  */
 export const CATALOGUE = [
-  { id: 'edit-text', icon: 'edit', label: ['cat.editText', 'Edit text'], panel: 'edit' },
+  { id: 'edit-text', icon: 'edit', label: ['cat.editText', 'Edit existing text'], panel: 'edit' },
   { id: 'add-text', icon: 'typeText', label: ['cat.addText', 'Add text'], mode: 'type-text' },
-  { id: 'fill-sign', icon: 'checkmark', label: ['cat.fillSign', 'Fill and sign'], panel: 'form' },
+  { id: 'fill-sign', icon: 'checkmark', label: ['cat.fillSign', 'Fill a form'], panel: 'form' },
   { id: 'sign', icon: 'signature', label: ['cat.sign', 'Sign'], panel: 'sign' },
   { id: 'comment', icon: 'comment', label: ['cat.comment', 'Comment'], mode: 'note' },
   { id: 'draw', icon: 'draw', label: ['cat.draw', 'Draw'], mode: 'draw' },
   { id: 'image', icon: 'image', label: ['cat.image', 'Add an image'], mode: 'image' },
   { id: 'table', icon: 'table', label: ['cat.table', 'Add a table'], mode: 'table' },
   { id: 'organize', icon: 'organize', label: ['cat.organize', 'Organise pages'], panel: 'pages' },
-  { id: 'combine', icon: 'combine', label: ['cat.combine', 'Combine files'], action: 'combine' },
+  { id: 'combine', icon: 'combine', label: ['cat.combine', 'Merge PDFs'], action: 'combine' },
   { id: 'compress', icon: 'compress', label: ['cat.compress', 'Compress'], action: 'compress' },
   { id: 'export', icon: 'download', label: ['cat.export', 'Download'], action: 'save' },
 ];
@@ -545,9 +545,14 @@ export const SHORTCUTS = new Map(
  * against the key is how a miss is detected. The alternative — shipping all
  * seven dictionaries before the interface can be used at all — would block the
  * build on translation.
+ *
+ * `vars` is for the few labels that carry a number: the dictionary value holds
+ * `{weight}` and the English fallback beside the key is already interpolated,
+ * so a miss and a hit read the same way round. A key cannot itself contain a
+ * placeholder, so substituting into it cannot defeat the miss test above.
  */
-export function labelFor(pair, t) {
+export function labelFor(pair, t, vars) {
   const [key, fallback] = Array.isArray(pair) ? pair : [pair, pair];
-  const value = t(key);
+  const value = t(key, vars);
   return value === key ? fallback : value;
 }
