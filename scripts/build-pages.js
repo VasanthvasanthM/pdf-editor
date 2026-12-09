@@ -43,6 +43,7 @@ import {
   inlineScriptHashes,
 } from './render-utils.js';
 
+import { pageGraph, preconnectTags } from './seo.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATE = path.join(ROOT, 'src', 'index.template.html');
 const LANDING_TEMPLATE = path.join(ROOT, 'src', 'landing.template.html');
@@ -103,7 +104,27 @@ function jsonLd(locale, dict) {
     })),
   };
 
-  return escapeJsonForScript(JSON.stringify([webApp, faq], null, 2));
+  // One graph rather than several self-contained blocks. The blocks above keep
+  // their own contents; pageGraph() strips the per-block "@context", gives
+  // each node an "@id" derived from its type, and prepends the publisher, the
+  // WebSite, the page and its image -- so the things on this page are stated
+  // to be parts of one thing rather than several unrelated ones.
+  return escapeJsonForScript(
+    JSON.stringify(
+      pageGraph({
+        canonical: url,
+        locale: locale,
+        dict,
+        blocks: [webApp, faq],
+        imageUrl: `${SITE_URL}/assets/og-image.png`,
+        name: dict['meta.title'],
+        description: dict['meta.description'],
+        dateModified: BUILD_DATE,
+      }),
+      null,
+      2,
+    ),
+  );
 }
 
 async function buildLocale(template, locale, cssV) {
@@ -129,6 +150,7 @@ async function buildLocale(template, locale, cssV) {
     '{{HOME_HREF}}': './',
     '{{JSON_LD}}': jsonLd(locale, dict),
     '{{I18N_DICT}}': escapeJsonForScript(JSON.stringify(dict)),
+    '{{PRECONNECT}}': preconnectTags(),
     '{{GA4}}': ga4Snippet(assetBase(locale)),
     // Deliberately empty unless ADS_ON_EDITOR is set: see site.config.js for
     // why the editor page is treated differently from the guide pages.

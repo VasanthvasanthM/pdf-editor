@@ -30,6 +30,7 @@ import {
   cssVersion,
 } from './render-utils.js';
 
+import { pageGraph, preconnectTags } from './seo.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATE = path.join(ROOT, 'src', 'landing.template.html');
 
@@ -73,7 +74,25 @@ function jsonLd(page, dict, title, description) {
     ],
   };
 
-  return escapeJsonForScript(JSON.stringify([howTo, breadcrumb], null, 2));
+  // There was no WebPage node here, so these blocks were floating: nothing
+  // said which URL they described or which site they belonged to. pageGraph()
+  // adds it, along with the shared publisher and WebSite nodes.
+  return escapeJsonForScript(
+    JSON.stringify(
+      pageGraph({
+        canonical: canonical,
+        locale: page.locale,
+        dict,
+        blocks: [howTo, breadcrumb],
+        imageUrl: `${SITE_URL}/assets/og-image.png`,
+        name: title,
+        description: description,
+        dateModified: BUILD_DATE,
+      }),
+      null,
+      2,
+    ),
+  );
 }
 
 async function buildPage(template, page, dict, cssV) {
@@ -109,6 +128,7 @@ async function buildPage(template, page, dict, cssV) {
       page.locale.code,
     ),
     '{{ASSET_BASE}}': `${up}assets`,
+    '{{PRECONNECT}}': preconnectTags(),
     '{{GA4}}': ga4Snippet(`${up}assets`),
     '{{ADS_HEAD}}': adsenseSnippet(`${up}assets`),
     '{{AD_MID}}': adSlot('mid'),

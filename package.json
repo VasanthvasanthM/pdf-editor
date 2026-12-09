@@ -15,10 +15,11 @@
     "watch:css": "tailwindcss -i src/input.css -o assets/css/app.css --watch",
     "serve": "node scripts/serve.js",
     "dev": "npm run build && npm run serve",
-    "check": "node scripts/check.js && node scripts/check-ads.js",
+    "check": "node scripts/check.js && node scripts/check-ads.js && node scripts/check-seo.js",
     "check:ads": "node scripts/check-ads.js",
     "check:browser": "node scripts/browser-test.js",
-    "vendor:pdfjs": "node scripts/vendor-pdfjs.js"
+    "vendor:pdfjs": "node scripts/vendor-pdfjs.js",
+    "check:seo": "node scripts/check-seo.js"
   },
   "devDependencies": {
     "pdf-lib": "^1.17.1",

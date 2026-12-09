@@ -32,6 +32,7 @@ import { LOCALES, DEFAULT_LOCALE, SITE_URL, GA4_ID, ADSENSE_ID, ga4Snippet } fro
 import { LEGAL, LEGAL_PAGES, PUBLISHER } from './legal-content.js';
 import { escapeHtml, escapeJsonForScript, fill, hreflangTags, assertNoTokensLeft } from './render-utils.js';
 
+import { pageGraph, preconnectTags } from './seo.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
 
@@ -79,22 +80,26 @@ function renderSections(sections, context) {
     .join('\n');
 }
 
-function legalJsonLd({ canonical, name, description, dict, locale }) {
-  return escapeJsonForScript(JSON.stringify({
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name,
-    description,
-    url: canonical,
-    inLanguage: locale.code,
-    isPartOf: { '@type': 'WebSite', name: dict['app.name'], url: `${SITE_URL}/` },
-    publisher: {
-      '@type': 'Person',
-      name: PUBLISHER.name,
-      email: PUBLISHER.email,
-      address: { '@type': 'PostalAddress', addressLocality: 'Trichy', addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
-    },
-  }));
+function legalJsonLd({ canonical, name, description, dict, locale, dateModified }) {
+  // These four are the pages where a reader is actually looking for who runs
+  // the site, so withContact puts the email and address here rather than on
+  // every page in the build. The publisher's "@id" is the one every other
+  // page references, so the two descriptions merge into one person.
+  return escapeJsonForScript(
+    JSON.stringify(
+      pageGraph({
+        canonical,
+        locale,
+        dict,
+        blocks: [],
+        name,
+        description,
+        hasImage: false,
+        withContact: true,
+        dateModified,
+      }),
+    ),
+  );
 }
 
 async function loadDictionary(code) {
@@ -155,7 +160,8 @@ async function main() {
         '{{PAGE_DESCRIPTION}}': escapeHtml(description),
         '{{PAGE_H1}}': escapeHtml(title),
         '{{PAGE_BODY}}': body,
-        '{{JSON_LD}}': legalJsonLd({ canonical, name: title, description, dict, locale }),
+        '{{JSON_LD}}': legalJsonLd({ canonical, name: title, description, dict, locale, dateModified: today }),
+        '{{PRECONNECT}}': preconnectTags(),
         '{{GA4}}': ga4Snippet(`${prefix}assets`),
         '{{SECTION_LABEL}}': escapeHtml(ui.section),
         '{{BACK_LABEL}}': escapeHtml(ui.back),

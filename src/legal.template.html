@@ -3,17 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f7f9" />
     <title>{{PAGE_TITLE}}</title>
     <meta name="description" content="{{PAGE_DESCRIPTION}}" />
     <link rel="canonical" href="{{CANONICAL}}" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
 {{HREFLANG_TAGS}}
     <meta property="og:type" content="article" />
     <meta property="og:title" content="{{PAGE_TITLE}}" />
     <meta property="og:description" content="{{PAGE_DESCRIPTION}}" />
     <meta property="og:url" content="{{CANONICAL}}" />
-    <meta property="og:image" content="{{SITE_URL}}/assets/og/cover.png" />
+    <meta property="og:image" content="{{SITE_URL}}/assets/og-image.png" />
     <meta property="og:locale" content="{{OG_LOCALE}}" />
     <meta name="twitter:card" content="summary_large_image" />
+{{PRECONNECT}}
     <link rel="icon" href="{{ASSET_BASE}}/icon/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="{{ASSET_BASE}}/css/app.css?v={{CSS_V}}" />
     <script type="application/ld+json">{{JSON_LD}}</script>
