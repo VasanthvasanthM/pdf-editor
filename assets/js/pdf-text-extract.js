@@ -41,7 +41,8 @@
  */
 
 import { Lexer, Name, PdfStream, isWhite, isDelim, latin1 } from './pdf-lex.js';
-import { measure as measureStandard, FACES } from './pdf-fonts.js';
+import { measure as measureStandard, FACES, winAnsiToUnicode } from './pdf-fonts.js';
+import { parseCMap, identityCMap, singleByteCMap, parseCidWidths, codeBytes } from './pdf-cmap.js';
 
 const asName = (value) => (value instanceof Name ? value.name : undefined);
 
@@ -231,6 +232,28 @@ function faceForBaseFont(baseFont, flags = 0) {
   return 'helvetica';
 }
 
+/** The replacement character: "something was drawn here that cannot be read". */
+const UNREADABLE = '�';
+
+/**
+ * An array of numbers that may itself be a reference, and whose elements and
+ * nested arrays may be too. `/W` is written this way often enough to matter.
+ */
+async function resolveNumbers(doc, value) {
+  const array = await doc.resolve(value);
+  if (!Array.isArray(array)) return [];
+  const out = [];
+  for (const entry of array) {
+    const resolved = await doc.resolve(entry);
+    if (Array.isArray(resolved)) {
+      const inner = [];
+      for (const item of resolved) inner.push(Number(await doc.resolve(item)));
+      out.push(inner);
+    } else out.push(Number(resolved));
+  }
+  return out;
+}
+
 /**
  * Everything needed to measure and re-encode text in one of a page's fonts.
  *
@@ -238,6 +261,12 @@ function faceForBaseFont(baseFont, flags = 0) {
  * own `/Widths` array is preferred, because it is what the reader will use;
  * the standard-14 metrics are the fallback for the very common case of a
  * document that names Helvetica and supplies no widths at all.
+ *
+ * **`/ToUnicode` outranks everything else.** It is written by the producer for
+ * exactly this purpose, and it is the only source that is right for a subset
+ * font, a symbolic font, or any composite font — three cases that between them
+ * cover most files anyone makes today. The encoding tables are the fallback
+ * for the older files that carry no such map.
  */
 async function resolveFont(doc, resourceName, fontRef) {
   const dict = await doc.resolve(fontRef);
@@ -261,6 +290,69 @@ async function resolveFont(doc, resourceName, fontRef) {
 
   const face = faceForBaseFont(baseFont, flags);
 
+  // Which single-byte encoding the codes are in. A simple font with no
+  // /Encoding uses the font's built-in one, which for every non-symbolic
+  // Latin font in practice is WinAnsi or close enough that the 0x80..0x9F
+  // block is still WinAnsi's. A *symbolic* font (flag 3) is the exception:
+  // its codes mean whatever its own glyph table says, so they are left alone
+  // rather than mapped to the wrong punctuation.
+  const encodingValue = await doc.resolve(dict.get('Encoding'));
+  const encodingName =
+    asName(encodingValue) ??
+    (encodingValue instanceof Map ? asName(await doc.resolve(encodingValue.get('BaseEncoding'))) : null);
+  const symbolic = Boolean(flags & 4) && !(flags & 32);
+  const winAnsi = !composite && !symbolic && encodingName !== 'MacRomanEncoding';
+
+  // The producer's own code-to-text map, when it supplied one.
+  let unicodeMap = null;
+  const toUnicode = await doc.resolve(dict.get('ToUnicode'));
+  if (toUnicode instanceof PdfStream) {
+    try {
+      const parsed = parseCMap(await doc.decodeStream(toUnicode));
+      if (parsed.hasText) unicodeMap = parsed;
+    } catch {
+      // A /ToUnicode that cannot be parsed leaves the font exactly as well off
+      // as a font that never had one; it must not fail the page.
+    }
+  }
+
+  // How the codes in a show-text operand are to be cut up, and what CID each
+  // one selects. For a simple font this is settled: one byte, no CID.
+  let encodingMap = singleByteCMap();
+  let cmapKnown = true;
+  if (composite) {
+    if (encodingValue instanceof PdfStream) {
+      try {
+        const parsed = parseCMap(await doc.decodeStream(encodingValue));
+        if (parsed.hasCid) encodingMap = parsed;
+        else {
+          encodingMap = identityCMap();
+          cmapKnown = false;
+        }
+      } catch {
+        encodingMap = identityCMap();
+        cmapKnown = false;
+      }
+    } else if (encodingName === 'Identity-H' || encodingName === 'Identity-V') {
+      encodingMap = identityCMap();
+    } else {
+      // A predefined CJK CMap: two-byte codes is right for all of them, so
+      // the *text* still comes back when there is a /ToUnicode. Only the CID
+      // is unknown, which costs width accuracy rather than wording.
+      encodingMap = identityCMap();
+      cmapKnown = false;
+    }
+  }
+
+  // Composite fonts: /W on the descendant, keyed by CID, with /DW as default.
+  let cidWidths = new Map();
+  let defaultWidth = 1000;
+  if (composite) {
+    cidWidths = parseCidWidths(await resolveNumbers(doc, descriptorHolder.get('W')));
+    const dw = Number(await doc.resolve(descriptorHolder.get('DW')));
+    if (Number.isFinite(dw) && dw > 0) defaultWidth = dw;
+  }
+
   // Simple fonts: /Widths from /FirstChar to /LastChar, in 1/1000 em.
   const widths = new Map();
   if (!composite) {
@@ -280,33 +372,105 @@ async function resolveFont(doc, resourceName, fontRef) {
 
   /** Advance of one character code, in 1/1000 em. */
   const widthOf = (code) => {
+    if (composite) {
+      // Keyed by CID, which is what the code selects — not by the code.
+      const cid = encodingMap.cidOf(code);
+      const w = cid === undefined ? undefined : cidWidths.get(cid);
+      return Number.isFinite(w) ? w : defaultWidth;
+    }
     if (widths.has(code)) return widths.get(code);
-    if (composite) return 1000; // CID default; refined below by /DW when present
     // Fall back to the metrics of the standard-14 face this font resembles.
-    const ch = String.fromCharCode(code);
+    const ch = String.fromCodePoint(winAnsi ? winAnsiToUnicode(code) : code);
     const w = measureStandard(ch, face, 1000);
     return w || missingWidth || 500;
   };
+
+  /** Text for a code, and whether that text is known or a stand-in. */
+  const read = (code) => {
+    const mapped = unicodeMap?.textOf(code);
+    if (mapped !== undefined && mapped !== '') return { text: mapped, known: true };
+    // Without a map, a composite font's code is a glyph index into a subset:
+    // there is no table anywhere in the file that turns it into a character,
+    // and inventing one would put confident nonsense in front of the user.
+    if (composite) return { text: UNREADABLE, known: false };
+    return { text: String.fromCodePoint(winAnsi ? winAnsiToUnicode(code) : code), known: true };
+  };
+
+  // Writing needs the map the other way round. Built once per font, not per
+  // keystroke: a document can carry a hundred of them.
+  let reverse = null;
+  const inverse = () => {
+    if (!reverse) reverse = unicodeMap ? unicodeMap.inverse() : new Map();
+    return reverse;
+  };
+
+  const codeLength = composite ? (encodingMap.fixedLength ?? 2) : 1;
 
   return {
     resourceName,
     baseFont,
     subtype,
     composite,
+    encodingName,
+    symbolic,
+    /** Whether the producer supplied a `/ToUnicode` map. */
+    mapped: Boolean(unicodeMap),
+    /** Whether the encoding CMap is one this reads rather than assumes. */
+    cmapKnown,
+    /** One character code as text, in this font's encoding. */
+    decode(code) {
+      return read(code).text;
+    },
+    /** Whether a code's text is known, rather than a replacement character. */
+    readable(code) {
+      return read(code).known;
+    },
+    /** Split a show-text operand into the codes it actually contains. */
+    codesOf(bytes) {
+      return composite ? encodingMap.codesOf(bytes, 2) : encodingMap.codesOf(bytes, 1);
+    },
+    /** How many bytes one code occupies, where they are all the same size. */
+    codeLength,
     embedded,
     subset: /^[A-Z]{6}\+/.test(baseFont),
     face,
     hasWidths: widths.size > 0,
     widthOf,
     /**
+     * Turn text into this font's own codes.
+     *
+     * For a simple font that is its encoding table, handled by the rewriter.
+     * For a composite font it is the `/ToUnicode` map read backwards, which
+     * also answers the subset question: that map lists what the producer put
+     * in the file, so a character missing from it is a character the embedded
+     * font cannot draw. Writing a code for it would draw nothing at all.
+     */
+    encodeComposite(text) {
+      const map = inverse();
+      const missing = [];
+      const out = [];
+      for (const character of text) {
+        const code = map.get(character);
+        if (code === undefined) {
+          if (!missing.includes(character)) missing.push(character);
+          continue;
+        }
+        out.push(...codeBytes(code, codeLength));
+      }
+      if (missing.length) return { ok: false, missing, bytes: null };
+      return { ok: true, missing: [], bytes: new Uint8Array(out) };
+    },
+    /**
      * Whether text drawn with this font can be re-encoded by this editor.
      *
-     * Composite fonts use a custom CMap, so a replacement character has no
-     * code we can emit; an embedded subset may simply not contain the glyph.
-     * Both are refused rather than written incorrectly.
+     * A simple font's codes come from its encoding table. A composite font's
+     * come from its `/ToUnicode` map read backwards, so one without a map
+     * cannot be written — and neither can one whose map holds no single
+     * characters, which is what an all-ligature map amounts to.
      */
     get editable() {
-      return !composite;
+      if (!composite) return true;
+      return Boolean(unicodeMap) && inverse().size > 0;
     },
   };
 }
@@ -560,13 +724,27 @@ function showText(bytes, state, tm, snap) {
   let advance = 0;
   let text = '';
   const codes = [];
+  let unreadable = 0;
 
-  for (const code of bytes) {
+  // One code is not one byte. A composite font's codes are usually two bytes
+  // wide, and reading them singly doubles the character count, halves every
+  // advance and turns the line into glyph indices — so the font decides where
+  // each code ends.
+  const pieces = font ? font.codesOf(bytes) : Array.from(bytes, (code) => ({ code, length: 1 }));
+
+  for (const { code, length } of pieces) {
     const w0 = (font ? font.widthOf(code) : 500) / 1000;
-    const isSpace = code === 32;
+    // Word spacing applies to the single-byte code 32 and nothing else — so
+    // never inside a two-byte composite string, however many 0x20s it holds.
+    const isSpace = code === 32 && length === 1;
     advance += (w0 * state.size + state.charSpacing + (isSpace ? state.wordSpacing : 0)) * state.horizontal;
     codes.push(code);
-    text += String.fromCharCode(code);
+    // Through the font, which knows its own encoding. Latin-1 here is what
+    // turned every bullet and curly quote into a control character.
+    if (font) {
+      text += font.decode(code);
+      if (!font.readable(code)) unreadable += 1;
+    } else text += String.fromCharCode(code);
   }
 
   // Trm = [Tfs·Th, 0, 0, Tfs, 0, Ts] × Tm × CTM
@@ -594,6 +772,15 @@ function showText(bytes, state, tm, snap) {
       horizontal: state.horizontal,
       renderMode: state.renderMode,
       matrix: trm,
+      /**
+       * How many of this run's characters could not be read back.
+       *
+       * A composite font with no `/ToUnicode` leaves nothing to decode its
+       * glyph indices with, so those characters are counted rather than
+       * guessed — which is what lets a conversion say how much of the page it
+       * could not recover instead of filling it with plausible rubbish.
+       */
+      unreadable,
       /** True when the glyphs are drawn rather than used only as a clip. */
       visible: state.renderMode !== 3 && state.renderMode !== 7,
     },
@@ -700,7 +887,16 @@ export function groupLines(runs, { baselineTolerance = 0.3, gapFactor = 1.6 } = 
     },
     /** Whether every run in the line can be re-encoded by this editor. */
     editable: line.runs.every((r) => r.font?.editable !== false),
+    /**
+     * Why not, where it is not — carried on the line so the interface can say
+     * so without working it out again from the font.
+     */
+    reason: line.runs.every((r) => r.font?.editable !== false)
+      ? null
+      : line.runs.some((r) => r.font && !r.font.mapped)
+        ? 'no-character-map'
+        : 'other',
   }));
 }
 
-export { faceForBaseFont, mul as multiplyMatrix };
+export { faceForBaseFont, mul as multiplyMatrix, concatContent };

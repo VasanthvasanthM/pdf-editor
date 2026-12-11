@@ -28,8 +28,9 @@
  */
 
 import { PdfDocument, PdfError } from './pdf-doc.js';
-import { Ref, PdfStream, name } from './pdf-lex.js';
+import { Ref, PdfStream, PdfString, name } from './pdf-lex.js';
 import { writeDocument } from './pdf-write.js';
+import { createEncryption, encryptObject } from './pdf-crypt.js';
 
 /** Depth limit matching the rest of the engine, for pathological nesting. */
 const MAX_DEPTH = 160;
@@ -44,6 +45,36 @@ const MAX_DEPTH = 160;
  */
 const INHERITABLE = ['Resources', 'MediaBox', 'CropBox', 'Rotate'];
 
+/**
+ * Smallest page side a crop may leave, in points.
+ *
+ * A quarter of an inch. Below this the result is not a page anyone meant to
+ * produce, and a zero-area box makes viewers show a blank sheet with no
+ * explanation — so a crop that small is refused rather than written.
+ */
+const MIN_PAGE_SIDE = 18;
+
+/** `[x0, y0, x1, y1]` with the corners the right way round, or null. */
+function normaliseCropBox(box) {
+  if (!Array.isArray(box) || box.length < 4) return null;
+  const nums = box.slice(0, 4).map(Number);
+  if (!nums.every(Number.isFinite)) return null;
+  const [a, b, c, d] = nums;
+  const rect = [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)];
+  return rect[2] - rect[0] > 0 && rect[3] - rect[1] > 0 ? rect : null;
+}
+
+/** Overlap of two rectangles, or null when they do not overlap. */
+function intersectBoxes(a, b) {
+  const rect = [
+    Math.max(a[0], b[0]),
+    Math.max(a[1], b[1]),
+    Math.min(a[2], b[2]),
+    Math.min(a[3], b[3]),
+  ];
+  return rect[2] - rect[0] > 0 && rect[3] - rect[1] > 0 ? rect : null;
+}
+
 export class DocumentRewriter {
   /**
    * @param {PdfDocument} doc
@@ -54,6 +85,14 @@ export class DocumentRewriter {
     this.objects = new Map();
     /** source `num:gen` -> new Ref */
     this.mapping = new Map();
+    /**
+     * Trailer entries beyond /Root and /Info.
+     *
+     * Only `/ID` so far, which PDF/A requires and nothing else sets. Kept as
+     * a map rather than a parameter to `write` because whatever sets it does
+     * so long before anything serialises.
+     */
+    this.trailerExtras = new Map();
     this.next = 1;
   }
 
@@ -306,6 +345,80 @@ export class DocumentRewriter {
     return true;
   }
 
+  /**
+   * Crop a page to a rectangle, given in PDF user space.
+   *
+   * ## What this does and does not do
+   *
+   * It writes `/CropBox`, which is the entry every viewer and every printer
+   * obeys: the page displays, prints and exports at the new size. It does
+   * **not** delete the content outside the rectangle. That content is still
+   * in the file and anyone can recover it by editing the box back out.
+   *
+   * There is no honest way to make appending remove it — a content stream can
+   * only be added to without reparsing it, and even a clip path appended at
+   * the end cannot retroactively clip what was drawn before it. So the caller
+   * has to say so plainly in the interface rather than let someone crop their
+   * address off a scan and send it believing it has gone. That warning is
+   * part of this feature, not a caveat to it.
+   *
+   * `/MediaBox` is narrowed to match when `media` is set. Some printers and
+   * older RIPs ignore `/CropBox` and image the whole MediaBox, which prints
+   * the crop away again; narrowing both is what makes the crop survive them.
+   * It is not the default because it is the more destructive of the two and a
+   * MediaBox smaller than the content is the thing a later editor will fight.
+   *
+   * @param {number} index page position
+   * @param {number[]} box `[x0, y0, x1, y1]` in PDF user space
+   * @param {{media?: boolean}} options
+   */
+  cropPage(index, box, { media = false } = {}) {
+    const page = this.pages[index];
+    if (!page?.dict) return false;
+
+    const wanted = normaliseCropBox(box);
+    if (!wanted) return false;
+
+    const mediaBox = normaliseCropBox(this.numericArray(this.pageAttr(page, 'MediaBox')));
+    if (!mediaBox) return false;
+
+    // The rectangle arrives in the coordinates of what the user could see,
+    // which is already the current crop box. Intersecting with both boxes is
+    // what keeps a second crop from re-exposing content the first one hid —
+    // a crop that makes the page bigger is not a crop.
+    const current = normaliseCropBox(this.numericArray(this.pageAttr(page, 'CropBox')));
+    const bounds = current ? intersectBoxes(mediaBox, current) ?? mediaBox : mediaBox;
+
+    const rect = intersectBoxes(bounds, wanted);
+    // A rectangle outside the page entirely would leave nothing to display,
+    // and a viewer handed an empty /CropBox shows a blank sheet rather than
+    // an error. Refusing is the only outcome the user can act on.
+    if (!rect) return false;
+    if (rect[2] - rect[0] < MIN_PAGE_SIDE || rect[3] - rect[1] < MIN_PAGE_SIDE) return false;
+
+    page.dict.set('CropBox', rect);
+    if (media) page.dict.set('MediaBox', rect.slice());
+
+    // /BleedBox, /TrimBox and /ArtBox must stay inside /CropBox. Left at the
+    // old full-page values a prepress reader reports the file as broken, and
+    // some clip to them — showing the uncropped page after all.
+    for (const key of ['BleedBox', 'TrimBox', 'ArtBox']) {
+      const existing = normaliseCropBox(this.numericArray(this.pageAttr(page, key)));
+      if (!existing) continue;
+      const clipped = intersectBoxes(rect, existing);
+      if (clipped) page.dict.set(key, clipped);
+      else page.dict.delete(key);
+    }
+
+    return true;
+  }
+
+  /** A page attribute as plain numbers, with any references resolved. */
+  numericArray(value) {
+    if (!Array.isArray(value)) return null;
+    return value.map((entry) => Number(this.deref(entry)));
+  }
+
   /** Remove a page. Refuses to leave the document with none. */
   deletePage(index) {
     if (this.pages.length <= 1) return false;
@@ -346,8 +459,14 @@ export class DocumentRewriter {
       else copy.delete('Annots');
     }
 
+    // The copy keeps the original's source record. It is the same content, so
+    // anything that needs to read the original page in order to rewrite this
+    // one — redaction above all — has to be able to find it. With `source`
+    // null the duplicate was skipped, which for redaction meant the copy
+    // quietly kept the content the user had marked for removal on the page it
+    // was copied from.
     const ref = this.allocate(copy);
-    this.pages.splice(index + 1, 0, { index: index + 1, source: null, ref, dict: copy });
+    this.pages.splice(index + 1, 0, { index: index + 1, source: page.source, ref, dict: copy });
     this.#syncPageTree();
     return true;
   }
@@ -607,10 +726,86 @@ export class DocumentRewriter {
     if (info instanceof Map) info.set('Producer', producer);
   }
 
+  /**
+   * Serialise the output graph, encrypted.
+   *
+   * Encryption is a pass over the finished object map rather than something
+   * the serialiser does, which keeps `writeDocument` synchronous and
+   * unchanged — WebCrypto is promise-based, and threading promises through
+   * the writer would have meant rewriting the one piece of this engine that
+   * has no reason to change.
+   *
+   * Always AES-256, revision 6. See the note at the top of `pdf-crypt.js`
+   * for why there is no option for the weaker handlers.
+   */
+  async writeEncrypted({
+    userPassword = '',
+    ownerPassword = '',
+    permissions = {},
+    version = '2.0',
+  } = {}) {
+    const crypt = await createEncryption({ userPassword, ownerPassword, permissions });
+
+    const trailer = new Map([['Root', this.catalogRef]]);
+    if (this.infoRef) trailer.set('Info', this.infoRef);
+
+    for (const [num, value] of this.objects) {
+      if (value === null || value === undefined) this.objects.delete(num);
+    }
+
+    // The /Encrypt dictionary is allocated after the sweep and before the
+    // encryption pass: it has to exist in the map to be written, must be
+    // reachable from the trailer so the sweep cannot drop it, and must not
+    // itself be encrypted.
+    const encryptRef = this.allocate(
+      new Map([
+        ['Filter', name('Standard')],
+        ['V', 5],
+        ['R', 6],
+        ['Length', 256],
+        ['CF', new Map([[
+          'StdCF',
+          new Map([
+            ['CFM', name('AESV3')],
+            ['AuthEvent', name('DocOpen')],
+            ['Length', 32],
+          ]),
+        ]])],
+        ['StmF', name('StdCF')],
+        ['StrF', name('StdCF')],
+        ['O', new PdfString(crypt.entries.O)],
+        ['U', new PdfString(crypt.entries.U)],
+        ['OE', new PdfString(crypt.entries.OE)],
+        ['UE', new PdfString(crypt.entries.UE)],
+        ['Perms', new PdfString(crypt.entries.Perms)],
+        ['P', crypt.entries.P],
+        ['EncryptMetadata', true],
+      ]),
+    );
+
+    trailer.set('Encrypt', encryptRef);
+    this.#dropUnreachable(trailer);
+
+    // A file identifier. AES-256 does not mix it into the key, but readers
+    // expect /ID to be present and some refuse an encrypted file without one.
+    const id = new Uint8Array(16);
+    globalThis.crypto.getRandomValues(id);
+    const idString = new PdfString(id, true);
+    trailer.set('ID', [idString, idString]);
+
+    for (const [num, value] of [...this.objects]) {
+      if (num === encryptRef.num) continue;
+      this.objects.set(num, await encryptObject(crypt.handler, value, num, 0));
+    }
+
+    return writeDocument(this.objects, trailer, { version });
+  }
+
   /** Serialise the output graph. */
   write({ version = '1.7' } = {}) {
     const trailer = new Map([['Root', this.catalogRef]]);
     if (this.infoRef) trailer.set('Info', this.infoRef);
+    for (const [key, value] of this.trailerExtras ?? []) trailer.set(key, value);
 
     // Prune slots that were reserved and never filled. A null in the middle of
     // the table is written as a free entry, which is legal, but a dangling
@@ -665,4 +860,4 @@ export class DocumentRewriter {
   }
 }
 
-export { PdfError };
+export { PdfError, MIN_PAGE_SIDE, normaliseCropBox, intersectBoxes };

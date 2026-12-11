@@ -172,6 +172,16 @@
                 <span data-i18n="drop.blank">{{t.drop.blank}}</span>
               </button>
 
+              <!--
+                And the other way a PDF begins: a photograph of a sheet of
+                paper. It belongs here rather than only in the tool menu
+                because somebody who needs a form scanned has no PDF to open
+                first, and telling them to find one is the whole problem.
+              -->
+              <button id="btn-scan" type="button" class="btn-secondary">
+                <span data-i18n="drop.scan">{{t.drop.scan}}</span>
+              </button>
+
               <label class="sr-only" for="blank-size" data-i18n="drop.blankSize">{{t.drop.blankSize}}</label>
               <select id="blank-size" class="select w-auto py-2 text-sm">
                 <option value="a4">A4</option>

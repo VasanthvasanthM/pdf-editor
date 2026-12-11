@@ -175,9 +175,43 @@ export const FACES = {
   'times-bold-italic': { base: 'Times-BoldItalic', metrics: 'Times-Bold', label: 'Times Bold Italic' },
   courier: { base: 'Courier', metrics: 'Courier', label: 'Courier' },
   'courier-bold': { base: 'Courier-Bold', metrics: 'Courier', label: 'Courier Bold' },
+  // Courier's slanted cuts are part of the standard fourteen like the rest.
+  // Leaving them out while the Italic toggle still built their names meant
+  // asking for a face the table had never heard of, so slanting Courier
+  // silently did nothing. Courier is monospaced in every cut, so they all
+  // share one set of metrics.
+  'courier-oblique': { base: 'Courier-Oblique', metrics: 'Courier', label: 'Courier Italic' },
+  'courier-bold-oblique': { base: 'Courier-BoldOblique', metrics: 'Courier', label: 'Courier Bold Italic' },
 };
 
 export const DEFAULT_FACE = 'helvetica';
+
+/**
+ * The bold cut of a face, or the face unchanged when it has none.
+ *
+ * A table's header row is set in bold, and working that out at each call site
+ * means spelling out the oblique/italic split again every time. Symbol and
+ * ZapfDingbats have no bold in the standard set, so they come back as they
+ * went in rather than naming a face that does not exist.
+ */
+export function boldFace(faceKey) {
+  const key = FACES[faceKey] ? faceKey : DEFAULT_FACE;
+  if (key.includes('bold')) return key;
+
+  const family = key.startsWith('times')
+    ? 'times'
+    : key.startsWith('courier')
+      ? 'courier'
+      : key.startsWith('helvetica')
+        ? 'helvetica'
+        : null;
+  if (!family) return key;
+
+  const slanted = key.includes('italic') || key.includes('oblique');
+  const slant = family === 'times' ? 'italic' : 'oblique';
+  const candidate = slanted ? `${family}-bold-${slant}` : `${family}-bold`;
+  return FACES[candidate] ? candidate : key;
+}
 
 /** Courier is monospaced: every glyph is 600, including the high range. */
 const COURIER_WIDTH = 600;
@@ -199,6 +233,32 @@ const WINANSI_SPECIALS = new Map([
   [0x02dc, 0x98], [0x2122, 0x99], [0x0161, 0x9a], [0x203a, 0x9b],
   [0x0153, 0x9c], [0x017e, 0x9e], [0x0178, 0x9f],
 ]);
+
+/**
+ * The same table, the other way round, for *reading* a document.
+ *
+ * Built from `WINANSI_SPECIALS` rather than written out again: two tables
+ * that have to agree are one table and a bug waiting for whoever edits one of
+ * them.
+ */
+const WINANSI_REVERSE = new Map([...WINANSI_SPECIALS].map(([point, code]) => [code, point]));
+
+/**
+ * One WinAnsi byte as a Unicode code point.
+ *
+ * Latin-1 is an identity map outside 0x80..0x9F, which is why only that block
+ * needs looking up — and why decoding the whole range as Latin-1 looks
+ * correct until a document contains a bullet, a curly quote, an en dash or an
+ * ellipsis. Word puts those in by default.
+ *
+ * A byte with no WinAnsi character at all (0x81, 0x8D, 0x8F, 0x90, 0x9D) has
+ * no sensible answer; U+FFFD says "something was here" rather than inventing
+ * a letter.
+ */
+export function winAnsiToUnicode(code) {
+  if (code < 0x80 || code > 0x9f) return code;
+  return WINANSI_REVERSE.get(code) ?? 0xfffd;
+}
 
 /**
  * Characters that are safe to quietly fold to an ASCII lookalike.
@@ -380,6 +440,53 @@ export function fitSize(text, faceKey, boxWidth, boxHeight, preferred = 12, mini
     if (lines.length * size * LINE_HEIGHT_RATIO <= boxHeight) return size;
   }
   return minimum;
+}
+
+/**
+ * Lay out a bulleted or numbered list.
+ *
+ * ## Why this is here rather than in either place that needs it
+ *
+ * A list is the one piece of text formatting where what is stored and what is
+ * shown differ: the wording holds one line per item, and the markers — the
+ * bullets, or the numbers — are produced from the list's kind and the item's
+ * position. Produce them twice and the preview and the written page will
+ * eventually disagree about where a number starts or how far the text is
+ * indented, which is the kind of difference nobody notices until a document
+ * has been sent.
+ *
+ * Markers hang to the left of a common indent and wrapped continuation lines
+ * align under the item's text, not under its marker — the behaviour every
+ * word processor has and the thing that makes a long list item still read as
+ * one item.
+ *
+ * @param {string} text        one item per line
+ * @param {string} faceKey     the face the item text is set in
+ * @param {number} size        type size in points
+ * @param {number} boxWidth    the width available for the whole list
+ * @param {'bullet'|'number'} kind
+ * @returns {{indent: number, rows: {marker: string, text: string}[]}}
+ */
+export function listLayout(text, faceKey, size, boxWidth, kind) {
+  const items = String(text ?? '').split(/\r\n|[\r\n]/);
+
+  // Every marker is measured before any is placed, so a list that reaches
+  // item 10 does not shift its text right when it gets there.
+  const markers = items.map((_, index) => (kind === 'number' ? `${index + 1}.` : '•'));
+  const widest = markers.reduce((most, marker) => Math.max(most, measure(marker, faceKey, size)), 0);
+  const indent = widest + size * 0.45;
+
+  const available = Math.max(size, (boxWidth || 0) - indent);
+  const rows = [];
+
+  for (const [index, item] of items.entries()) {
+    const lines = item ? wrap(item, faceKey, size, available) : [''];
+    for (const [lineIndex, line] of lines.entries()) {
+      rows.push({ marker: lineIndex === 0 ? markers[index] : '', text: line });
+    }
+  }
+
+  return { indent, rows };
 }
 
 /** Baseline-to-baseline distance as a multiple of the font size. */

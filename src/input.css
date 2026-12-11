@@ -224,7 +224,6 @@
   }
 }
 
-
 /* An advert, with its space booked before it arrives. Plain CSS so it lands
    the same way in every project; min-height rather than height so a taller
    creative grows instead of being cropped. Collapsed by ads.js when the
@@ -332,7 +331,6 @@
   padding: 0;
   list-style: none;
 }
-
 
 /* ---------------------------------------------------------------------------
    The document view.
@@ -587,10 +585,93 @@
 }
 
 /* A line that has been retyped keeps a quiet marker, so it is possible to see
-   at a glance what was changed before downloading. */
+   at a glance what was changed before downloading.
+
+   The marker is a short rule under the line rather than a wash over it: a
+   tinted box with a border hides the paper the words are sitting on, so an
+   edited line stopped matching the rest of the page and looked like a defect
+   in the document rather than a note about it. */
+/* An edited line is left looking exactly like the rest of the page.
+
+   It carried a tint, then a rule underneath it, so that what had been changed
+   could be seen at a glance before downloading. Both were wrong for the same
+   reason: the point of editing text in place is that the result looks like
+   the document, and a marker the editor adds is indistinguishable from a
+   marker the document already had. What changed is listed in the save
+   summary, which is where a record belongs. */
 .text-line[data-edited='true'] {
-  background: rgb(16 185 129 / 14%);
-  border-color: rgb(16 185 129 / 55%);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.text-line[data-edited='true']:hover {
+  background: rgb(99 102 241 / 12%);
+  border-color: rgb(99 102 241 / 45%);
+}
+
+/* A picture the document already contains.
+
+   Invisible until pointed at, like the text layer above it: the page is the
+   document, and a page covered in boxes round every photograph would be a
+   worse thing to read than the file the user opened. */
+.doc-image {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  cursor: pointer;
+  z-index: 1;
+}
+
+.doc-image:hover {
+  background: rgb(14 165 233 / 12%);
+  border-color: rgb(14 165 233 / 55%);
+}
+
+.doc-image:focus-visible {
+  outline: 2px solid #0ea5e9;
+  outline-offset: 1px;
+}
+
+.doc-image[data-selected='true'] {
+  background: rgb(14 165 233 / 16%);
+  border-color: #0ea5e9;
+  box-shadow: 0 0 0 3px rgb(14 165 233 / 20%);
+}
+
+/* The one action a picture in the file currently offers. */
+.doc-image-bar {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 0.375rem;
+  background: #1f2329;
+  box-shadow: 0 6px 16px rgb(0 0 0 / 35%);
+}
+
+.doc-image-remove {
+  padding: 2px 8px;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: #f3f4f6;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.doc-image-remove:hover {
+  background: #b91c1c;
+}
+
+/* A drawing tool takes the pointer back from the picture layer, exactly as it
+   does from the text layer. */
+.page-shell[data-drawing='true'] .doc-image {
+  pointer-events: none;
 }
 
 /* Text this release cannot re-encode — a composite font, or a subset missing
@@ -608,7 +689,6 @@
 #pages[data-tool='edit'] .page-overlay {
   cursor: default;
 }
-
 
 /* ===========================================================================
    The editor shell.
@@ -1389,6 +1469,17 @@
   pointer-events: none;
 }
 
+/* Once something is selected, its whole box is draggable.
+
+   Painted-only hit-testing is right for reaching between overlapping marks,
+   but it makes the thing you are already holding hard to move: the middle of
+   a signature's box is the gap between two strokes, so a press there lands on
+   the page instead of on the mark that is visibly selected. Only the selected
+   object does this, so nothing underneath becomes unreachable. */
+.obj[data-selected='true'] {
+  pointer-events: auto;
+}
+
 .obj-canvas,
 .obj-svg {
   display: block;
@@ -1414,6 +1505,43 @@
   pointer-events: visiblePainted;
 }
 
+/* Table rule grips.
+
+   The layer itself is inert; each grip takes the pointer. They are wider than
+   the rule they sit on because a 1pt line is an impossible target, and they
+   appear only on the selected table. */
+.obj-grips {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.obj-grip {
+  position: absolute;
+  pointer-events: auto;
+  background: transparent;
+  transition: background 90ms ease-out;
+}
+
+.obj-grip-col {
+  inset-block-start: 0;
+  inline-size: 9px;
+  margin-inline-start: -4.5px;
+  cursor: col-resize;
+}
+
+.obj-grip-row {
+  inset-inline-start: 0;
+  block-size: 9px;
+  margin-block-start: -4.5px;
+  cursor: row-resize;
+}
+
+.obj-grip:hover,
+.obj-grip[data-dragging='true'] {
+  background: rgb(99 102 241 / 45%);
+}
+
 /* The generous invisible copy of each shape, so a thin line can be grabbed. */
 .obj-hit {
   pointer-events: stroke;
@@ -1435,6 +1563,18 @@
   cursor: text;
 }
 
+/* A list's bullets or numbers, in a column of their own.
+
+   Outside the editable text deliberately: a marker that is part of the
+   wording is one a backspace can delete, and a number that is typed rather
+   than counted stops being right the moment an item is inserted above it. */
+.obj-list-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
 .obj[data-editing='true'] {
   cursor: text;
 }
@@ -1442,6 +1582,25 @@
 .obj[data-editing='true']::before {
   border-color: #4f46e5;
   border-style: solid;
+}
+
+/* Plain text is words on the page, not a field to fill in.
+
+   A callout, a stamp or a note genuinely is a box and keeps its outline. A
+   text object is just letters, so while it is being typed into it shows a
+   caret and nothing else — click, type, and the words appear where the
+   pointer was, which is what every text tool does and what this one looked
+   like it was refusing to do. The outline and handles come back when it is
+   selected afterwards, which is when they are needed to move or resize it. */
+.obj[data-kind='text'][data-editing='true']::before,
+.obj[data-kind='text'][data-editing='true']:hover::before {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.obj[data-kind='text'][data-editing='true'] .obj-handle,
+.obj[data-kind='text'][data-editing='true'] .obj-rotate {
+  display: none;
 }
 
 /* Handles, shown only on the selected object: showing them on every one turns
@@ -1584,6 +1743,239 @@
 
 .page-shell[data-drawing='true'] .text-line {
   pointer-events: none;
+}
+
+/* A band that is showing the mark itself — a freehand stroke, or the edges of
+   a polygon being clicked out — drops the dashed rectangle. The box is
+   scaffolding for a shape you cannot see yet; once the shape is on screen the
+   box is just noise around it. */
+.drawband[data-ink='true'] {
+  border: none;
+  background: none;
+}
+
+.drawband > svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* The picture-comparison mask, stretched over the page it was computed for.
+   Scaled by CSS rather than re-rendered: the mask is at a fixed 96 dpi while
+   the page on screen is at whatever the zoom is, and letting the browser
+   scale it keeps the two aligned at every zoom level for free. */
+.diffmask {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* Nearest-neighbour, so a single changed pixel stays visible instead of
+     being blurred away by smooth scaling. */
+  image-rendering: pixelated;
+}
+
+/* Added and removed words in the comparison panel. Underline as well as
+   colour, because colour alone is no distinction for a reader who cannot
+   tell these two apart. */
+.diff-added {
+  border-radius: 0.125rem;
+  background: rgb(22 163 74 / 18%);
+  box-shadow: inset 0 -0.15em 0 rgb(22 163 74 / 55%);
+}
+
+.diff-removed {
+  border-radius: 0.125rem;
+  background: rgb(220 38 38 / 15%);
+  text-decoration: line-through;
+  text-decoration-color: rgb(220 38 38 / 70%);
+}
+
+/* A form field waiting to be written. Translucent and dashed, because unlike
+   a redaction mark it is not hiding anything — it is showing where something
+   will be. The blue is the same family as the crop band, since both are
+   "this is pending" rather than "this is content". */
+.fieldbox {
+  position: absolute;
+  z-index: 5;
+  border: 1.5px dashed #2563eb;
+  background: rgb(37 99 235 / 10%);
+  cursor: default;
+}
+
+.fieldbox[data-kind='checkbox'],
+.fieldbox[data-kind='radio'] {
+  border-style: solid;
+}
+
+.fieldbox[data-kind='signature'] {
+  border-color: #7c3aed;
+  background: rgb(124 58 237 / 10%);
+}
+
+/* The name, above the box, so it does not cover the area being positioned.
+   Clipped rather than wrapped: a long field name should not reflow the page. */
+.fieldbox-tag {
+  position: absolute;
+  inset-block-end: 100%;
+  inset-inline-start: 0;
+  max-width: 14rem;
+  overflow: hidden;
+  padding: 0 0.25rem;
+  border-radius: 0.25rem 0.25rem 0 0;
+  background: #2563eb;
+  color: #fff;
+  font-size: 0.625rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.fieldbox-x {
+  position: absolute;
+  inset-block-start: -0.55rem;
+  inset-inline-end: -0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 999px;
+  background: #b42318;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fieldbox-x:hover {
+  background: #912018;
+}
+
+/* An area marked for redaction. Solid, not translucent: the whole point is
+   that the content under it is going, and a see-through mark would read as a
+   highlight. The hatching is what distinguishes it from a whiteout block,
+   which looks identical once drawn and does the opposite thing. */
+.redactmark {
+  position: absolute;
+  z-index: 5;
+  background:
+    repeating-linear-gradient(
+      45deg,
+      #111 0,
+      #111 6px,
+      #3a3a3a 6px,
+      #3a3a3a 12px
+    );
+  border: 1px solid #000;
+  cursor: default;
+}
+
+/* The retract button sits just outside the mark's top-right corner so it does
+   not cover the area being judged. */
+.redactmark-x {
+  position: absolute;
+  inset-block-start: -0.55rem;
+  inset-inline-end: -0.55rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 999px;
+  background: #b42318;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.redactmark-x:hover {
+  background: #912018;
+}
+
+/* The crop rectangle, which stays visible after the drag ends: the panel
+   asks the user to confirm a crop, and a band that vanished on pointer-up
+   would be asking them to confirm something they can no longer see. Brighter
+   than .drawband, and with the area outside it dimmed by the ring shadow, so
+   it reads as "this is what you keep" rather than "this is a selection". */
+.cropband {
+  position: absolute;
+  z-index: 4;
+  border: 1.5px solid #4f46e5;
+  box-shadow: 0 0 0 9999px rgb(15 23 42 / 38%);
+  pointer-events: none;
+}
+
+/* The nine-square position picker in the page-number panel. A dropdown
+   reading "bottom-center" is a list of words; this is the thing itself. */
+.posbtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1.3;
+  border: 1px solid rgb(148 163 184 / 60%);
+  border-radius: 0.5rem;
+  background: #fff;
+  cursor: pointer;
+}
+
+.posbtn:hover {
+  background: rgb(79 70 229 / 8%);
+}
+
+.posbtn[aria-checked='true'] {
+  border-color: #4f46e5;
+  background: rgb(79 70 229 / 12%);
+}
+
+.posdot {
+  width: 0.3rem;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: rgb(100 116 139 / 70%);
+}
+
+.posbtn[aria-checked='true'] .posdot {
+  background: #4f46e5;
+}
+
+/* The grid is read as a page, so the dots sit where the number will. The
+   first three buttons are the top row and the last three the bottom, which
+   is the order NUMBER_POSITIONS declares them in. */
+.posbtn:nth-child(-n + 3) {
+  align-items: flex-start;
+  padding-block-start: 0.3rem;
+}
+
+.posbtn:nth-child(n + 4) {
+  align-items: flex-end;
+  padding-block-end: 0.3rem;
+}
+
+.posbtn:nth-child(3n + 1) {
+  justify-content: flex-start;
+  padding-inline-start: 0.35rem;
+}
+
+.posbtn:nth-child(3n) {
+  justify-content: flex-end;
+  padding-inline-end: 0.35rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .posbtn {
+    border-color: rgb(71 85 105 / 70%);
+    background: #0f172a;
+  }
 }
 
 /* The rubber band shown while dragging out a new shape. */
@@ -1992,6 +2384,16 @@
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: 0 12px 32px rgb(0 0 0 / 12%);
+  /*
+   * The More menu holds every tool that is not an everyday one, and it has
+   * grown past the height of a laptop window: without this the last rows sit
+   * below the bottom of the screen and cannot be reached at all. Capped
+   * against the viewport rather than a fixed height, so a short window
+   * scrolls and a tall one does not.
+   */
+  max-block-size: calc(100vh - 7rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .menu-item {
@@ -2358,6 +2760,61 @@
 .done-dialog::backdrop {
   background: rgb(28 26 24 / 45%);
   backdrop-filter: blur(2px);
+}
+
+/*
+ * The scan dialog is the one modal with a workspace in it: a camera view, a
+ * row per captured page, and the settings that apply to all of them. So it
+ * widens the shared dialog and is allowed to scroll, which nothing else here
+ * needs to.
+ */
+.scan-dialog {
+  inline-size: min(94vw, 46rem);
+  max-block-size: min(88vh, 54rem);
+  overflow-y: auto;
+}
+
+.scan-dialog[data-busy='true'] {
+  cursor: progress;
+}
+
+/* The live camera. 4:3 because that is what a phone's back camera gives, and
+   a fixed ratio stops the dialog jumping when the stream starts. */
+.scanshot {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: #1c1a18;
+}
+
+.scanvideo {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.scangrid {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.scanthumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 3.5rem;
+  block-size: 4.5rem;
+  overflow: hidden;
+  border: 1px solid rgb(0 0 0 / 10%);
+  border-radius: 0.375rem;
+  background: #fff;
+}
+
+.scanthumb-img {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  object-fit: contain;
 }
 
 .done-head {

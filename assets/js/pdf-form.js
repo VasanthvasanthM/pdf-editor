@@ -41,7 +41,8 @@
  * rather than the default.
  */
 
-import { Ref, Name, PdfStream, PdfString, name, latin1 } from './pdf-lex.js';
+import { Ref, Name, PdfStream, PdfString, name, latin1, textString, toBytes } from './pdf-lex.js';
+import { PdfError } from './pdf-doc.js';
 import { ContentBuilder, num, literalString } from './pdf-content.js';
 import {
   encodeWinAnsi,
@@ -88,24 +89,14 @@ const PADDING = 2;
 
 const asName = (value) => (value instanceof Name ? value.name : undefined);
 
-/** A PDF string's text. Handles the UTF-16BE form authoring tools emit. */
-function stringText(value) {
-  if (value instanceof PdfString) {
-    const bytes = value.bytes;
-    if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
-      let out = '';
-      for (let i = 2; i + 1 < bytes.length; i += 2) {
-        out += String.fromCharCode((bytes[i] << 8) | bytes[i + 1]);
-      }
-      return out;
-    }
-    return latin1(bytes);
-  }
-  if (value instanceof Name) return value.name;
-  if (typeof value === 'string') return value;
-  if (typeof value === 'number') return String(value);
-  return '';
-}
+/**
+ * A PDF string's text.
+ *
+ * The decoder itself lives in `pdf-lex.js`, beside the string type: the PDF/A
+ * writer needs the same thing for a document title, and two copies of a
+ * character-encoding rule is one copy too many.
+ */
+const stringText = textString;
 
 /**
  * Encode text for a `/V` value.
@@ -937,6 +928,475 @@ function removeAnnotation(rewriter, page, ref) {
 
   if (filtered.length) page.dict.set('Annots', filtered);
   else page.dict.delete('Annots');
+}
+
+
+// ===========================================================================
+// Creating fields — "prepare a form"
+//
+// The other direction from everything above. `readForm` discovers fields a
+// document already has; this adds ones it does not, which is what turns a
+// printed-and-scanned form into one somebody can type into.
+//
+// ## Why the field and the widget are one object
+//
+// The specification allows a field dictionary and its widget annotation to be
+// separate objects joined by `/Parent` and `/Kids`, and that is what a field
+// appearing on several pages needs. For a field created here there is exactly
+// one widget, and the specification explicitly permits merging the two into a
+// single dictionary. Doing that is not a shortcut: a parent-and-kid pair for
+// one widget is the shape that most often confuses readers, because the type
+// and the default appearance are inherited rather than present, and a reader
+// that looks only at the leaf gets them wrong.
+//
+// `readForm` above handles both shapes, so a document that mixes fields this
+// tool created with fields an authoring tool created still reads correctly.
+// ===========================================================================
+
+/** Field kinds that can be created, and the `/FT` each one needs. */
+export const CREATABLE_KINDS = {
+  text: { type: 'Tx', flags: 0 },
+  multiline: { type: 'Tx', flags: FLAG.multiline },
+  checkbox: { type: 'Btn', flags: 0 },
+  radio: { type: 'Btn', flags: FLAG.radio | FLAG.noToggleToOff },
+  dropdown: { type: 'Ch', flags: FLAG.combo },
+  list: { type: 'Ch', flags: 0 },
+  signature: { type: 'Sig', flags: 0 },
+};
+
+/**
+ * The default appearance string every new field carries.
+ *
+ * `/Helv 0 Tf 0 g` — the zero is the specification's "size it to fit", which
+ * is what a field someone will type an unknown amount into wants. The font
+ * has to exist in `/AcroForm /DR`, which `ensureAcroForm` guarantees.
+ */
+const DEFAULT_DA = '/Helv 0 Tf 0 g';
+
+/**
+ * Make sure the document has an `/AcroForm`, and return it.
+ *
+ * A document with no form at all is the common case here — that is the whole
+ * point of the tool — so the dictionary, its field list and its default
+ * resources all have to be created. `/DR` is the one people forget: without a
+ * font resource in it, a reader asked to regenerate an appearance has no font
+ * to do it with, and some refuse to render the field at all.
+ */
+export function ensureAcroForm(rewriter) {
+  const catalog = rewriter.get(rewriter.catalogRef);
+  if (!(catalog instanceof Map)) throw new PdfError('no-catalog');
+
+  let form = rewriter.deref(catalog.get('AcroForm'));
+  if (!(form instanceof Map)) {
+    form = new Map();
+    catalog.set('AcroForm', rewriter.allocate(form));
+  }
+
+  if (!Array.isArray(rewriter.deref(form.get('Fields')))) form.set('Fields', []);
+  if (!form.has('DA')) form.set('DA', new PdfString(toBytes(DEFAULT_DA)));
+  if (!form.has('Q')) form.set('Q', 0);
+
+  // The resource dictionary, with Helvetica under the name /DA refers to.
+  const resources = ensureMap(form, 'DR');
+  const fonts = ensureMap(resources, 'Font');
+  if (!fonts.has('Helv')) fonts.set('Helv', rewriter.allocate(fontDict(DEFAULT_FACE)));
+
+  // Signature fields need this, and it is harmless otherwise: it tells a
+  // reader the document's appearance streams are ours and complete.
+  form.delete('NeedAppearances');
+
+  return form;
+}
+
+/**
+ * A field name that is not already taken.
+ *
+ * Two fields with the same fully qualified name are *one* field with two
+ * widgets as far as a reader is concerned — type in one and the other fills
+ * in too. That is occasionally wanted and never wanted by accident, so a
+ * requested name that collides gets a numeric suffix.
+ */
+export function uniqueFieldName(rewriter, form, preferred) {
+  const taken = new Set();
+  const walk = (ref, depth = 0) => {
+    if (depth > 32) return;
+    const dict = rewriter.deref(ref);
+    if (!(dict instanceof Map)) return;
+    const own = stringText(rewriter.deref(dict.get('T')));
+    if (own) taken.add(own);
+    const kids = rewriter.deref(dict.get('Kids'));
+    if (Array.isArray(kids)) for (const kid of kids) walk(kid, depth + 1);
+  };
+  const roots = rewriter.deref(form.get('Fields'));
+  if (Array.isArray(roots)) for (const ref of roots) walk(ref);
+
+  const base = String(preferred ?? '').trim() || 'Field';
+  if (!taken.has(base)) return base;
+
+  let n = 2;
+  while (taken.has(`${base} ${n}`)) n += 1;
+  return `${base} ${n}`;
+}
+
+/**
+ * Add one fillable field to a page.
+ *
+ * `rect` is `[x0, y0, x1, y1]` in PDF user space, which is what the widget's
+ * `/Rect` wants and what the geometry module produces from a drag.
+ *
+ * @param {DocumentRewriter} rewriter
+ * @param {object} page a page record from the rewriter
+ * @param {{
+ *   kind: keyof CREATABLE_KINDS,
+ *   rect: number[],
+ *   name?: string,
+ *   tooltip?: string,
+ *   required?: boolean,
+ *   readOnly?: boolean,
+ *   maxLen?: number,
+ *   options?: string[],
+ *   value?: string,
+ *   group?: string,
+ *   align?: 0 | 1 | 2,
+ * }} spec
+ */
+export function addField(rewriter, page, spec) {
+  const kind = CREATABLE_KINDS[spec?.kind] ? spec.kind : 'text';
+  const shape = CREATABLE_KINDS[kind];
+
+  const rect = normaliseWidgetRect(spec?.rect);
+  if (!rect) return null;
+
+  const form = ensureAcroForm(rewriter);
+
+  // A radio button belongs to a group: every button sharing a group is one
+  // field with several widgets, which is the only arrangement that makes them
+  // mutually exclusive. So a radio goes through a different path entirely.
+  if (kind === 'radio') return addRadioButton(rewriter, page, form, rect, spec);
+
+  let flags = shape.flags;
+  if (spec?.required) flags |= FLAG.required;
+  if (spec?.readOnly) flags |= FLAG.readOnly;
+
+  const fieldName = uniqueFieldName(rewriter, form, spec?.name || defaultNameFor(kind));
+
+  const dict = new Map([
+    // Both the field and the annotation, in one object. See the note above.
+    ['Type', name('Annot')],
+    ['Subtype', name('Widget')],
+    ['FT', name(shape.type)],
+    ['T', pdfText(fieldName)],
+    ['Rect', rect],
+    ['F', 4], // print — a field that does not print is invisible on paper
+    ['P', page.ref],
+    ['DA', new PdfString(toBytes(DEFAULT_DA))],
+  ]);
+
+  if (flags) dict.set('Ff', flags);
+  if (spec?.tooltip) dict.set('TU', pdfText(spec.tooltip));
+  if (Number.isInteger(spec?.align) && spec.align > 0) dict.set('Q', spec.align);
+
+  if (shape.type === 'Tx') {
+    const maxLen = Math.floor(Number(spec?.maxLen) || 0);
+    if (maxLen > 0) dict.set('MaxLen', maxLen);
+    dict.set('V', pdfText(spec?.value ?? ''));
+  }
+
+  if (shape.type === 'Ch') {
+    const options = (Array.isArray(spec?.options) ? spec.options : [])
+      .map((option) => String(option ?? '').trim())
+      .filter(Boolean);
+    dict.set('Opt', options.map((option) => pdfText(option)));
+    const value = options.includes(spec?.value) ? spec.value : '';
+    dict.set('V', pdfText(value));
+  }
+
+  if (kind === 'checkbox') {
+    // `/AS` selects which appearance is showing, and must name a state that
+    // exists in `/AP /N`. A checkbox with `/AS /Off` and no `/Off` appearance
+    // renders as nothing at all in several readers.
+    const on = spec?.exportValue ? String(spec.exportValue) : 'Yes';
+    dict.set('V', name(spec?.value ? on : 'Off'));
+    dict.set('AS', name(spec?.value ? on : 'Off'));
+    dict.set('DV', name('Off'));
+  }
+
+  const ref = rewriter.allocate(dict);
+
+  // Both lists, because they are two independent paths to the same widget: a
+  // reader finds the field through /AcroForm and draws it through /Annots. A
+  // field in only one of them either does not appear or does not work.
+  appendToFields(rewriter, form, ref);
+  appendToAnnots(rewriter, page, ref);
+
+  const created = {
+    ref,
+    dict,
+    name: fieldName,
+    kind,
+    rect,
+    exportValue: kind === 'checkbox' ? (spec?.exportValue ?? 'Yes') : undefined,
+  };
+
+  refreshNewFieldAppearance(rewriter, created);
+  return created;
+}
+
+/**
+ * Add one button to a radio group, creating the group's parent if needed.
+ *
+ * The parent holds the name, the type and the value; each kid holds a
+ * rectangle and an appearance whose "on" state is that kid's export value.
+ * Selecting one is a matter of the parent's `/V` naming that state, which is
+ * what makes the group exclusive without any script.
+ */
+function addRadioButton(rewriter, page, form, rect, spec) {
+  // `group` is what ties buttons together, but a caller that passed only a
+  // name meant that to be the group — a radio's name *is* its group, since
+  // the buttons share one field.
+  const group = String(spec?.group ?? spec?.name ?? '').trim() || 'Choice';
+  const parentRef = findRadioGroup(rewriter, form, group) ?? createRadioGroup(rewriter, form, group, spec);
+  const parent = rewriter.deref(parentRef);
+  if (!(parent instanceof Map)) return null;
+
+  const kids = Array.isArray(rewriter.deref(parent.get('Kids')))
+    ? rewriter.deref(parent.get('Kids'))
+    : [];
+
+  // Export values have to differ within a group, or two buttons answer to the
+  // same state and both light up together.
+  const used = new Set();
+  for (const kid of kids) {
+    const dict = rewriter.deref(kid);
+    const appearances = dict instanceof Map ? rewriter.deref(dict.get('AP')) : null;
+    const normal = appearances instanceof Map ? rewriter.deref(appearances.get('N')) : null;
+    if (normal instanceof Map) for (const key of normal.keys()) if (key !== 'Off') used.add(key);
+  }
+
+  let exportValue = String(spec?.exportValue ?? '').trim() || `Option${kids.length + 1}`;
+  let n = kids.length + 1;
+  while (used.has(exportValue)) {
+    n += 1;
+    exportValue = `Option${n}`;
+  }
+
+  const dict = new Map([
+    ['Type', name('Annot')],
+    ['Subtype', name('Widget')],
+    ['Rect', rect],
+    ['F', 4],
+    ['P', page.ref],
+    ['Parent', parentRef],
+    ['AS', name('Off')],
+  ]);
+
+  const ref = rewriter.allocate(dict);
+  parent.set('Kids', [...kids, ref]);
+  appendToAnnots(rewriter, page, ref);
+
+  const created = { ref, dict, name: group, kind: 'radio', rect, exportValue, parentRef };
+  refreshNewFieldAppearance(rewriter, created);
+  return created;
+}
+
+function findRadioGroup(rewriter, form, group) {
+  const roots = rewriter.deref(form.get('Fields'));
+  if (!Array.isArray(roots)) return null;
+
+  for (const ref of roots) {
+    const dict = rewriter.deref(ref);
+    if (!(dict instanceof Map)) continue;
+    if (asName(rewriter.deref(dict.get('FT'))) !== 'Btn') continue;
+    const flags = Number(rewriter.deref(dict.get('Ff'))) || 0;
+    if (!(flags & FLAG.radio)) continue;
+    if (stringText(rewriter.deref(dict.get('T'))) === group) return ref;
+  }
+  return null;
+}
+
+function createRadioGroup(rewriter, form, group, spec) {
+  const unique = uniqueFieldName(rewriter, form, group);
+  let flags = FLAG.radio | FLAG.noToggleToOff;
+  if (spec?.required) flags |= FLAG.required;
+  if (spec?.readOnly) flags |= FLAG.readOnly;
+
+  const parent = new Map([
+    ['FT', name('Btn')],
+    ['T', pdfText(unique)],
+    ['Ff', flags],
+    ['V', name('Off')],
+    ['DV', name('Off')],
+    ['DA', new PdfString(toBytes(DEFAULT_DA))],
+    ['Kids', []],
+  ]);
+  if (spec?.tooltip) parent.set('TU', pdfText(spec.tooltip));
+
+  const ref = rewriter.allocate(parent);
+  appendToFields(rewriter, form, ref);
+  return ref;
+}
+
+/**
+ * Draw the appearance a brand-new field starts with.
+ *
+ * An empty text field still needs an `/AP /N`: without one, readers that do
+ * not regenerate appearances draw nothing, so the field is invisible and
+ * unclickable — which looks exactly like the tool having failed. The chrome
+ * (border and background) is the whole of what an empty field shows, and it
+ * is also the only cue that there is something here to type in.
+ */
+function refreshNewFieldAppearance(rewriter, created) {
+  const [x0, y0, x1, y1] = created.rect;
+  const width = x1 - x0;
+  const height = y1 - y0;
+  const colors = { background: '#ffffff', border: '#5b6472' };
+  const border = 1;
+
+  if (created.kind === 'checkbox' || created.kind === 'radio') {
+    const radio = created.kind === 'radio';
+    const off = appearanceXObject(rewriter, {
+      width,
+      height,
+      draw(builder) {
+        drawFieldChrome(builder, { width, height, colors, border, round: radio });
+      },
+    });
+    const on = appearanceXObject(rewriter, {
+      width,
+      height,
+      draw(builder) {
+        drawFieldChrome(builder, { width, height, colors, border, round: radio });
+        drawFieldMark(builder, { width, height, radio, color: '#101010' });
+      },
+    });
+
+    const appearances = ensureMap(created.dict, 'AP');
+    appearances.set(
+      'N',
+      new Map([
+        ['Off', rewriter.allocate(off)],
+        [created.exportValue ?? 'Yes', rewriter.allocate(on)],
+      ]),
+    );
+    return;
+  }
+
+  const stream = appearanceXObject(rewriter, {
+    width,
+    height,
+    face: DEFAULT_FACE,
+    draw(builder) {
+      drawFieldChrome(builder, { width, height, colors, border, round: false });
+    },
+  });
+  const appearances = ensureMap(created.dict, 'AP');
+  appearances.set('N', rewriter.allocate(stream));
+}
+
+/** A field's own border and background, round for a radio button. */
+function drawFieldChrome(builder, { width, height, colors, border, round }) {
+  if (round) {
+    const r = Math.min(width, height) / 2;
+    const cx = width / 2;
+    const cy = height / 2;
+    const k = r * 0.5523;
+    builder.fillColor(colors.background);
+    builder.moveTo(cx - r, cy);
+    builder.curveTo(cx - r, cy + k, cx - k, cy + r, cx, cy + r);
+    builder.curveTo(cx + k, cy + r, cx + r, cy + k, cx + r, cy);
+    builder.curveTo(cx + r, cy - k, cx + k, cy - r, cx, cy - r);
+    builder.curveTo(cx - k, cy - r, cx - r, cy - k, cx - r, cy);
+    builder.closePath();
+    builder.fill();
+
+    builder.strokeColor(colors.border).lineWidth(border);
+    builder.moveTo(cx - r + border / 2, cy);
+    builder.curveTo(cx - r + border / 2, cy + k, cx - k, cy + r - border / 2, cx, cy + r - border / 2);
+    builder.curveTo(cx + k, cy + r - border / 2, cx + r - border / 2, cy + k, cx + r - border / 2, cy);
+    builder.curveTo(cx + r - border / 2, cy - k, cx + k, cy - r + border / 2, cx, cy - r + border / 2);
+    builder.curveTo(cx - k, cy - r + border / 2, cx - r + border / 2, cy - k, cx - r + border / 2, cy);
+    builder.closePath();
+    builder.stroke();
+    return;
+  }
+
+  drawChrome(builder, { width, height, colors, border });
+}
+
+/**
+ * The tick or the dot, as vector paths.
+ *
+ * The same choice as `buttonAppearances` makes, for the same reason: drawing
+ * these from ZapfDingbats means a reader without the font shows a ticked box
+ * as empty, which is the worst way for a checkbox to fail.
+ */
+function drawFieldMark(builder, { width, height, radio, color }) {
+  const cx = width / 2;
+  const cy = height / 2;
+
+  if (radio) {
+    const r = Math.min(width, height) * 0.22;
+    const k = r * 0.5523;
+    builder.fillColor(color);
+    builder.moveTo(cx - r, cy);
+    builder.curveTo(cx - r, cy + k, cx - k, cy + r, cx, cy + r);
+    builder.curveTo(cx + k, cy + r, cx + r, cy + k, cx + r, cy);
+    builder.curveTo(cx + r, cy - k, cx + k, cy - r, cx, cy - r);
+    builder.curveTo(cx - k, cy - r, cx - r, cy - k, cx - r, cy);
+    builder.closePath();
+    builder.fill();
+    return;
+  }
+
+  const s = Math.min(width, height) * 0.3;
+  builder
+    .strokeColor(color)
+    .lineWidth(Math.max(1, s * 0.3))
+    .lineCap(1)
+    .lineJoin(1)
+    .moveTo(cx - s, cy)
+    .lineTo(cx - s * 0.2, cy - s * 0.7)
+    .lineTo(cx + s, cy + s * 0.6)
+    .stroke();
+}
+
+/** `[x0, y0, x1, y1]`, corners ordered, big enough to click. */
+function normaliseWidgetRect(rect) {
+  if (!Array.isArray(rect) || rect.length < 4) return null;
+  const nums = rect.slice(0, 4).map(Number);
+  if (!nums.every(Number.isFinite)) return null;
+
+  const [a, b, c, d] = nums;
+  const out = [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)];
+  // Below about this size a field cannot be hit with a mouse, let alone a
+  // finger, and a zero-height one is invisible.
+  if (out[2] - out[0] < MIN_FIELD_SIDE || out[3] - out[1] < MIN_FIELD_SIDE) return null;
+  return out;
+}
+
+/** Smallest field side, in points. Roughly 4mm: a touchable target. */
+const MIN_FIELD_SIDE = 8;
+
+function defaultNameFor(kind) {
+  const labels = {
+    text: 'Text',
+    multiline: 'Notes',
+    checkbox: 'Tick',
+    dropdown: 'Choice',
+    list: 'List',
+    signature: 'Signature',
+  };
+  return labels[kind] ?? 'Field';
+}
+
+function appendToFields(rewriter, form, ref) {
+  const fields = rewriter.deref(form.get('Fields'));
+  form.set('Fields', Array.isArray(fields) ? [...fields, ref] : [ref]);
+}
+
+function appendToAnnots(rewriter, page, ref) {
+  const annots = rewriter.deref(page.dict.get('Annots'));
+  page.dict.set('Annots', Array.isArray(annots) ? [...annots, ref] : [ref]);
 }
 
 export { FLAG, stringText, pdfText, parseDefaultAppearance };

@@ -21,6 +21,7 @@
 import { store, work, documentKey, WORK_TTL_MS } from './store.js';
 import { t, applyTranslations, formatNumber } from './i18n.js';
 import { EditSession, PdfError } from './pdf-edit.js';
+import { describeRefusal } from './pdf-text-rewrite.js';
 import { Viewer, loadPdfjs } from './viewer.js';
 import { FACES, DEFAULT_FACE, encodable } from './pdf-fonts.js';
 import { pdfRectToCanvas } from './pdf-geometry.js';
@@ -28,6 +29,39 @@ import { EditorUI } from './editor-ui.js';
 import { mergePdfs } from './pdf-merge.js';
 import { compressPdf } from './pdf-compress.js';
 import { blankDocument } from './pdf-create.js';
+import { repairPdf } from './pdf-repair.js';
+import {
+  rasterisePages,
+  renderPageImageData,
+  pageSizes,
+  RASTER_FORMATS,
+} from './pdf-raster.js';
+import { compareText, comparePixels, describeComparison } from './pdf-compare.js';
+import { scanToPdf } from './pdf-scan.js';
+import { pdfToDocx } from './pdf-to-docx.js';
+import { pdfToPptx } from './pdf-to-pptx.js';
+import { pdfToXlsx } from './pdf-to-xlsx.js';
+import { makeSearchable, ocrSupported, OCR_DOWNLOAD_MB } from './pdf-ocr.js';
+import { toPdfA, PDFA_PART, PDFA_CONFORMANCE } from './pdf-pdfa.js';
+import { PdfDocument } from './pdf-doc.js';
+import { openScanDialog } from './scan-ui.js';
+import { makeZip, zipLimitsExceeded } from './zip.js';
+import {
+  buildNumberPanel,
+  buildWatermarkPanel,
+  buildCropPanel,
+  buildSplitPanel,
+  buildImagePanel,
+  buildRepairPanel,
+  buildProtectPanel,
+  buildRedactPanel,
+  buildPreparePanel,
+  buildComparePanel,
+  buildConvertPanel,
+  buildOcrPanel,
+  buildArchivePanel,
+  askPassword,
+} from './editor-panels.js';
 import {
   SignaturePad,
   SCRIPT_FACES,
@@ -39,6 +73,28 @@ import {
 } from './signature-pad.js';
 
 const $ = (id) => document.getElementById(id);
+
+/**
+ * Panels built in code rather than found in the template.
+ *
+ * Keyed by the id the More menu and the catalogue use, so adding a row there
+ * and a builder here is the whole of adding a document-wide tool.
+ */
+const BUILT_PANELS = {
+  numbers: buildNumberPanel,
+  watermark: buildWatermarkPanel,
+  crop: buildCropPanel,
+  split: buildSplitPanel,
+  images: buildImagePanel,
+  repair: buildRepairPanel,
+  protect: buildProtectPanel,
+  redact: buildRedactPanel,
+  prepare: buildPreparePanel,
+  compare: buildComparePanel,
+  convert: buildConvertPanel,
+  ocr: buildOcrPanel,
+  archive: buildArchivePanel,
+};
 
 /** Work in progress is written back this long after the last change. */
 const AUTOSAVE_DEBOUNCE_MS = 1200;
@@ -57,8 +113,52 @@ const state = {
   pendingStamp: null,
   /** The text line currently open for editing, if any. */
   editingLine: null,
+  /**
+   * The last structural check, kept so its rebuilt bytes can be downloaded.
+   *
+   * Held rather than rebuilt on the download press: the check is the slow
+   * part, and repairing twice to hand over the second result invites the two
+   * disagreeing if anything about the document changed in between.
+   */
+  repairReport: null,
+  /**
+   * Whether a decoration change is waiting to be drawn, and the pass drawing
+   * one now. Together they coalesce a run of presses into a single rebuild
+   * without dropping the last of them. See `setDecoration`.
+   */
+  decorationsDirty: false,
+  decorationRun: null,
+  /**
+   * The last comparison against another file: its name, bytes and report.
+   *
+   * Held rather than recomputed because the bytes are needed again for the
+   * picture comparison, and re-reading the file would mean a second trip to
+   * the file picker. Dropped when another document is opened — a report about
+   * a file that is no longer on screen is worse than none.
+   */
+  comparison: null,
+  /**
+   * The last Office conversion, kept so the panel can report what happened.
+   *
+   * A conversion produces a file and changes nothing about the document, so
+   * this is a report rather than state — the same shape as `comparison`.
+   */
+  conversion: null,
+  /**
+   * The last recognition pass: how many words, and how sure of them.
+   *
+   * Unlike a conversion, OCR *changes the document* — the text layer goes
+   * into the open file — so this is only the report of what happened.
+   */
+  ocr: null,
+  /** The last archive copy's report: what was embedded, what could not be. */
+  archive: null,
   /** pageIndex -> extracted lines, mirrored for the overlay. */
   textLines: new Map(),
+  /** pageIndex -> located pictures already in the file. */
+  docImages: new Map(),
+  /** The picture currently selected, as {pageIndex, id}. */
+  selectedImage: null,
   selectedId: null,
   autosaveTimer: 0,
   output: null,
@@ -111,7 +211,7 @@ function buildEditorUI() {
 
       /** Say why a line cannot be retyped, in the sentence for its reason. */
       explainLine: (line) => {
-        toast(t(`edit.refuse.${refusalKey(line.reason)}`, { chars: '' }), { error: true });
+        toast(refusalMessage(line.reason), { error: true });
       },
 
       /**
@@ -129,6 +229,15 @@ function buildEditorUI() {
 
       /** Hand the shell whichever side panel the catalogue asked for. */
       panel: (id) => {
+        // The document-wide tools build their panels rather than finding them
+        // in the template: they are forms over one spec each, and putting
+        // seven of them in the markup would mean seven copies in seven
+        // locales of strings the panel can look up for itself.
+        if (BUILT_PANELS[id]) {
+          openBuiltPanel(id);
+          return;
+        }
+
         const map = { edit: 'edit', sign: 'sign', form: 'fill', text: 'text' };
         const element = map[id] ? document.querySelector(`[data-tool-panel="${map[id]}"]`) : null;
         if (!element) {
@@ -137,6 +246,15 @@ function buildEditorUI() {
         }
         element.hidden = false;
         selectTool(map[id]);
+
+        // Editing the document's own words happens on the text layer, and that
+        // layer is click-through while a drawing tool is live
+        // (.page-shell[data-drawing] .text-line). Opening this panel from the
+        // More menu changed the panel but left the previous tool armed, so
+        // every line ignored the pointer and the feature looked dead. The
+        // panel and the arrow have to arrive together.
+        if (id === 'edit') ui.setMode('select');
+
         ui.showPanel(id, element);
       },
 
@@ -168,9 +286,38 @@ function buildEditorUI() {
       },
 
       pageCommand: (command, index, options) => runPageCommand(command, index, options),
-      action: (name) => {
+
+      /** A drag with the redact tool marks an area; it places nothing. */
+      markRedaction: (pageIndex, rect) =>
+        changeRedactions((session) => session.addRedaction({ pageIndex, ...rect })),
+      unmarkRedaction: (id) => changeRedactions((session) => session.removeRedaction(id)),
+
+      /** A drag with a field tool adds a field; it places nothing. */
+      addFormField: (pageIndex, rect, kind) =>
+        changeFormFields((session) =>
+          session.addFormField({
+            pageIndex,
+            kind,
+            rect: [rect.x, rect.y, rect.x + rect.width, rect.y + rect.height],
+          }),
+        ),
+      removeFormField: (id) => changeFormFields((session) => session.removeFormField(id)),
+      action: (name, options) => {
         if (name === 'combine') return combineFiles();
+        if (name === 'scan') return startScan();
+        if (name === 'convert-docx') return convertDocument('docx');
+        if (name === 'convert-pptx') return convertDocument('pptx');
+        if (name === 'convert-xlsx') return convertDocument('xlsx');
+        if (name === 'ocr-page') return recogniseText({ currentPageOnly: true });
+        if (name === 'ocr-all') return recogniseText({ currentPageOnly: false });
+        if (name === 'archive-make') return makeArchiveCopy();
         if (name === 'compress') return compressDocument();
+        if (name === 'export-images') return exportImages(options);
+        if (name === 'split-download') return downloadRange(options);
+        if (name === 'repair') return runRepair();
+        if (name === 'repair-download') return downloadRepair();
+        if (name === 'compare-pick') return pickComparison();
+        if (name === 'compare-pixels') return compareCurrentPagePixels();
         return undefined;
       },
 
@@ -189,6 +336,554 @@ function buildEditorUI() {
     },
   });
   return ui;
+}
+
+/**
+ * Build one of the document-wide panels and show it.
+ *
+ * Shared by the More menu and by a panel asking to be rebuilt after it
+ * changed something its own labels depend on.
+ */
+function openBuiltPanel(id) {
+  const build = BUILT_PANELS[id];
+  const ui = state.ui;
+  if (!build || !ui) return;
+
+  if (!state.session) {
+    toast(t('tool.needsFile'));
+    return;
+  }
+
+  // Crop needs a tool armed as well as a panel open: the rectangle is dragged
+  // on the page, and without the tool the panel sits there asking for a
+  // selection that cannot be made.
+  if (id === 'crop') ui.setMode('crop');
+  if (id === 'redact') ui.setMode('redact');
+  // Prepare arms a field tool only if none is already armed, so reopening the
+  // panel does not silently change which kind the next drag will draw.
+  if (id === 'prepare' && !String(ui.mode).startsWith('field-')) ui.setMode('field-text');
+
+  ui.showPanel(id, build({ t, session: state.session, host: panelHost(ui) }));
+}
+
+/**
+ * What the built panels are allowed to ask the shell for.
+ *
+ * Handed to each panel on creation instead of letting them reach into
+ * `state`. Every one of these goes through the session's own methods, so the
+ * undo stack, the autosave and the live preview stay in one place — a panel
+ * writing `session.decorations` directly would work and silently break undo.
+ */
+function panelHost(ui) {
+  return {
+    toast: (message, options) => toast(message, options),
+    currentPage: () => ui.currentPage(),
+    pickImage: () => pickImageFile(),
+    pageCommand: (command, index, options) => runPageCommand(command, index, options),
+    action: (name, options) => {
+      if (name === 'export-images') return exportImages(options);
+      if (name === 'split-download') return downloadRange(options);
+      if (name === 'repair') return runRepair();
+      if (name === 'repair-download') return downloadRepair();
+      if (name === 'compare-pick') return pickComparison();
+      if (name === 'compare-pixels') return compareCurrentPagePixels();
+      if (name === 'convert-docx') return convertDocument('docx');
+      if (name === 'convert-pptx') return convertDocument('pptx');
+      if (name === 'convert-xlsx') return convertDocument('xlsx');
+      if (name === 'ocr-page') return recogniseText({ currentPageOnly: true });
+      if (name === 'ocr-all') return recogniseText({ currentPageOnly: false });
+      if (name === 'archive-make') return makeArchiveCopy();
+      return undefined;
+    },
+    setDecoration: (kind, spec) => setDecoration(kind, spec),
+    setEncryption: (spec) => setEncryption(spec),
+    clearRedactions: () => changeRedactions((session) => session.clearRedactions()),
+
+    setMode: (mode) => {
+      ui.setMode(mode);
+      // The chips show which kind is armed, so the panel is rebuilt to move
+      // the highlight — the alternative is tracking it in two places.
+      openBuiltPanel('prepare');
+    },
+    currentMode: () => ui.mode,
+    updateFormField: (id, patch) =>
+      changeFormFields((session) => session.updateFormField(id, patch), { rebuildPanel: false }),
+    removeFormField: (id) => changeFormFields((session) => session.removeFormField(id)),
+    clearFormFields: () =>
+      changeFormFields((session) => {
+        if (!session.newFields.length) return false;
+        const ids = session.newFields.map((f) => f.id);
+        return session.batch(() => {
+          for (const id of ids) session.removeFormField(id);
+          return true;
+        });
+      }),
+    // The protect panel's own labels change with the state it just set — the
+    // button becomes "Change the password" — so it asks to be rebuilt rather
+    // than mutating its own text in six places.
+    reopenPanel: (id) => openBuiltPanel(id),
+    comparison: () => state.comparison,
+    conversion: () => state.conversion,
+    ocr: () => state.ocr,
+    ocrSupported: () => ocrSupported(),
+    ocrSizeMb: () => OCR_DOWNLOAD_MB,
+    archive: () => state.archive,
+    goToPage: (index) => ui.goToPage?.(index) ?? state.viewer?.scrollTo(index),
+    cropSelection: () => ui.cropSelection(),
+    onCropSelection: (callback) => ui.onCropSelection(callback),
+  };
+}
+
+/**
+ * Put a page-number or watermark rule on the document.
+ *
+ * The renderer has to be reopened because the decoration is written into the
+ * page's content stream rather than drawn on the overlay. That is the right
+ * trade: the alternative is a second implementation of text layout and
+ * rotation in DOM, which would then disagree with the file in some case
+ * nobody tests. Reopening is what `previewBytes` exists for.
+ */
+async function setDecoration(kind, spec) {
+  const session = state.session;
+  if (!session) return;
+
+  // The model is written first and unconditionally. It used to return early
+  // while `state.busy` was set, which meant a press that landed during the
+  // previous re-render was thrown away silently — press Remove watermark a
+  // moment too soon and the watermark stays, with no error and nothing to
+  // retry. The document model is cheap to change; only the re-render is not.
+  if (!session.setDecoration(kind, spec)) return;
+
+  state.decorationsDirty = true;
+  state.ui?.syncBars();
+  updateSaveState();
+  scheduleAutosave();
+
+  // One re-render at a time, and it loops if more changes arrived while it
+  // was running. Each pass rebuilds from the original bytes, so the last
+  // state of the spec is the one that gets drawn however many presses are
+  // coalesced into it.
+  if (state.decorationRun) return state.decorationRun;
+
+  state.decorationRun = (async () => {
+    setBusy(true, t('busy.decorating'));
+    try {
+      while (state.decorationsDirty) {
+        state.decorationsDirty = false;
+        await refreshPreview();
+      }
+      state.ui?.syncBars();
+    } catch (err) {
+      console.error(err);
+      toast(t('error.decorate-failed'), { error: true });
+    } finally {
+      setBusy(false);
+      state.decorationRun = null;
+    }
+  })();
+
+  return state.decorationRun;
+}
+
+/**
+ * Compare the open document against another file.
+ *
+ * Nothing here touches the session. A comparison is a report: the document is
+ * not changed, there is no undo step, and `state.comparison` is thrown away
+ * when another file is opened. That is also why it does not go through
+ * `changeFormFields` or any of the other coalescing paths — there is no
+ * preview to rebuild.
+ */
+async function pickComparison() {
+  const session = state.session;
+  if (!session || state.busy) return;
+
+  const files = await pickPdfFiles();
+  const file = files[0];
+  if (!file) return;
+
+  setBusy(true, t('busy.comparing'));
+  try {
+    const other = new Uint8Array(await file.arrayBuffer());
+
+    // The *current* document, not the original bytes: someone comparing after
+    // an edit means "is what I have now different from that", and using the
+    // original would report their own changes as absent.
+    const mine = await session.previewBytes();
+
+    let result;
+    try {
+      result = await compareText(mine, other);
+    } catch (err) {
+      // The usual cause is the other file needing a password. Asking for one
+      // here would be a second password dialog in a tool that is read-only;
+      // saying which file is the problem is more use.
+      if (err instanceof PdfError && (err.code === 'needs-password' || err.code === 'wrong-password')) {
+        toast(t('compare.otherLocked'), { error: true });
+        return;
+      }
+      throw err;
+    }
+
+    state.comparison = {
+      name: file.name,
+      bytes: other,
+      result,
+      summary: describeComparison(result, t),
+      pixels: null,
+    };
+
+    if (state.ui?.activePanel === 'compare') openBuiltPanel('compare');
+    toast(state.comparison.summary);
+  } catch (err) {
+    console.error(err);
+    toast(t('error.compare-failed'), { error: true });
+  } finally {
+    setBusy(false);
+  }
+}
+
+/**
+ * Compare the page on screen as a picture, and draw the differences on it.
+ *
+ * Both pages are rendered at the same pixel size — the larger of the two, so
+ * neither is scaled up and blurred into a difference that is not there — and
+ * the mask is drawn over the page as an overlay rather than into the
+ * document, because this is a view and not an edit.
+ */
+async function compareCurrentPagePixels() {
+  const session = state.session;
+  const comparison = state.comparison;
+  if (!session || !comparison || state.busy) return;
+
+  const pageIndex = state.ui?.currentPage() ?? 0;
+
+  setBusy(true, t('busy.comparingPixels'));
+  try {
+    const mine = await session.previewBytes();
+
+    const [mineSizes, theirSizes] = await Promise.all([
+      pageSizes(mine, { dpi: COMPARE_DPI }),
+      pageSizes(comparison.bytes, { dpi: COMPARE_DPI }),
+    ]);
+
+    const a = mineSizes[pageIndex];
+    const b = theirSizes[pageIndex];
+    if (!a || !b) {
+      toast(t('compare.noSuchPage'), { error: true });
+      return;
+    }
+
+    const width = Math.max(a.width, b.width);
+    const height = Math.max(a.height, b.height);
+
+    const before = await renderPageImageData(mine, pageIndex, { width, height });
+    const after = await renderPageImageData(comparison.bytes, pageIndex, { width, height });
+    if (!before || !after) {
+      toast(t('error.compare-failed'), { error: true });
+      return;
+    }
+
+    const diff = comparePixels(before.data, after.data);
+
+    state.comparison.pixels = {
+      pageIndex,
+      percent: (diff.ratio * 100).toFixed(diff.ratio < 0.01 ? 2 : 1),
+      changed: diff.changed,
+      total: diff.total,
+    };
+
+    state.ui?.showDiffMask(pageIndex, diff.mask);
+    if (state.ui?.activePanel === 'compare') openBuiltPanel('compare');
+  } catch (err) {
+    console.error(err);
+    toast(t('error.compare-failed'), { error: true });
+  } finally {
+    setBusy(false);
+  }
+}
+
+/**
+ * Resolution the picture comparison renders at.
+ *
+ * 96 dpi is enough to catch a moved line or a swapped logo and cheap enough
+ * that two A4 pages are about 6 MB of samples. Higher would find differences
+ * nobody can see, at four times the memory.
+ */
+const COMPARE_DPI = 96;
+
+/**
+ * Add, change or remove a pending form field.
+ *
+ * Shares the redaction pass's coalescing: each change re-renders the document
+ * so the field's real appearance is on screen, and drawing a row of six
+ * should rebuild once rather than six times.
+ *
+ * `rebuildPanel` is off while a name is being typed — rebuilding the panel on
+ * every keystroke would take the focus out of the input the user is in.
+ */
+async function changeFormFields(change, { rebuildPanel = true } = {}) {
+  const session = state.session;
+  if (!session) return;
+  if (!change(session)) return;
+
+  state.decorationsDirty = true;
+  state.ui?.syncBars();
+  updateSaveState();
+  scheduleAutosave();
+
+  if (state.decorationRun) return state.decorationRun;
+
+  state.decorationRun = (async () => {
+    setBusy(true, t('busy.preparing'));
+    try {
+      while (state.decorationsDirty) {
+        state.decorationsDirty = false;
+        await refreshPreview();
+      }
+      state.ui?.drawFieldOutlines();
+      state.ui?.syncBars();
+      renderForm();
+      if (rebuildPanel && state.ui?.activePanel === 'prepare') openBuiltPanel('prepare');
+    } catch (err) {
+      console.error(err);
+      toast(t('error.prepare-failed'), { error: true });
+    } finally {
+      setBusy(false);
+      state.decorationRun = null;
+    }
+  })();
+
+  return state.decorationRun;
+}
+
+/**
+ * Mark, unmark or clear redaction areas.
+ *
+ * Every path goes through here so the preview is rebuilt the same way: a
+ * redaction changes what the page *shows*, because the content under it is
+ * genuinely gone, and the only honest way to display that is to re-render the
+ * document with the removals applied. That is also the user's one chance to
+ * check the boxes are in the right place before downloading.
+ */
+async function changeRedactions(change) {
+  const session = state.session;
+  if (!session) return;
+  if (!change(session)) return;
+
+  state.decorationsDirty = true;
+  state.ui?.syncBars();
+  updateSaveState();
+  scheduleAutosave();
+
+  // Share the decoration pass's coalescing: drawing six boxes in a row should
+  // rebuild once at the end, not six times.
+  if (state.decorationRun) return state.decorationRun;
+
+  state.decorationRun = (async () => {
+    setBusy(true, t('busy.redacting'));
+    try {
+      while (state.decorationsDirty) {
+        state.decorationsDirty = false;
+        await refreshPreview();
+      }
+      state.ui?.drawRedactionMarks();
+      state.ui?.syncBars();
+      if (state.ui?.activePanel === 'redact') openBuiltPanel('redact');
+    } catch (err) {
+      console.error(err);
+      toast(t('error.redact-failed'), { error: true });
+    } finally {
+      setBusy(false);
+      state.decorationRun = null;
+    }
+  })();
+
+  return state.decorationRun;
+}
+
+/**
+ * Choose whether the download is protected.
+ *
+ * No re-render: encryption changes nothing about how the document looks, only
+ * what the bytes are on the way out. That is also why it does not go through
+ * `setDecoration` — there is nothing to preview.
+ */
+function setEncryption(spec) {
+  const session = state.session;
+  if (!session) return;
+  if (!session.setEncryption(spec)) return;
+
+  state.ui?.syncBars();
+  updateSaveState();
+  scheduleAutosave();
+  toast(spec ? t('protect.set') : t('protect.cleared'));
+}
+
+/**
+ * Write a page range out as its own file, leaving this document alone.
+ *
+ * Built from a second session rather than by changing this one: "save these
+ * pages as a new file" should not alter what is on screen, and a user who
+ * then presses Download expects the whole document they were editing.
+ */
+async function downloadRange({ pages } = {}) {
+  const session = state.session;
+  if (!session || state.busy) return;
+  if (!Array.isArray(pages) || !pages.length) {
+    toast(t('split.noPages'), { error: true });
+    return;
+  }
+
+  setBusy(true, t('busy.splitting'));
+  try {
+    // Everything the user has done is included, because the range is cut from
+    // the finished document rather than from the original bytes. Someone who
+    // signs page four and then extracts page four expects the signature.
+    const { bytes } = await session.save({
+      flatten: store.get('flatten'),
+      stripMetadata: store.get('stripMetadata'),
+    });
+
+    const extract = await EditSession.open(bytes);
+    const kept =
+      pages.length === extract.pageCount
+        ? bytes
+        : await extract.pageCommand('keep', 0, { pages });
+
+    downloadBytes(kept ?? bytes, outputName(state.fileName, rangeSuffix(pages)));
+    toast(t('split.done', { count: pages.length }));
+  } catch (err) {
+    console.error(err);
+    toast(t('error.split-failed'), { error: true });
+  } finally {
+    setBusy(false);
+  }
+}
+
+/** `-p3`, or `-p3-7`, so two extracts from one document do not collide. */
+function rangeSuffix(pages) {
+  const first = pages[0] + 1;
+  const last = pages[pages.length - 1] + 1;
+  return first === last ? `-p${first}` : `-p${first}-${last}`;
+}
+
+/**
+ * Render pages to images and hand them over.
+ *
+ * One page downloads as an image; more than one as a ZIP, because a browser
+ * cannot hand over forty files and forty prompts is not an answer. The blobs
+ * are collected as they are produced so the progress line can move, and so
+ * only one page's canvas is alive at a time — see `pdf-raster.js`.
+ */
+async function exportImages({ pages, dpi, format, quality } = {}) {
+  const session = state.session;
+  if (!session || state.busy) return;
+
+  const wanted = Array.isArray(pages) && pages.length
+    ? pages
+    : Array.from({ length: session.pageCount }, (_, i) => i);
+
+  setBusy(true, t('busy.rasterising'));
+  try {
+    const { bytes } = await session.save({
+      flatten: store.get('flatten'),
+      stripMetadata: store.get('stripMetadata'),
+    });
+
+    const spec = RASTER_FORMATS[format] ?? RASTER_FORMATS.jpeg;
+    const stem = baseName(state.fileName);
+    const entries = [];
+    let reduced = false;
+    let done = 0;
+
+    for await (const page of rasterisePages(bytes, { pages: wanted, dpi, format, quality })) {
+      entries.push({
+        // Padded so the files sort in page order in every file manager, which
+        // unpadded numbers do not past page nine.
+        name: `${stem}-${String(page.index + 1).padStart(3, '0')}.${page.extension}`,
+        bytes: new Uint8Array(await page.blob.arrayBuffer()),
+      });
+      if (page.reduced) reduced = true;
+      done += 1;
+      setBusy(true, t('busy.rasterisingAt', { done, total: wanted.length }));
+    }
+
+    if (!entries.length) {
+      toast(t('error.raster-failed'), { error: true });
+      return;
+    }
+
+    if (entries.length === 1) {
+      downloadBytes(entries[0].bytes, entries[0].name);
+    } else {
+      const problem = zipLimitsExceeded(entries);
+      if (problem) {
+        toast(t('image.tooBig'), { error: true });
+        return;
+      }
+      downloadBytes(makeZip(entries), `${stem}-${spec.extension}.zip`);
+    }
+
+    // Said only when it happened. A resolution quietly lower than the one
+    // asked for is the sort of thing someone discovers when their print comes
+    // out soft, by which point they have no idea why.
+    if (reduced) toast(t('image.reduced'), { error: true });
+    else toast(t('image.done', { count: entries.length }));
+  } catch (err) {
+    console.error(err);
+    toast(t('error.raster-failed'), { error: true });
+  } finally {
+    setBusy(false);
+  }
+}
+
+/** The file name without its extension, for naming the exported images. */
+function baseName(name) {
+  const stem = String(name || 'document').replace(/\.pdf$/i, '');
+  return stem || 'document';
+}
+
+/**
+ * Check the structure of the file and report what was wrong with it.
+ *
+ * Run against the **original bytes**, not the edited document: the question
+ * is whether the file the user was given is damaged, and rebuilding it here
+ * first would answer a different question with a yes.
+ */
+async function runRepair() {
+  const session = state.session;
+  if (!session || state.busy) return null;
+
+  setBusy(true, t('busy.repairing'));
+  try {
+    const report = await repairPdf(session.original);
+    state.repairReport = report;
+    return report;
+  } catch (err) {
+    console.error(err);
+    state.repairReport = null;
+    toast(
+      err instanceof PdfError && err.code === 'no-catalog'
+        ? t('repair.hopeless')
+        : t('error.repair-failed'),
+      { error: true },
+    );
+    return null;
+  } finally {
+    setBusy(false);
+  }
+}
+
+/** Hand over the rebuilt file from the last check. */
+function downloadRepair() {
+  const report = state.repairReport;
+  if (!report?.bytes) {
+    toast(t('repair.runFirst'), { error: true });
+    return;
+  }
+  downloadBytes(report.bytes, outputName(state.fileName, '-repaired'));
+  toast(t('repair.downloaded'));
 }
 
 /**
@@ -236,6 +931,263 @@ async function combineFiles() {
   } finally {
     setBusy(false);
   }
+}
+
+/**
+ * Photograph pages and turn them into a PDF.
+ *
+ * ## Why this is reachable with nothing open
+ *
+ * Every other tool here changes a document that arrived from somewhere. This
+ * one produces the document, which is why the button for it is on the drop
+ * screen beside "Blank page" as well as in the More menu. Somebody who needs
+ * a form scanned has no PDF to open first — telling them to find one would be
+ * the whole problem.
+ *
+ * ## Why the capture is a dialog and the writing is here
+ *
+ * `scan-ui.js` owns the camera, the corrections and the review list, and
+ * hands back finished pages. The file is written here because this is where
+ * the session, the autosave and the viewer live: a scan either becomes the
+ * open document or is added to it, and both of those are the shell's job.
+ */
+async function startScan() {
+  if (state.busy) return;
+
+  const result = await openScanDialog({ t, canAppend: Boolean(state.session) });
+  if (!result) return;
+
+  setBusy(true, t('busy.scanning'));
+  try {
+    const bytes = await scanToPdf(result.pages, { paper: result.paper, fit: result.fit });
+
+    if (result.target === 'append' && state.session) {
+      const session = state.session;
+      const before = session.pageCount;
+      const snapshot = session.snapshot();
+      const merged = await mergePdfs([{ bytes: await session.structureBytes() }, { bytes }]);
+
+      await openBytes(merged, state.fileName);
+      // The page operations are already baked into the merged bytes, so only
+      // the overlay work carries across — the same rule as combining files.
+      state.session.restore({ ...snapshot, pageOps: [] });
+      state.ui?.structureChanged(state.viewer);
+      renderForm();
+      updateSaveState();
+      scheduleAutosave();
+      toast(t('scan.appended', { count: state.session.pageCount - before }));
+      return;
+    }
+
+    await openBytes(bytes, t('scan.name'));
+    await work.save({
+      bytes,
+      name: state.fileName,
+      pageCount: state.session.pageCount,
+      snapshot: state.session.snapshot(),
+    });
+    toast(t('scan.made', { count: state.session.pageCount }));
+  } catch (err) {
+    console.error(err);
+    toast(t('error.scan-failed'), { error: true });
+  } finally {
+    setBusy(false);
+  }
+}
+
+/**
+ * Write an archive copy, as PDF/A.
+ *
+ * ## Why this downloads instead of replacing the document
+ *
+ * Unlike the OCR pass, a PDF/A copy is **not** the document the user is
+ * working on: making it self-contained means replacing fonts the document
+ * only named with embedded ones that have the same widths. The page looks the
+ * same and the letters are drawn by a different font — which is right for an
+ * archive and wrong for something you are still editing. So it arrives as its
+ * own file and the open document is left alone.
+ */
+async function makeArchiveCopy() {
+  const session = state.session;
+  if (!session || state.busy) return;
+
+  setBusy(true, t('busy.archiving'));
+  try {
+    const bytes = await session.previewBytes();
+    const { bytes: archived, report } = await toPdfA(bytes, {
+      title: baseName(state.fileName),
+      onProgress: ({ stage }) => setBusy(true, t(`busy.archive.${stage}`)),
+    });
+
+    downloadBytes(archived, outputName(state.fileName, '-pdfa'));
+
+    state.archive = {
+      summary: report.conformant
+        ? t('archive.done', {
+            part: PDFA_PART,
+            level: PDFA_CONFORMANCE,
+            embedded: report.fontsEmbedded.length,
+            kept: report.fontsAlreadyEmbedded,
+          })
+        : t('archive.partial', { count: report.fontsUnfixable.length }),
+      detail: report,
+    };
+    if (state.ui?.activePanel === 'archive') openBuiltPanel('archive');
+    toast(state.archive.summary, { error: !report.conformant });
+  } catch (err) {
+    console.error(err);
+    toast(t('error.archive-failed'), { error: true });
+  } finally {
+    setBusy(false);
+  }
+}
+
+/**
+ * Recognise the words on a scan and write them into the document.
+ *
+ * ## Why the result replaces the open document
+ *
+ * Every other tool here either changes the document or produces a file. This
+ * does the first: a searchable scan is the document the user wanted, and
+ * handing them a second file to open instead would mean every tool they reach
+ * for next — search, compare, convert — still sees the unsearchable one.
+ *
+ * So the new bytes are opened in place and the overlay work is carried
+ * across, the same way combining files does. The page operations are already
+ * baked into what was recognised, which is why they are dropped from the
+ * restored snapshot rather than replayed on top.
+ */
+async function recogniseText({ currentPageOnly }) {
+  const session = state.session;
+  if (!session || state.busy) return;
+
+  if (!ocrSupported()) {
+    toast(t('ocr.unsupported'), { error: true });
+    return;
+  }
+
+  const pages = currentPageOnly ? [state.ui?.currentPage() ?? 0] : null;
+
+  setBusy(true, t('busy.ocrStarting'));
+  try {
+    // The document as it now reads, so a page deleted or a line retyped is
+    // what gets recognised.
+    const bytes = await session.previewBytes();
+
+    const { bytes: searchable, summary } = await makeSearchable(bytes, {
+      pages,
+      onProgress: (progress) => {
+        if (progress.stage === 'recognising') {
+          setBusy(true, t('busy.ocrPage', { done: progress.page, total: progress.total }));
+        } else if (progress.stage === 'writing') {
+          setBusy(true, t('busy.ocrWriting'));
+        }
+      },
+    });
+
+    if (!summary.words) {
+      state.ocr = { summary: t('ocr.noWords'), detail: summary };
+      if (state.ui?.activePanel === 'ocr') openBuiltPanel('ocr');
+      toast(t('ocr.noWords'), { error: true });
+      return;
+    }
+
+    const snapshot = session.snapshot();
+    await openBytes(searchable, state.fileName);
+    state.session.restore({ ...snapshot, pageOps: [] });
+    state.ui?.structureChanged(state.viewer);
+    renderForm();
+    renderExplain();
+    updateSaveState();
+    scheduleAutosave();
+
+    state.ocr = {
+      summary: t('ocr.done', {
+        words: summary.words,
+        pages: summary.pagesWithText,
+        confidence: summary.confidence,
+      }),
+      detail: summary,
+    };
+    if (state.ui?.activePanel === 'ocr') openBuiltPanel('ocr');
+    toast(state.ocr.summary);
+  } catch (err) {
+    console.error(err);
+    toast(t('error.ocr-failed'), { error: true });
+  } finally {
+    setBusy(false);
+  }
+}
+
+/**
+ * Convert the document to Word, PowerPoint or Excel.
+ *
+ * ## Why it converts the *edited* document
+ *
+ * `previewBytes()` rather than the original, so a page deleted, a line
+ * retyped or a watermark added is in the converted file too. Somebody who has
+ * just fixed a typo and then converts would not expect the typo back.
+ *
+ * Nothing about the session changes: a conversion produces a file and leaves
+ * the PDF alone, so there is no undo step and no autosave.
+ */
+async function convertDocument(kind) {
+  const session = state.session;
+  if (!session || state.busy) return;
+
+  const convert = { docx: pdfToDocx, pptx: pdfToPptx, xlsx: pdfToXlsx }[kind];
+  if (!convert) return;
+
+  setBusy(true, t('busy.converting'));
+  try {
+    const bytes = await session.previewBytes();
+    const doc = await PdfDocument.load(bytes);
+
+    const { bytes: out, summary } = await convert(doc, {
+      title: baseName(state.fileName),
+      onProgress: ({ page, total }) =>
+        setBusy(true, t('busy.convertingPage', { done: page, total })),
+    });
+
+    downloadBytes(out, `${baseName(state.fileName)}.${kind}`);
+
+    state.conversion = {
+      kind,
+      summary: describeConversion(kind, summary),
+      skipped: summary.skippedImages ?? [],
+      detail: summary,
+    };
+    if (state.ui?.activePanel === 'convert') openBuiltPanel('convert');
+    toast(state.conversion.summary);
+  } catch (err) {
+    console.error(err);
+    toast(t('error.convert-failed'), { error: true });
+  } finally {
+    setBusy(false);
+  }
+}
+
+/** One sentence about what the conversion produced. */
+function describeConversion(kind, summary) {
+  if (kind === 'docx') {
+    return t('convert.doneWord', {
+      pages: summary.pages,
+      paragraphs: summary.paragraphs,
+      pictures: summary.pictures,
+    });
+  }
+  if (kind === 'pptx') {
+    return t('convert.doneSlides', {
+      slides: summary.slides,
+      boxes: summary.textBoxes,
+      pictures: summary.pictures,
+    });
+  }
+  return t('convert.doneSheets', {
+    sheets: summary.sheets,
+    tables: summary.tables,
+    numbers: summary.numbers,
+  });
 }
 
 /**
@@ -300,6 +1252,7 @@ async function commitLineEdit(pageIndex, line, text) {
   try {
     const plan = session.editText(pageIndex, line, text);
     state.textLines.delete(pageIndex);
+    state.docImages.delete(pageIndex);
     await refreshPreview();
     updateSaveState();
     updateEditStatus();
@@ -308,12 +1261,7 @@ async function commitLineEdit(pageIndex, line, text) {
     toast(plan.mixedFonts ? t('edit.appliedMixed') : t('edit.applied'));
     announce(t('edit.applied'));
   } catch (err) {
-    toast(
-      t(`edit.refuse.${refusalKey(err?.code)}`, {
-        chars: (err?.characters ?? []).slice(0, 6).join(' '),
-      }),
-      { error: true },
-    );
+    toast(refusalMessage(err?.code, err?.characters), { error: true });
   }
 }
 
@@ -399,11 +1347,25 @@ async function runPageCommand(command, index, extra = {}) {
     if (!bytes) return;
 
     await reopenStructure(bytes);
-    const reported = command === 'insert' ? target + 1 : index + 1;
-    toast(t(`pages.${PAGE_MESSAGES[command] ?? 'rotated'}`, { page: reported }));
+
+    // Most commands report the page they acted on. The two that address a set
+    // of pages report how many, because "cropped page 1" after cropping
+    // twelve of them reads as eleven having been missed.
+    if (command === 'keep' || command === 'crop') {
+      const count = (options.pages ?? []).length;
+      toast(t(`pages.${PAGE_MESSAGES[command]}`, { count, page: index + 1 }));
+    } else {
+      const reported = command === 'insert' ? target + 1 : index + 1;
+      toast(t(`pages.${PAGE_MESSAGES[command] ?? 'rotated'}`, { page: reported }));
+    }
   } catch (err) {
     if (err instanceof PdfError && err.code === 'last-page') {
       toast(t('pages.lastPage'), { error: true });
+    } else if (err instanceof PdfError && err.code === 'crop-empty') {
+      // The rectangle missed the page, or would have left a sliver. Saying
+      // which is more use than "could not crop", because the user is holding
+      // the mouse and can simply drag again.
+      toast(t('crop.tooSmall'), { error: true });
     } else {
       console.error(err);
       toast(t('error.page-failed'), { error: true });
@@ -420,7 +1382,9 @@ const PAGE_MESSAGES = {
   delete: 'deleted',
   duplicate: 'duplicated',
   extract: 'extracted',
+  keep: 'kept',
   reorder: 'reordered',
+  crop: 'cropped',
 };
 
 /**
@@ -433,6 +1397,8 @@ const PAGE_MESSAGES = {
  */
 async function reopenStructure(bytes) {
   state.textLines.clear();
+  state.docImages.clear();
+  state.selectedImage = null;
   closeLineEditor();
   await state.viewer.open(bytes);
   await relayout({ fit: state.fitMode });
@@ -633,17 +1599,27 @@ async function openFile(file) {
 }
 
 async function openBytes(bytes, name) {
-  const session = await EditSession.open(bytes);
+  const session = await openWithPassword(bytes);
+  if (!session) return;
 
   state.session = session;
   state.fileName = name || 'document.pdf';
+  // A report about the file that was open a moment ago would be worse than
+  // none, so it goes with the document it described.
+  state.comparison = null;
+  state.conversion = null;
+  state.ocr = null;
+  state.archive = null;
   state.selectedId = null;
   state.output = null;
 
   if (!state.viewer) {
     state.viewer = new Viewer($('pages'));
   }
-  await state.viewer.open(bytes);
+  // Not `bytes`: an encrypted original would make pdf.js ask for the password
+  // all over again. `previewBytes` hands back a decrypted copy, so nothing
+  // downstream of here has to know the file arrived protected.
+  await state.viewer.open(await session.previewBytes());
 
   $('intro')?.setAttribute('hidden', '');
   $('workspace')?.removeAttribute('hidden');
@@ -663,6 +1639,8 @@ async function openBytes(bytes, name) {
 
   await relayout({ fit: true });
   state.textLines.clear();
+  state.docImages.clear();
+  state.selectedImage = null;
   closeLineEditor();
   renderExplain();
   updateEditStatus();
@@ -675,6 +1653,52 @@ async function openBytes(bytes, name) {
 }
 
 /**
+ * Open a document, asking for a password if it turns out to need one.
+ *
+ * The empty password is tried first by the engine, so a file carrying only a
+ * permissions password opens with no prompt at all — which is most of them.
+ * A prompt appears only when a real user password is required, and a wrong
+ * one re-asks with the reason rather than starting over.
+ *
+ * @returns {Promise<EditSession|null>} null when the user gave up
+ */
+async function openWithPassword(bytes) {
+  try {
+    return await EditSession.open(bytes);
+  } catch (err) {
+    if (!(err instanceof PdfError) || err.code !== 'needs-password') throw err;
+  }
+
+  let message = '';
+  // Three tries, then stop. An unbounded loop on a file whose password the
+  // user does not have is a dialog they cannot escape except by reloading.
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const password = await askPassword({
+      t,
+      title: t('unlock.heading'),
+      hint: t('unlock.hint'),
+      error: message,
+    });
+    if (password === null) return null;
+
+    try {
+      const session = await EditSession.open(bytes, { password });
+      toast(t('unlock.opened'));
+      return session;
+    } catch (err) {
+      if (err instanceof PdfError && err.code === 'wrong-password') {
+        message = t('unlock.wrong');
+        continue;
+      }
+      throw err;
+    }
+  }
+
+  toast(t('unlock.gaveUp'), { error: true });
+  return null;
+}
+
+/**
  * Turn an engine error into a sentence a person can act on.
  *
  * The engine's codes are deliberately specific — `encrypted` is a different
@@ -683,7 +1707,15 @@ async function openBytes(bytes, name) {
  */
 function reportOpenFailure(err) {
   const code = err instanceof PdfError ? err.code : null;
-  const known = ['encrypted', 'no-catalog', 'no-pages', 'too-many-pages'];
+  const known = [
+    'encrypted',
+    'no-catalog',
+    'no-pages',
+    'too-many-pages',
+    'malformed-encrypt',
+    'unsupported-encryption',
+    'wrong-password',
+  ];
   const key = known.includes(code) ? `error.${code}` : 'error.open-failed';
   toast(t(key), { error: true });
   announce(t(key));
@@ -1294,7 +2326,136 @@ async function renderTextLayer(pageIndex) {
 /** Refresh the text layer on every rendered page. */
 function refreshTextLayers() {
   if (!state.viewer) return;
-  for (const page of state.viewer.pages) renderTextLayer(page.index);
+  for (const page of state.viewer.pages) {
+    renderTextLayer(page.index);
+    renderImageLayer(page.index);
+  }
+}
+
+/**
+ * The pictures already in the file, as things that can be pointed at.
+ *
+ * A PDF never says where a picture is — it says "draw this XObject" and the
+ * matrix in force decides where that lands — so the position of every one has
+ * to be worked out by walking the page's content. That happens once per page
+ * and is cached, because this runs every time a page is drawn.
+ *
+ * Live under the arrow, like the document's own words: under a drawing tool a
+ * drag across a photograph has to draw on it rather than select it.
+ */
+async function renderImageLayer(pageIndex) {
+  const session = state.session;
+  const overlay = state.viewer?.overlayFor(pageIndex);
+  const geometry = session?.geometryFor(pageIndex);
+  if (!session || !overlay || !geometry) return;
+
+  overlay.querySelectorAll('[data-image-id]').forEach((n) => n.remove());
+
+  const pickable = state.ui?.mode === 'select' || state.tool === 'edit';
+  if (!pickable || state.ui?.openEditor) return;
+
+  let images = state.docImages.get(pageIndex);
+  if (!images) {
+    images = await session.images(pageIndex);
+    state.docImages.set(pageIndex, images);
+  }
+  if (!images.length) return;
+
+  for (const image of images) {
+    // A deleted picture leaves nothing to click: it is gone from the page
+    // behind this layer too, so a box over empty paper would be a target for
+    // something that is no longer there.
+    if (session.imageRemoved(pageIndex, image.id)) continue;
+
+    const box = pdfRectToCanvas(geometry, state.scale, image.rect);
+    if (!(box.width > 2) || !(box.height > 2)) continue;
+
+    const node = document.createElement('button');
+    node.type = 'button';
+    node.className = 'doc-image';
+    node.dataset.imageId = image.id;
+    node.dataset.pageIndex = String(pageIndex);
+    node.style.left = box.x + 'px';
+    node.style.top = box.y + 'px';
+    node.style.width = box.width + 'px';
+    node.style.height = box.height + 'px';
+    if (state.selectedImage?.pageIndex === pageIndex && state.selectedImage.id === image.id) {
+      node.dataset.selected = 'true';
+    }
+
+    const size = image.pixelWidth && image.pixelHeight
+      ? `${image.pixelWidth}x${image.pixelHeight}`
+      : `${Math.round(image.rect.width)}x${Math.round(image.rect.height)} pt`;
+    node.title = t('image.label', { size });
+    node.setAttribute('aria-label', t('image.label', { size }));
+
+    node.addEventListener('click', (event) => {
+      event.stopPropagation();
+      selectDocImage(pageIndex, image.id);
+    });
+
+    overlay.append(node);
+  }
+
+  if (state.selectedImage?.pageIndex === pageIndex) positionImageBar(overlay, pageIndex);
+}
+
+/** Point at a picture, and offer what can be done with it. */
+function selectDocImage(pageIndex, imageId) {
+  state.selectedImage = { pageIndex, id: imageId };
+  state.ui?.select?.(null);
+  refreshTextLayers();
+}
+
+/** Stop pointing at a picture. */
+function clearDocImageSelection() {
+  if (!state.selectedImage) return;
+  state.selectedImage = null;
+  document.querySelectorAll('.doc-image-bar').forEach((n) => n.remove());
+  refreshTextLayers();
+}
+
+/** The small bar offering to remove the selected picture. */
+function positionImageBar(overlay, pageIndex) {
+  overlay.querySelectorAll('.doc-image-bar').forEach((n) => n.remove());
+  const target = overlay.querySelector(`.doc-image[data-image-id="${state.selectedImage.id}"]`);
+  if (!target) return;
+
+  const bar = document.createElement('div');
+  bar.className = 'doc-image-bar';
+  bar.dataset.imageId = state.selectedImage.id;
+
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'doc-image-remove';
+  remove.textContent = t('image.delete');
+  remove.addEventListener('click', (event) => {
+    event.stopPropagation();
+    deleteSelectedImage();
+  });
+
+  bar.append(remove);
+  bar.style.left = target.style.left;
+  bar.style.top = `${parseFloat(target.style.top) - 30}px`;
+  overlay.append(bar);
+}
+
+/** Remove the selected picture from the document. */
+async function deleteSelectedImage() {
+  const session = state.session;
+  const chosen = state.selectedImage;
+  if (!session || !chosen) return;
+
+  if (!session.removeImage(chosen.pageIndex, chosen.id)) return;
+  state.selectedImage = null;
+  document.querySelectorAll('.doc-image-bar').forEach((n) => n.remove());
+
+  // The page behind the overlay is drawn from the edited bytes, so it has to
+  // be re-rendered for the picture to actually disappear.
+  await refreshPreview();
+  updateSaveState();
+  scheduleAutosave();
+  toast(t('image.deleted'));
 }
 
 /** Open the side panel on one line of text. */
@@ -1330,7 +2491,10 @@ function openLineEditor(pageIndex, line) {
 
   if (warning) {
     warning.hidden = line.editable;
-    if (!line.editable) warning.textContent = t('edit.refuse.composite', { chars: '' });
+    // The only line-level refusal left: a font with no character map, which
+    // nothing can read back. Everything else is a per-character refusal and
+    // is reported when the new wording is applied.
+    if (!line.editable) warning.textContent = refusalMessage(line.reason ?? 'no-character-map');
   }
 
   const apply = $('edit-apply');
@@ -1369,19 +2533,20 @@ function maybeShowReflowNote(kind) {
 }
 
 /** Map an engine refusal code onto its translation key suffix. */
-function refusalKey(code) {
-  switch (code) {
-    case 'composite-font':
-      return 'composite';
-    case 'glyph-not-in-subset':
-      return 'subset';
-    case 'unsupported-script':
-      return 'script';
-    case 'no-font':
-      return 'noFont';
-    default:
-      return 'other';
-  }
+/**
+ * The sentence for a refusal, from the module that decides the refusals.
+ *
+ * This used to be a second `switch` here, listing the reasons by hand. It
+ * drifted the moment composite fonts became editable: the engine stopped
+ * returning `composite-font` and started returning `no-character-map`, which
+ * this did not know, so the one message the user would ever see about such a
+ * font became the generic "this line cannot be changed" — and when the key it
+ * named was renamed, a raw key. Nothing could catch it, because the key is
+ * built from a template string that no scan can read.
+ */
+function refusalMessage(code, characters = []) {
+  const { key, chars } = describeRefusal(code, characters);
+  return t(key, { chars });
 }
 
 /** Commit the edit currently in the panel. */
@@ -1406,9 +2571,7 @@ function applyLineEdit() {
     const warning = $('edit-warning');
     if (!warning) return;
     warning.hidden = false;
-    warning.textContent = t('edit.refuse.' + refusalKey(err?.code), {
-      chars: (err?.characters ?? []).slice(0, 6).join(' '),
-    });
+    warning.textContent = refusalMessage(err?.code, err?.characters);
   }
 }
 
@@ -1773,6 +2936,8 @@ function initToolbar() {
 
   const afterHistoryStep = () => {
     state.textLines.clear();
+    state.docImages.clear();
+    state.selectedImage = null;
     renderForm();
     renderPlacements();
     refreshTextLayers();
@@ -1842,6 +3007,7 @@ function initToolbar() {
   $('text-color')?.addEventListener('input', (event) => store.set({ color: event.target.value }));
 
   $('btn-blank')?.addEventListener('click', startBlankDocument);
+  $('btn-scan')?.addEventListener('click', startScan);
 
   $('reflow-dismiss')?.addEventListener('click', () => {
     $('reflow-note').hidden = true;
@@ -1892,11 +3058,29 @@ function initKeyboard() {
       target instanceof HTMLTextAreaElement ||
       target instanceof HTMLSelectElement;
 
+    // A selected picture answers to the same keys as anything else selected.
+    if (state.selectedImage && !typing) {
+      if (event.key === 'Delete' || event.key === 'Backspace') {
+        event.preventDefault();
+        deleteSelectedImage();
+        return;
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        clearDocImageSelection();
+        return;
+      }
+    }
+
     const meta = event.ctrlKey || event.metaKey;
     if (meta && event.key.toLowerCase() === 'z' && !typing) {
       event.preventDefault();
       if (event.shiftKey) state.session.redo();
       else state.session.undo();
+      // Undoing a picture deletion changes the page itself, so the view has
+      // to come back from the edited bytes rather than just be relabelled.
+      state.docImages.clear();
+      refreshPreview();
       renderForm();
       renderPlacements();
       updateSaveState();

@@ -72,6 +72,16 @@ export const ICONS = {
   snapshot: 'M4 8h3l1.5-2h7L17 8h3v11H4zM12 10.5a3.2 3.2 0 100 6.4 3.2 3.2 0 000-6.4z',
   image: 'M4 5h16v14H4zm0 10l4.5-4.5 4 4L16 11l4 4M9 9.5a1.2 1.2 0 100-2.4 1.2 1.2 0 000 2.4z',
   table: 'M4 5h16v14H4zm0 5h16M4 15h16M10 5v14',
+  /* Lists: three rows of wording with a marker beside each. */
+  listBullet: 'M4 6h.01M4 12h.01M4 18h.01M9 6h11M9 12h11M9 18h11',
+  listNumber: 'M4 7V4H3M3 10h2M4 13v3H3m0 0h2M9 6h11M9 12h11M9 18h11',
+  /* Row and column operations: the grid with the band being acted on picked
+     out, and a plus or a minus beside it. Reusing the page icons here meant
+     "add a row" and "add a page" were the same picture. */
+  rowAdd: 'M4 5h16v10H4zm0 5h16M19 17v6m-3-3h6',
+  rowRemove: 'M4 5h16v10H4zm0 5h16M16 20h6',
+  colAdd: 'M4 5h10v14H4zm5 0v14M17 7v6m-3-3h6',
+  colRemove: 'M4 5h10v14H4zm5 0v14M14 10h6',
   whiteout: 'M4 16l9-9 5 5-9 9H4zm0 4h16',
   eraser: 'M7 20l-3-3a2 2 0 010-2.8l8-8a2 2 0 012.8 0l4 4a2 2 0 010 2.8L14 20zm3-11l6 6M5 20h14',
   pin: 'M9 4h6m-5 0v6L7 14h10l-3-4V4M12 14v6',
@@ -90,6 +100,26 @@ export const ICONS = {
   deletePage: 'M6 3h7l5 5v13H6zM13 3v5h5M9.5 13l5 5m0-5l-5 5',
   extract: 'M6 3h7l5 5v6H6zM13 3v5h5M12 15v6m-3-3l3 3 3-3',
   bookmark: 'M7 4h10v17l-5-4-5 4z',
+  lock: 'M6 11h12v10H6zM9 11V7.5a3 3 0 016 0V11M12 15v2',
+  redact: 'M4 7h16M4 12h7m3 0h6M4 17h10M15.5 15.5h6v5h-6z',
+  compare: 'M4 4h7v16H4zM13 4h7v16h-7zM6.5 8h2M6.5 11h2M15.5 8h2M15.5 14h2',
+  fieldText: 'M3 8h18v8H3zM6 10.5v3',
+  fieldCheck: 'M5 6h14v14H5zM8.5 13l2.5 2.5L16 10',
+  fieldRadio: 'M12 4a8 8 0 100 16 8 8 0 000-16zm0 4.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7z',
+  fieldChoice: 'M3 8h18v8H3zM15 11l2 2 2-2',
+  fieldSign: 'M3 17c3.5 0 2.5-7 5-7s1.5 7 4 7 3-4 5-4M3 20h18M3 8h7',
+  pageNumber: 'M6 3h7l5 5v13H6zM13 3v5h5M9.5 14.5L11 13.5v5.5m-1.5 0h3',
+  watermark: 'M6 3h7l5 5v13H6zM13 3v5h5M8.5 18.5l8-8',
+  crop: 'M7 2v15h15M2 7h15v15',
+  split: 'M4 4h16v5H4zm0 11h16v5H4zM2 12h5m3 0h4m3 0h5',
+  imageExport: 'M4 5h11v9H4zm0 6l3-3 2.5 2.5L13 7l2 2M18 13.5V20m-2.5-2.5L18 20l2.5-2.5',
+  convert: 'M6 3h7l5 5v5H6zM13 3v5h5M4 17h9m-3-3l3 3-3 3M16 16h4m-2-2v4',
+  /* A page with a magnifier over it: text found inside a picture. */
+  ocr: 'M5 3h8l4 4v6M5 3v10M9 7h4M9 10h5M10.5 14a4 4 0 100 8 4 4 0 000-8zm3 7l3.5 3.5',
+  /* A box with a lid: the file put away somewhere it will keep. */
+  archive: 'M3 7h18v4H3zM5 11v8a1 1 0 001 1h12a1 1 0 001-1v-8M9.5 15h5',
+  scan: 'M4 8V5a1 1 0 011-1h3M20 8V5a1 1 0 00-1-1h-3M4 16v3a1 1 0 001 1h3m12-4v3a1 1 0 01-1 1h-3M3 12h18',
+  repair: 'M13.5 8.5a4 4 0 015.6-3.6l-2.6 2.6 2 2 2.6-2.6a4 4 0 01-5.6 5.2L6 20.1 3.9 18l9.6-9.5z',
   duplicate: 'M9 9h10v11H9zM5 15H3V4h11v2',
   pages: 'M8 3h6l4 4v10H8zM14 3v4h4M5 7v13h10',
   zoomIn: 'M11 4a7 7 0 100 14 7 7 0 000-14zm9 16l-4.5-4.5M8.5 11h5M11 8.5v5',
@@ -171,23 +201,26 @@ export const MODES = {
     gesture: 'text',
     kind: 'highlight',
     defaults: { color: '#ffd400', opacity: 0.4 },
+    sticky: true,
   },
   underline: {
     gesture: 'text',
     kind: 'underline',
     defaults: { color: '#d92b2b' },
+    sticky: true,
   },
   strike: {
     gesture: 'text',
     kind: 'strike',
     defaults: { color: '#d92b2b' },
+    sticky: true,
   },
 
   // --- Draw ----------------------------------------------------------------
   draw: {
     gesture: 'path',
     kind: 'ink',
-    defaults: { color: '#d92b2b', width: 0.014 },
+    defaults: { color: '#d92b2b', inkWidth: 0.014 },
   },
   line: {
     gesture: 'line',
@@ -247,7 +280,10 @@ export const MODES = {
     gesture: 'click',
     kind: 'text',
     size: { width: 180, height: 18 },
-    defaults: { size: 12, color: '#101010', face: 'helvetica' },
+    // Clicked text sizes itself to what is typed. The size above is only the
+    // box it starts at, before there are any words to measure. A text box
+    // dragged out deliberately (`text-comment`) keeps the size it was given.
+    defaults: { size: 12, color: '#101010', face: 'helvetica', autoFit: true },
     editOnCreate: true,
   },
   crossmark: {
@@ -255,18 +291,21 @@ export const MODES = {
     kind: 'cross',
     size: { width: 16, height: 16 },
     defaults: { color: '#101010' },
+    sticky: true,
   },
   checkmark: {
     gesture: 'click',
     kind: 'check',
     size: { width: 16, height: 16 },
     defaults: { color: '#101010' },
+    sticky: true,
   },
   dot: {
     gesture: 'click',
     kind: 'dot',
     size: { width: 14, height: 14 },
     defaults: { color: '#101010' },
+    sticky: true,
   },
   'circle-around': {
     gesture: 'drag',
@@ -287,6 +326,40 @@ export const MODES = {
 
   // --- Content -------------------------------------------------------------
   snapshot: { gesture: 'drag', kind: 'snapshot', transient: true },
+
+  /**
+   * Drag out what to keep. Produces no placement — see `boxPlacement`.
+   *
+   * `transient` so the tool drops back to selection afterwards: a crop
+   * rectangle is drawn once and then applied from the panel, and leaving the
+   * tool armed means the next click on the page silently replaces it.
+   */
+  crop: { gesture: 'drag', kind: 'crop', transient: true },
+
+  /**
+   * Mark an area whose content is to be removed. Produces no placement — see
+   * `boxPlacement`, which hands the rectangle to the session instead.
+   *
+   * Not `transient`: redacting a statement means drawing a dozen boxes, and
+   * dropping back to the arrow after each one would make that a dozen trips
+   * to the toolbar. `sticky` is what the markup tools use for the same reason.
+   */
+  redact: { gesture: 'drag', kind: 'redact', sticky: true },
+
+  /**
+   * Draw a fillable field. One mode per kind rather than one mode and a
+   * dropdown, so the toolbar says which kind is armed — a single "field" tool
+   * whose type lived in a panel meant drawing six boxes and discovering they
+   * were all text.
+   *
+   * `sticky`, because preparing a form means drawing a row of them.
+   */
+  'field-text': { gesture: 'drag', kind: 'field', fieldKind: 'text', sticky: true },
+  'field-multiline': { gesture: 'drag', kind: 'field', fieldKind: 'multiline', sticky: true },
+  'field-checkbox': { gesture: 'drag', kind: 'field', fieldKind: 'checkbox', sticky: true },
+  'field-radio': { gesture: 'drag', kind: 'field', fieldKind: 'radio', sticky: true },
+  'field-dropdown': { gesture: 'drag', kind: 'field', fieldKind: 'dropdown', sticky: true },
+  'field-signature': { gesture: 'drag', kind: 'field', fieldKind: 'signature', sticky: true },
   image: { gesture: 'drag', kind: 'image', minSize: { width: 80, height: 60 }, picksFile: true },
   table: {
     gesture: 'drag',
@@ -373,6 +446,10 @@ export const MORE_MENU = [
   { command: 'delete', icon: 'deletePage', label: ['more.deletePage', 'Delete this page'] },
   { separator: true },
   { panel: 'pages', icon: 'pages', label: ['cat.organize', 'Organise pages'] },
+  { panel: 'split', icon: 'split', label: ['cat.split', 'Split or extract pages'] },
+  { panel: 'crop', icon: 'crop', label: ['cat.crop', 'Crop'] },
+  { panel: 'numbers', icon: 'pageNumber', label: ['cat.numbers', 'Add page numbers'] },
+  { panel: 'watermark', icon: 'watermark', label: ['cat.watermark', 'Add a watermark'] },
   { panel: 'edit', icon: 'edit', label: ['cat.editText', 'Edit existing text'] },
   { panel: 'form', icon: 'form', label: ['cat.fillSign', 'Fill a form'] },
   { separator: true },
@@ -383,6 +460,16 @@ export const MORE_MENU = [
   { separator: true },
   { action: 'combine', icon: 'combine', label: ['cat.combine', 'Merge PDFs'] },
   { action: 'compress', icon: 'compress', label: ['cat.compress', 'Compress'] },
+  { action: 'scan', icon: 'scan', label: ['cat.scan', 'Scan to PDF'] },
+  { panel: 'convert', icon: 'convert', label: ['cat.convert', 'Convert to Word, Excel or PowerPoint'] },
+  { panel: 'ocr', icon: 'ocr', label: ['cat.ocr', 'Make a scan searchable'] },
+  { panel: 'archive', icon: 'archive', label: ['cat.archive', 'Save for archiving (PDF/A)'] },
+  { panel: 'images', icon: 'imageExport', label: ['cat.images', 'Export as images'] },
+  { panel: 'prepare', icon: 'form', label: ['cat.prepare', 'Prepare a form'] },
+  { panel: 'compare', icon: 'compare', label: ['cat.compare', 'Compare two PDFs'] },
+  { panel: 'redact', icon: 'redact', label: ['cat.redact', 'Redact'] },
+  { panel: 'protect', icon: 'lock', label: ['cat.protect', 'Protect with a password'] },
+  { panel: 'repair', icon: 'repair', label: ['cat.repair', 'Repair'] },
 ];
 
 /** Strip groups, in the order they appear, each with its flyout. */
@@ -460,6 +547,19 @@ export const GROUPS = [
     ],
   },
   {
+    id: 'prepare',
+    icon: 'form',
+    label: ['tool.group.prepare', 'Prepare a form'],
+    items: [
+      { mode: 'field-text', icon: 'fieldText', label: ['tool.fieldText', 'Text field'] },
+      { mode: 'field-multiline', icon: 'fieldText', label: ['tool.fieldMultiline', 'Multi-line field'] },
+      { mode: 'field-checkbox', icon: 'fieldCheck', label: ['tool.fieldCheckbox', 'Tick box'] },
+      { mode: 'field-radio', icon: 'fieldRadio', label: ['tool.fieldRadio', 'Radio button'] },
+      { mode: 'field-dropdown', icon: 'fieldChoice', label: ['tool.fieldDropdown', 'Dropdown'] },
+      { mode: 'field-signature', icon: 'fieldSign', label: ['tool.fieldSignature', 'Signature field'] },
+    ],
+  },
+  {
     id: 'content',
     icon: 'image',
     label: ['tool.group.content', 'Add content'],
@@ -468,36 +568,27 @@ export const GROUPS = [
       { mode: 'table', icon: 'table', label: ['tool.table', 'Add table'] },
       { mode: 'whiteout', icon: 'whiteout', label: ['tool.whiteout', 'White out'], key: 'w' },
       { mode: 'snapshot', icon: 'snapshot', label: ['tool.snapshot', 'Snapshot'] },
+      { mode: 'crop', icon: 'crop', label: ['tool.crop', 'Crop'] },
+      { mode: 'redact', icon: 'redact', label: ['tool.redact', 'Redact'] },
     ],
   },
 ];
 
-/**
- * The catalogue listed in the side panel.
+/*
+ * There used to be a `CATALOGUE` here: the rows for a left-hand "All tools"
+ * list, in the shape of Acrobat's. The list was never built, nothing imported
+ * the data, and every new tool had to be added to it *and* to `MORE_MENU` to
+ * stop the two drifting — upkeep for code that could not run.
  *
- * Deliberately shorter than Acrobat's. Rows this tool cannot honestly serve —
- * OCR, password removal, PDF to Word — are **absent rather than present and
- * disabled**, because a disabled row is an advertisement for a thing that does
- * not exist, and the promise on the landing page is that what is offered works
- * with no cap and no upsell.
- *
- * `panel` rows open a side panel; `mode` rows select a tool; `action` rows run
- * a command immediately.
+ * It is not coming back. That list is the chrome the user looked at and said
+ * resembled Adobe's, which is what the 2026-11-23 redesign moved away from;
+ * `MORE_MENU` above is the live surface for everything that is not an
+ * everyday tool. The rule it carried over is worth keeping, though, and
+ * `MORE_MENU` follows it: a tool this cannot honestly do is **absent rather
+ * than present and disabled**, because a disabled row advertises something
+ * that does not exist.
  */
-export const CATALOGUE = [
-  { id: 'edit-text', icon: 'edit', label: ['cat.editText', 'Edit existing text'], panel: 'edit' },
-  { id: 'add-text', icon: 'typeText', label: ['cat.addText', 'Add text'], mode: 'type-text' },
-  { id: 'fill-sign', icon: 'checkmark', label: ['cat.fillSign', 'Fill a form'], panel: 'form' },
-  { id: 'sign', icon: 'signature', label: ['cat.sign', 'Sign'], panel: 'sign' },
-  { id: 'comment', icon: 'comment', label: ['cat.comment', 'Comment'], mode: 'note' },
-  { id: 'draw', icon: 'draw', label: ['cat.draw', 'Draw'], mode: 'draw' },
-  { id: 'image', icon: 'image', label: ['cat.image', 'Add an image'], mode: 'image' },
-  { id: 'table', icon: 'table', label: ['cat.table', 'Add a table'], mode: 'table' },
-  { id: 'organize', icon: 'organize', label: ['cat.organize', 'Organise pages'], panel: 'pages' },
-  { id: 'combine', icon: 'combine', label: ['cat.combine', 'Merge PDFs'], action: 'combine' },
-  { id: 'compress', icon: 'compress', label: ['cat.compress', 'Compress'], action: 'compress' },
-  { id: 'export', icon: 'download', label: ['cat.export', 'Download'], action: 'save' },
-];
+
 
 /** Stamp wordings offered by the palette, with the colour each implies. */
 export const STAMPS = [

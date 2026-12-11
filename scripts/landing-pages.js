@@ -42,6 +42,40 @@ export const TOPICS = [
   { id: 'offline-pdf-editor', kind: 'sign', titleKey: 'topic.offline', lowerKey: 'topic.offlineLower', thing: 'offline-pdf-editor' },
   { id: 'private-pdf-editor', kind: 'sign', titleKey: 'topic.private', lowerKey: 'topic.privateLower', thing: 'pdf-editor-no-upload' },
 
+  // Job 4 — the document-wide tools. Each of these is a head term in its own
+  // right rather than a long-tail phrase, which is a change of footing: the
+  // no-upload argument is weaker here, because a page count or a watermark is
+  // not sensitive the way a signed contract is. What carries them instead is
+  // the absence of caps — the competitors meter these by the file, and this
+  // does not meter at all.
+  { id: 'pdf-to-jpg', kind: 'image', titleKey: 'topic.pdfToJpg', lowerKey: 'topic.pdfToJpgLower', thing: 'pdf-to-jpg' },
+  { id: 'split-pdf', kind: 'split', titleKey: 'topic.splitPdf', lowerKey: 'topic.splitPdfLower', thing: 'split-pdf' },
+  { id: 'crop-pdf', kind: 'crop', titleKey: 'topic.cropPdf', lowerKey: 'topic.cropPdfLower', thing: 'crop-pdf' },
+  { id: 'page-numbers', kind: 'number', titleKey: 'topic.pageNumbers', lowerKey: 'topic.pageNumbersLower', thing: 'add-page-numbers-to-pdf' },
+  { id: 'watermark-pdf', kind: 'watermark', titleKey: 'topic.watermarkPdf', lowerKey: 'topic.watermarkPdfLower', thing: 'add-watermark-to-pdf' },
+  { id: 'repair-pdf', kind: 'repair', titleKey: 'topic.repairPdf', lowerKey: 'topic.repairPdfLower', thing: 'repair-pdf' },
+  { id: 'redact-pdf', kind: 'redact', titleKey: 'topic.redactPdf', lowerKey: 'topic.redactPdfLower', thing: 'redact-pdf' },
+  { id: 'password-protect-pdf', kind: 'protect', titleKey: 'topic.protectPdf', lowerKey: 'topic.protectPdfLower', thing: 'password-protect-pdf' },
+  { id: 'unlock-pdf', kind: 'protect', titleKey: 'topic.unlockPdf', lowerKey: 'topic.unlockPdfLower', thing: 'unlock-pdf' },
+  { id: 'compare-pdf', kind: 'compare', titleKey: 'topic.comparePdf', lowerKey: 'topic.comparePdfLower', thing: 'compare-two-pdfs' },
+
+  // The one page whose job begins without a PDF at all: a photograph of a
+  // sheet of paper. Its first step is therefore its own — see `lp.step1Scan`.
+  { id: 'scan-to-pdf', kind: 'scan', titleKey: 'topic.scanToPdf', lowerKey: 'topic.scanToPdfLower', thing: 'scan-to-pdf' },
+
+  // Job 5 — the conversions. The largest search volume on this list by a wide
+  // margin, and the family where every competitor asks for an upload: a
+  // contract going to Word and a bank statement going to Excel are exactly
+  // the documents people are least willing to post to a stranger's server.
+  // These pages lead with the limits instead of hiding them, because the
+  // conversion that disappoints is the one that promised a perfect copy —
+  // see `expect.word` on columns and `expect.excel` on what is not a table.
+  { id: 'pdf-to-word', kind: 'word', titleKey: 'topic.pdfToWord', lowerKey: 'topic.pdfToWordLower', thing: 'pdf-to-word' },
+  { id: 'pdf-to-excel', kind: 'excel', titleKey: 'topic.pdfToExcel', lowerKey: 'topic.pdfToExcelLower', thing: 'pdf-to-excel' },
+  { id: 'pdf-to-powerpoint', kind: 'powerpoint', titleKey: 'topic.pdfToPowerpoint', lowerKey: 'topic.pdfToPowerpointLower', thing: 'pdf-to-powerpoint' },
+  { id: 'ocr-pdf', kind: 'ocr', titleKey: 'topic.ocrPdf', lowerKey: 'topic.ocrPdfLower', thing: 'ocr-pdf' },
+  { id: 'pdf-to-pdfa', kind: 'pdfa', titleKey: 'topic.pdfToPdfa', lowerKey: 'topic.pdfToPdfaLower', thing: 'pdf-to-pdfa' },
+
   // The troubleshooting long tail. These answer the question first and offer
   // the tool second, which is both more honest and what ranks for them.
   { id: 'why-cant-edit', kind: 'text', titleKey: 'topic.whyCantEdit', lowerKey: 'topic.whyCantEditLower', thing: 'why-cant-i-edit-text-in-my-pdf', troubleshoot: true },

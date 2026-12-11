@@ -1,0 +1,44 @@
+{
+  "files": [
+    {
+      "name": "tesseract.esm.min.js",
+      "bytes": 63220,
+      "from": "tesseract.js/dist/tesseract.esm.min.js",
+      "note": "the library, as a module — the UMD build would need a global"
+    },
+    {
+      "name": "worker.min.js",
+      "bytes": 111307,
+      "from": "tesseract.js/dist/worker.min.js",
+      "note": "the worker that does the recognising, off the main thread"
+    },
+    {
+      "name": "tesseract-core-simd-lstm.wasm.js",
+      "bytes": 3899472,
+      "from": "tesseract.js-core/tesseract-core-simd-lstm.wasm.js",
+      "note": "the engine: WebAssembly with the LSTM recogniser, SIMD build"
+    },
+    {
+      "name": "eng.traineddata.gz",
+      "bytes": 2952873,
+      "from": "@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz",
+      "note": "the English model the LSTM recogniser reads"
+    },
+    {
+      "name": "LICENSE-tesseract.js",
+      "bytes": 11357,
+      "from": "tesseract.js/LICENSE.md",
+      "note": "Apache-2.0, as the licence requires us to carry it"
+    },
+    {
+      "name": "LICENSE-tesseract.js-core",
+      "bytes": 11358,
+      "from": "tesseract.js-core/LICENSE",
+      "note": "Apache-2.0, likewise"
+    }
+  ],
+  "total": 7049587,
+  "tesseract.js": "7.0.0",
+  "tesseract.js-core": "7.0.0",
+  "@tesseract.js-data/eng": "1.0.0"
+}

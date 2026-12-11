@@ -54,6 +54,8 @@
 
 import { pdfRectToCanvas, canvasRectToPdf } from './pdf-geometry.js';
 import { PdfError } from './pdf-doc.js';
+import { tableTextSize } from './pdf-shapes.js';
+import { measure, wrap, listLayout, LINE_HEIGHT_RATIO } from './pdf-fonts.js';
 import {
   ICONS,
   MODES,
@@ -159,10 +161,20 @@ export class EditorUI {
     /** Shared drawing style, so a colour chosen once applies to the next shape. */
     this.style = { color: '#d92b2b', strokeWidth: 2, opacity: 1, size: 12 };
 
-    /** Keep the tool active after one use, as the strip's pin does. */
-    this.pinned = true;
+    /**
+     * Keep the tool active after one use, as the strip's pin does.
+     *
+     * Off by default. With it on — and nothing in the interface turned it off
+     * — a tool stayed armed for ever, so the click meant to select the box
+     * you had just made created a second box on top of it, and there was no
+     * way to reach anything you had placed in order to delete it. Tools that
+     * are genuinely used in runs say so themselves with `sticky`.
+     */
+    this.pinned = false;
 
     this.selectedId = null;
+    /** The table cell last edited: {id, row, col}. */
+    this.lastCell = null;
     this.openFlyout = null;
     this.panelOpen = false;
     this.activePanel = null;
@@ -370,7 +382,24 @@ export class EditorUI {
     this.nodes.viewerScroll = viewerScroll;
 
     this.nodes.flyout = el('div', { class: 'flyout', hidden: true, role: 'menu' });
-    this.nodes.objbar = el('div', { class: 'objbar', hidden: true });
+    this.nodes.objbar = el('div', {
+      class: 'objbar',
+      /**
+       * Pressing a button on this bar must not move focus off the text.
+       *
+       * Without this, mousedown blurred whatever was being typed into, the
+       * blur committed the wording, committing re-rendered the page, and the
+       * re-render replaced the button between mousedown and mouseup — so no
+       * click ever landed and Bold and Italic appeared to do nothing while
+       * the very text they apply to was open for editing. A `<select>` is
+       * left alone: suppressing its mousedown would stop the menu opening.
+       */
+      onmousedown: (event) => {
+        if (event.target.closest('select, input, textarea')) return;
+        event.preventDefault();
+      },
+      hidden: true,
+    });
     this.nodes.selpopup = el('div', { class: 'selpopup', hidden: true });
 
     this.nodes.stage = el('div', { class: 'stage' }, [
@@ -850,6 +879,15 @@ export class EditorUI {
       this.attachPage(page.index);
       this.renderPage(page.index);
     }
+    // After the overlays, because rendering a page replaces its children and
+    // would take the band with it. A zoom comes through here, which is what
+    // keeps the band over the same part of the page at every scale.
+    this.drawCropBand();
+    this.drawRedactionMarks();
+    this.drawFieldOutlines();
+    // Not redrawn, dropped: the mask was computed against the page as it was
+    // rendered, and a re-render means it may no longer line up.
+    this.clearDiffMask();
     this.syncBars();
   }
 
@@ -958,9 +996,27 @@ export class EditorUI {
           dataset: { role: 'text' },
         });
         text.style.fontFamily = faceStack(placement.face);
+        // The face names a weight and a slant as well as a family, and the
+        // preview has to show all three or Bold and Italic look inert even
+        // once they have been applied to the model.
+        text.style.fontWeight = isBold(String(placement.face ?? '')) ? '700' : '400';
+        text.style.fontStyle = isItalic(String(placement.face ?? '')) ? 'italic' : 'normal';
         text.style.fontSize = `${px(Number(placement.size) || 12)}px`;
         text.style.color = placement.textColor ?? (placement.kind === 'stamp' ? color : '#101010');
         text.style.textAlign = placement.align ?? 'left';
+
+        // A list shows its markers in a column of their own, so the wording
+        // stays exactly what the user typed — one item per line, with no
+        // bullets or numbers inside the text to be edited by accident. The
+        // positions come from the same layout the writer uses.
+        const listKind = placement.list === 'bullet' || placement.list === 'number' ? placement.list : null;
+        if (listKind && TEXT_KINDS.has(placement.kind)) {
+          const points = Number(placement.size) || 12;
+          const layout = listLayout(placement.text ?? '', String(placement.face ?? 'helvetica'), points, width / scale, listKind);
+          text.style.paddingInlineStart = `${px(layout.indent)}px`;
+          text.dataset.list = listKind;
+          text.__listLayout = layout;
+        }
         if (placement.kind === 'note' || placement.kind === 'caret') {
           // The icon takes a leading square and the words sit beside it, which
           // is exactly how `drawMarkText` writes them into the file.
@@ -979,6 +1035,19 @@ export class EditorUI {
           text.style.inset = `${px(3)}px`;
           text.style.pointerEvents = 'none';
         }
+        // The marker column rides alongside the words rather than inside
+        // them, so the text stays editable as plain lines.
+        const markers = text.__listLayout
+          ? this.buildListMarkers(placement, text.__listLayout, px, scale)
+          : null;
+
+        if (markers) {
+          return el('div', { style: 'position:relative;width:100%;height:100%' }, [
+            ...(wrapper ? [wrapper] : []),
+            markers,
+            text,
+          ]);
+        }
         return wrapper ? el('div', { style: 'position:relative;width:100%;height:100%' }, [wrapper, text]) : text;
       }
 
@@ -991,6 +1060,11 @@ export class EditorUI {
         const holder = el('div', { style: 'position:relative;width:100%;height:100%' });
         holder.append(this.shapeSvg(placement, width, height, toSvg, px));
         holder.append(this.buildCells(placement, width, height));
+        // Only the selected table offers grips, so an unselected one is not
+        // covered in targets that swallow clicks meant for the page.
+        if (placement.id === this.selectedId) {
+          holder.append(this.buildTrackGrips(placement, width, height));
+        }
         return holder;
       }
 
@@ -1033,7 +1107,11 @@ export class EditorUI {
     const scale = this.host.scale?.() ?? 1;
     const weight = Number(placement.strokeWidth) || 0.75;
     const padding = Math.max(1.5, Number(placement.padding) || weight * 3) * scale;
-    const size = (Number(placement.size) || 9) * scale;
+    // The same shrink-to-fit the writer applies, computed from the same box
+    // in points and then brought up to the current zoom. Calling it here
+    // rather than reimplementing it is what keeps the preview honest: a cell
+    // that fits on screen is a cell that fits in the file.
+    const size = tableTextSize(placement) * scale;
     const values = Array.isArray(placement.cells) ? placement.cells : [];
 
     const layer = el('div', { class: 'obj-cells' });
@@ -1049,6 +1127,9 @@ export class EditorUI {
           dataset: { cell: `${row},${col}` },
           text: values[row * cols.length + col] ?? '',
         });
+        // A shaded first row is a header and is set in bold, matching what
+        // `drawTable` writes into the file.
+        const header = row === 0 && Boolean(placement.headerFill);
         Object.assign(cell.style, {
           left: `${left + padding}px`,
           top: `${top + padding}px`,
@@ -1058,6 +1139,8 @@ export class EditorUI {
           color: placement.textColor ?? '#111111',
           textAlign: placement.align ?? 'left',
           fontFamily: faceStack(placement.face),
+          fontWeight: header || isBold(String(placement.face ?? '')) ? '700' : '400',
+          fontStyle: isItalic(String(placement.face ?? '')) ? 'italic' : 'normal',
         });
         layer.append(cell);
         left += colWidth;
@@ -1065,6 +1148,132 @@ export class EditorUI {
       top += rowHeight;
     }
     return layer;
+  }
+
+
+  /**
+   * Draggable grips on a selected table's internal rules.
+   *
+   * Widths are stored as fractions of the table's own box, so resizing a
+   * column is moving weight from one track to the one beside it: the table
+   * keeps its outline and only the rule between two columns moves, which is
+   * what dragging a rule in a word processor does. The grip is wider than the
+   * rule it sits on because a 1pt line is an impossible pointer target.
+   */
+  buildTrackGrips(placement, width, height) {
+    const layer = el('div', { class: 'obj-grips' });
+    const title = labelFor(['table.resize', 'Drag to resize'], this.t);
+
+    const add = (axis, list, span) => {
+      let offset = 0;
+      for (let index = 0; index < list.length - 1; index += 1) {
+        offset += list[index] * span;
+        const grip = el('div', {
+          class: `obj-grip obj-grip-${axis}`,
+          title,
+          dataset: { track: String(index) },
+        });
+        if (axis === 'col') {
+          grip.style.left = `${offset}px`;
+          grip.style.height = `${height}px`;
+        } else {
+          grip.style.top = `${offset}px`;
+          grip.style.width = `${width}px`;
+        }
+        grip.addEventListener('pointerdown', (event) =>
+          this.dragTrack(event, placement, axis, index, axis === 'col' ? width : height),
+        );
+        layer.append(grip);
+      }
+    };
+
+    add('col', tracks(placement.columns), width);
+    add('row', tracks(placement.rows), height);
+    return layer;
+  }
+
+  /**
+   * Move the rule between two tracks, and write the new split on release.
+   *
+   * The grip follows the pointer on its own while the drag is live and the
+   * model is written once at the end. Updating the placement on every move
+   * would re-render the grid per frame and leave one undo entry per pixel
+   * travelled, so a single nudge would take fifty presses of undo to take
+   * back.
+   */
+  dragTrack(event, placement, axis, index, span) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+
+    const grip = event.currentTarget;
+    const list = tracks(axis === 'col' ? placement.columns : placement.rows).slice();
+    const start = axis === 'col' ? event.clientX : event.clientY;
+    const origin = parseFloat(axis === 'col' ? grip.style.left : grip.style.top) || 0;
+    const pair = list[index] + list[index + 1];
+
+    // A track narrower than this cannot hold anything, and one dragged past
+    // its neighbour would invert the grid.
+    const minimum = 0.04;
+    const lowest = origin - (list[index] - minimum) * span;
+    const highest = origin + (list[index + 1] - minimum) * span;
+
+    grip.dataset.dragging = 'true';
+    grip.setPointerCapture?.(event.pointerId);
+    let fraction = list[index];
+
+    const move = (moveEvent) => {
+      const at = axis === 'col' ? moveEvent.clientX : moveEvent.clientY;
+      const next = Math.max(lowest, Math.min(highest, origin + (at - start)));
+      if (axis === 'col') grip.style.left = `${next}px`;
+      else grip.style.top = `${next}px`;
+      fraction = Math.max(minimum, Math.min(pair - minimum, list[index] + (next - origin) / span));
+    };
+
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      delete grip.dataset.dragging;
+
+      const next = list.slice();
+      next[index] = fraction;
+      next[index + 1] = pair - fraction;
+      this.update(placement.id, axis === 'col' ? { columns: next } : { rows: next });
+    };
+
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  }
+
+  /**
+   * The bullets or numbers down the left of a list, as their own layer.
+   *
+   * Kept out of the editable text so that what is typed stays one item per
+   * line: a bullet that is part of the wording is a bullet the user can
+   * delete with a backspace and a number that stops counting when an item is
+   * inserted above it.
+   */
+  buildListMarkers(placement, layout, px, scale) {
+    const size = Number(placement.size) || 12;
+    const lineHeight = (placement.lineHeight ?? LINE_HEIGHT_RATIO) * size;
+    const column = el('div', { class: 'obj-list-markers' });
+
+    for (const [index, row] of layout.rows.entries()) {
+      if (!row.marker) continue;
+      const mark = el('span', { text: row.marker });
+      Object.assign(mark.style, {
+        position: 'absolute',
+        top: `${px(index * lineHeight)}px`,
+        left: '0',
+        width: `${px(layout.indent)}px`,
+        fontFamily: faceStack(placement.face),
+        fontSize: `${px(size)}px`,
+        lineHeight: String(placement.lineHeight ?? LINE_HEIGHT_RATIO),
+        color: placement.textColor ?? placement.color ?? '#101010',
+      });
+      column.append(mark);
+    }
+    return column;
   }
 
   /** The SVG body of a shape preview. */
@@ -1158,7 +1367,7 @@ export class EditorUI {
               points: list(strokePoints),
               fill: 'none',
               stroke: placement.color ?? '#101010',
-              'stroke-width': Math.max(1, (placement.width ?? 0.014) * Math.min(width, height)),
+              'stroke-width': Math.max(1, (placement.inkWidth ?? 0.014) * Math.min(width, height)),
               'stroke-linecap': 'round',
               'stroke-linejoin': 'round',
             }),
@@ -1167,13 +1376,22 @@ export class EditorUI {
         break;
       }
 
+      // The same baseline arithmetic as `pdf-shapes.js`, expressed as
+      // fractions of the line box so the preview and the written page agree.
+      // A line box is 1.18 em tall with the baseline 0.22 em up from the
+      // bottom, so an underline 0.12 em below the baseline sits at 0.085 of
+      // the box and a strike 0.26 em above it at 0.407 — measured from the
+      // bottom, hence the subtraction for the screen's downward y.
       case 'underline':
-        svg.append(svgEl('line', { x1: 0, y1: height * 0.92, x2: width, y2: height * 0.92, stroke: color, 'stroke-width': Math.max(1, height * 0.07) }));
+        svg.append(svgEl('line', { x1: 0, y1: height * 0.915, x2: width, y2: height * 0.915, stroke: color, 'stroke-width': Math.max(1, height * 0.055) }));
         break;
 
       case 'strike':
+        svg.append(svgEl('line', { x1: 0, y1: height * 0.593, x2: width, y2: height * 0.593, stroke: color, 'stroke-width': Math.max(1, height * 0.055) }));
+        break;
+
       case 'cross-out':
-        svg.append(svgEl('line', { x1: 0, y1: height / 2, x2: width, y2: height / 2, stroke: color, 'stroke-width': Math.max(1, height * (placement.kind === 'strike' ? 0.07 : 0.1)) }));
+        svg.append(svgEl('line', { x1: 0, y1: height / 2, x2: width, y2: height / 2, stroke: color, 'stroke-width': Math.max(1, height * 0.1) }));
         break;
 
       case 'check':
@@ -1438,14 +1656,41 @@ export class EditorUI {
     overlay.addEventListener('pointercancel', up);
   }
 
+  /**
+   * Show the stroke while it is being made, not the box around it.
+   *
+   * A freehand pen that draws a dashed rectangle as you move tells you
+   * nothing about the line you are drawing — the mark only appears when the
+   * pointer comes up, which reads as the tool having done nothing until then.
+   * The preview is padded exactly as `commitBand` pads, so what appears under
+   * the pointer is what gets placed.
+   */
   previewInk(band, samples) {
-    const box = bounds(samples);
+    const box = padded(bounds(samples), 4);
+    band.dataset.ink = 'true';
     Object.assign(band.style, {
       left: `${box.x}px`,
       top: `${box.y}px`,
       width: `${box.width}px`,
       height: `${box.height}px`,
     });
+
+    let svg = band.firstElementChild;
+    if (!svg) {
+      svg = svgEl('svg', { preserveAspectRatio: 'none' });
+      svg.append(svgEl('polyline', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+      band.append(svg);
+    }
+    svg.setAttribute('viewBox', `0 0 ${Math.max(1, box.width)} ${Math.max(1, box.height)}`);
+
+    const line = svg.firstElementChild;
+    const thickness = MODES[this.mode]?.defaults?.inkWidth ?? 0.014;
+    line.setAttribute('stroke', this.style.color ?? '#d92b2b');
+    line.setAttribute('stroke-width', String(Math.max(1, thickness * Math.min(box.width, box.height))));
+    line.setAttribute(
+      'points',
+      samples.map((p) => `${(p.x - box.x).toFixed(2)},${(p.y - box.y).toFixed(2)}`).join(' '),
+    );
   }
 
   /** Turn a finished gesture into one or more placements. */
@@ -1468,7 +1713,7 @@ export class EditorUI {
         ...rect,
         strokes: [normalisePoints(samples, box)],
         color: this.style.color,
-        width: spec.defaults?.width ?? 0.014,
+        inkWidth: spec.defaults?.inkWidth ?? 0.014,
       });
       return;
     }
@@ -1532,6 +1777,23 @@ export class EditorUI {
       this.takeSnapshot(pageIndex, rect);
       return null;
     }
+    if (spec.kind === 'crop') {
+      this.setCropSelection(pageIndex, rect);
+      return null;
+    }
+    if (spec.kind === 'redact') {
+      // Straight to the session: a redaction is not a placement, and the
+      // overlay marks below are drawn from `session.redactions` rather than
+      // from anything this returns.
+      this.host.markRedaction?.(pageIndex, rect);
+      return null;
+    }
+    if (spec.kind === 'field') {
+      // Also not a placement: a form field is document structure. The outline
+      // on screen is drawn from `session.newFields`.
+      this.host.addFormField?.(pageIndex, rect, spec.fieldKind ?? 'text');
+      return null;
+    }
 
     // Drawn shapes take the live colour and weight rather than their defaults,
     // so the swatch means what it says.
@@ -1539,6 +1801,26 @@ export class EditorUI {
   }
 
   /** Place a fixed-size object at a point. */
+  /**
+   * Keep a click-placed box on the page it was aimed at.
+   *
+   * Centring a mark on the pointer means half of it sits left of and above
+   * the click, so a signature dropped near an edge used to hang off the page
+   * — unreachable to drag, and clipped in the written file. Nudging it back
+   * inside is what every editor does and costs nothing when there is room.
+   */
+  clampToPage(pageIndex, box) {
+    const overlay = this.viewer?.overlayFor(pageIndex);
+    const maxX = overlay?.clientWidth ?? 0;
+    const maxY = overlay?.clientHeight ?? 0;
+    if (!(maxX > 0) || !(maxY > 0)) return box;
+    return {
+      ...box,
+      x: Math.max(0, Math.min(box.x, maxX - box.width)),
+      y: Math.max(0, Math.min(box.y, maxY - box.height)),
+    };
+  }
+
   placeAt(pageIndex, local, spec) {
     const geometry = this.session?.geometryFor(pageIndex);
     if (!geometry) return;
@@ -1552,15 +1834,23 @@ export class EditorUI {
       }
       const height = 48;
       const width = Math.max(40, Math.min(360, height * (stamp.aspect || 3)));
-      const rect = canvasRectToPdf(geometry, scale, {
-        x: local.x,
-        y: local.y,
-        width: width * scale,
-        height: height * scale,
-      });
+      // Centred on the click, not hung from it. A signature is aimed at a
+      // line on the page, so treating the pointer as the top-left corner
+      // drops it down and to the right of wherever the user was pointing —
+      // by most of its own width, which for a wide signature is a long way.
+      const rect = canvasRectToPdf(
+        geometry,
+        scale,
+        this.clampToPage(pageIndex, {
+          x: local.x - (width * scale) / 2,
+          y: local.y - (height * scale) / 2,
+          width: width * scale,
+          height: height * scale,
+        }),
+      );
       this.place(
         stamp.kind === 'ink'
-          ? { kind: 'ink', pageIndex, ...rect, strokes: stamp.strokes, color: '#101010', width: 0.016 }
+          ? { kind: 'ink', pageIndex, ...rect, strokes: stamp.strokes, color: '#101010', inkWidth: 0.016 }
           : { kind: 'image', pageIndex, ...rect, bitmap: stamp.bitmap },
       );
       return;
@@ -1568,12 +1858,21 @@ export class EditorUI {
 
     const size = spec.size ?? spec.minSize ?? { width: 120, height: 24 };
     const height = spec.kind === 'text' ? Math.max(size.height, (this.style.size ?? 12) * 1.5) : size.height;
-    const rect = canvasRectToPdf(geometry, scale, {
-      x: local.x,
-      y: local.y,
-      width: size.width * scale,
-      height: height * scale,
-    });
+
+    // A tick, a cross or a dot is aimed at a box on the form, so it belongs
+    // under the pointer. Anything that is typed into keeps its top-left
+    // corner there instead, because that is where the first character goes.
+    const centred = CENTRED_KINDS.has(spec.kind);
+    const rect = canvasRectToPdf(
+      geometry,
+      scale,
+      this.clampToPage(pageIndex, {
+        x: centred ? local.x - (size.width * scale) / 2 : local.x,
+        y: centred ? local.y - (height * scale) / 2 : local.y,
+        width: size.width * scale,
+        height: height * scale,
+      }),
+    );
 
     const placement = this.boxPlacement(spec, pageIndex, rect);
     if (!placement) return;
@@ -1609,12 +1908,26 @@ export class EditorUI {
     // a quarter of it": swiping along a line of text is a band a few pixels
     // tall against a line box that may be forty, so a proportional threshold
     // rejects the most ordinary gesture there is.
+    // A swipe along a line of text is often exactly horizontal, and that is a
+    // band of zero height. Tested literally it overlaps nothing at all, so
+    // the mark stops snapping to the words and falls back to following the
+    // drag — the steadier the hand, the worse the result. Give the probe a
+    // minimum thickness; the mark itself still uses the line's own box.
+    const probe = band.height >= 2 ? band : { ...band, y: band.y - 1, height: 2 };
+
     const crossed = [];
     for (const line of lines) {
       const box = pdfRectToCanvas(geometry, scale, line.rect);
-      const overlapX = Math.min(band.x + band.width, box.x + box.width) - Math.max(band.x, box.x);
-      const overlapY = Math.min(band.y + band.height, box.y + box.height) - Math.max(band.y, box.y);
-      if (overlapX > 1 && overlapY > 0.5) crossed.push(box);
+      const overlapX = Math.min(probe.x + probe.width, box.x + box.width) - Math.max(probe.x, box.x);
+      const overlapY = Math.min(probe.y + probe.height, box.y + box.height) - Math.max(probe.y, box.y);
+      // The line's own metrics ride along with its box. A rule under or
+      // through words has to be placed against the baseline and the font
+      // size; derived from the box alone it drifts, because the box includes
+      // the descender and the leading and those are not the same fraction of
+      // every line. Both are PDF points, so the zoom does not enter into it.
+      if (overlapX > 1 && overlapY > 0.5) {
+        crossed.push({ ...box, fontSize: line.size, baseline: line.size * 0.22 });
+      }
     }
     crossed.sort((a, b) => a.y - b.y);
 
@@ -1641,6 +1954,12 @@ export class EditorUI {
       row.width = right - left;
       row.y = top;
       row.height = bottom - top;
+      // A row built from fragments of mixed sizes takes the largest, so the
+      // rule clears the tallest words in it rather than cutting through them.
+      if ((box.fontSize ?? 0) > (row.fontSize ?? 0)) {
+        row.fontSize = box.fontSize;
+        row.baseline = box.baseline;
+      }
     }
     crossed.length = 0;
     crossed.push(...rows);
@@ -1656,7 +1975,14 @@ export class EditorUI {
       const last = index === crossed.length - 1;
       const from = first ? Math.max(band.x, box.x) : box.x;
       const to = last ? Math.min(bandEnd, boxEnd) : boxEnd;
-      return { x: from, y: box.y, width: Math.max(1, to - from), height: box.height };
+      return {
+        x: from,
+        y: box.y,
+        width: Math.max(1, to - from),
+        height: box.height,
+        fontSize: box.fontSize,
+        baseline: box.baseline,
+      };
     });
 
     // No text under the drag — a scan, or an empty area. Mark the band itself
@@ -1681,6 +2007,9 @@ export class EditorUI {
             ...rect,
             ...(spec.defaults ?? {}),
             color: this.style.color,
+            // Absent when the drag found no text and marked itself; the
+            // drawing routines fall back to box proportions in that case.
+            ...(hit.fontSize ? { fontSize: hit.fontSize, baseline: hit.baseline } : {}),
           });
         } catch (err) {
           this.reportPlacementError(err);
@@ -1694,7 +2023,7 @@ export class EditorUI {
     this.showObjbar(last);
     this.host.changed?.();
     this.syncBars();
-    if (!this.pinned) this.setMode('select');
+    if (!this.pinned && !MODES[this.mode]?.sticky) this.setMode('select');
   }
 
   /** Vertex-by-vertex shapes: polygon, cloud and connected lines. */
@@ -1732,13 +2061,58 @@ export class EditorUI {
       marker = el('div', { class: 'drawband', dataset: { points: 'true' } });
       overlay.append(marker);
     }
-    const box = padded(bounds(this.pendingPoints.points), 2);
+    const points = this.pendingPoints.points;
+    const box = padded(bounds(points), 12);
+    marker.dataset.ink = 'true';
     Object.assign(marker.style, {
       left: `${box.x}px`,
       top: `${box.y}px`,
       width: `${box.width}px`,
       height: `${box.height}px`,
     });
+
+    // Draw the edges as they are placed, and mark every corner.
+    //
+    // Showing only the bounding rectangle is why these tools were reported as
+    // not working: each click moved an empty dashed box, so there was no sign
+    // that the clicks were connected to anything until the shape was closed.
+    // The first corner is drawn larger because clicking it again is what
+    // finishes the shape.
+    let svg = marker.firstElementChild;
+    if (!svg) {
+      svg = svgEl('svg', { preserveAspectRatio: 'none' });
+      marker.append(svg);
+    }
+    svg.setAttribute('viewBox', `0 0 ${Math.max(1, box.width)} ${Math.max(1, box.height)}`);
+    svg.replaceChildren();
+
+    const at = (p) => ({ x: p.x - box.x, y: p.y - box.y });
+    const vertices = points.map(at);
+    const colour = this.style.color ?? '#d92b2b';
+
+    svg.append(
+      svgEl(this.pendingPoints.spec?.closed ? 'polygon' : 'polyline', {
+        points: vertices.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' '),
+        fill: 'none',
+        stroke: colour,
+        'stroke-width': String(Math.max(1, this.style.strokeWidth ?? 2)),
+        'stroke-linejoin': 'round',
+        'stroke-dasharray': this.pendingPoints.spec?.closed ? '5 4' : 'none',
+      }),
+    );
+
+    for (const [index, p] of vertices.entries()) {
+      svg.append(
+        svgEl('circle', {
+          cx: p.x.toFixed(2),
+          cy: p.y.toFixed(2),
+          r: index === 0 ? 5 : 3,
+          fill: index === 0 ? '#ffffff' : colour,
+          stroke: colour,
+          'stroke-width': '2',
+        }),
+      );
+    }
   }
 
   /** Close an in-progress vertex shape, if there is one worth keeping. */
@@ -1810,6 +2184,230 @@ export class EditorUI {
         labelFor(['snapshot.taken', 'Snapshot taken — now drag on the page to place it.'], this.t),
       );
     });
+  }
+
+  // =========================================================================
+  // The picture-comparison mask
+  //
+  // An overlay rather than anything written into the document: a comparison
+  // is a view. It is cleared on any re-render, because the mask was computed
+  // against the page as it was and a changed page would show it in the wrong
+  // place — stale by a hundred pixels is worse than absent.
+  // =========================================================================
+
+  /** Draw a difference mask over one page. */
+  showDiffMask(pageIndex, imageData) {
+    this.clearDiffMask();
+
+    const overlay = this.viewer?.overlayFor(pageIndex);
+    if (!overlay || !imageData) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = imageData.width;
+    canvas.height = imageData.height;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    context.putImageData(imageData, 0, 0);
+
+    canvas.className = 'diffmask';
+    canvas.setAttribute('aria-hidden', 'true');
+    overlay.append(canvas);
+    this.nodes.diffMask = canvas;
+    this.diffMaskPage = pageIndex;
+  }
+
+  clearDiffMask() {
+    this.nodes.diffMask?.remove();
+    this.nodes.diffMask = null;
+    this.diffMaskPage = null;
+  }
+
+  // =========================================================================
+  // Pending form fields
+  //
+  // Drawn from `session.newFields`, like the redaction marks and for the same
+  // reason: a field is written into the document at save time, so an element
+  // holding its own copy of the rectangle could drift from what will be
+  // written. The outline is the only thing that says a field is there before
+  // the page is re-rendered with its real appearance.
+  // =========================================================================
+
+  drawFieldOutlines() {
+    for (const node of this.nodes.fieldOutlines ?? []) node.remove();
+    this.nodes.fieldOutlines = [];
+
+    const fields = this.session?.newFields ?? [];
+    if (!fields.length) return;
+
+    const scale = this.host.scale?.() ?? 1;
+    for (const field of fields) {
+      const overlay = this.viewer?.overlayFor(field.pageIndex);
+      const geometry = this.session?.geometryFor(field.pageIndex);
+      if (!overlay || !geometry) continue;
+
+      const [x0, y0, x1, y1] = field.rect;
+      const box = pdfRectToCanvas(geometry, scale, {
+        x: x0,
+        y: y0,
+        width: x1 - x0,
+        height: y1 - y0,
+      });
+
+      const label = field.name || field.group || field.kind;
+      const outline = el('div', {
+        class: 'fieldbox',
+        dataset: { field: field.id, kind: field.kind },
+        title: label,
+        // The press is stopped here rather than on click: the field tools are
+        // drag gestures on the overlay beneath, so a click handler would run
+        // after a new field had already been started. The same mistake the
+        // redaction marks had.
+        onpointerdown: (event) => event.stopPropagation(),
+      });
+      outline.style.left = `${box.x}px`;
+      outline.style.top = `${box.y}px`;
+      outline.style.width = `${Math.max(2, box.width)}px`;
+      outline.style.height = `${Math.max(2, box.height)}px`;
+
+      outline.append(
+        el('span', { class: 'fieldbox-tag', text: label }),
+        el('button', {
+          type: 'button',
+          class: 'fieldbox-x',
+          'data-action': 'field-remove',
+          title: labelFor(['prepare.remove', 'Remove this field'], this.t),
+          'aria-label': labelFor(['prepare.remove', 'Remove this field'], this.t),
+          onclick: (event) => {
+            event.stopPropagation();
+            this.host.removeFormField?.(field.id);
+          },
+        }, ['×']),
+      );
+
+      overlay.append(outline);
+      this.nodes.fieldOutlines.push(outline);
+    }
+  }
+
+  // =========================================================================
+  // Redaction marks
+  //
+  // Drawn from `session.redactions` rather than kept as elements of their
+  // own, so what is on screen cannot drift from what the save path will
+  // remove. Each mark carries a delete button, because a redaction drawn in
+  // the wrong place has to be retractable without resorting to undo.
+  // =========================================================================
+
+  /** Redraw every mark on every rendered page. */
+  drawRedactionMarks() {
+    for (const node of this.nodes.redactionMarks ?? []) node.remove();
+    this.nodes.redactionMarks = [];
+
+    const areas = this.session?.redactions ?? [];
+    if (!areas.length) return;
+
+    const scale = this.host.scale?.() ?? 1;
+    for (const area of areas) {
+      const overlay = this.viewer?.overlayFor(area.pageIndex);
+      const geometry = this.session?.geometryFor(area.pageIndex);
+      if (!overlay || !geometry) continue;
+
+      const box = pdfRectToCanvas(geometry, scale, area);
+      const mark = el('div', {
+        class: 'redactmark',
+        dataset: { redaction: area.id },
+        title: labelFor(['redact.markTitle', 'Marked for removal'], this.t),
+
+        // The press has to be stopped here, not the click.
+        //
+        // The redact tool is a drag gesture driven by `pointerdown` on the
+        // page overlay, so a `click` handler that calls `stopPropagation`
+        // runs long after the gesture has already begun — pressing the
+        // retract button both removed one area and marked a new one, leaving
+        // the count going up when the user meant it to go down.
+        onpointerdown: (event) => event.stopPropagation(),
+      });
+      mark.style.left = `${box.x}px`;
+      mark.style.top = `${box.y}px`;
+      mark.style.width = `${Math.max(2, box.width)}px`;
+      mark.style.height = `${Math.max(2, box.height)}px`;
+
+      mark.append(
+        el('button', {
+          type: 'button',
+          class: 'redactmark-x',
+          'data-action': 'redaction-remove',
+          title: labelFor(['redact.unmark', 'Remove this mark'], this.t),
+          'aria-label': labelFor(['redact.unmark', 'Remove this mark'], this.t),
+          onclick: (event) => {
+            event.stopPropagation();
+            this.host.unmarkRedaction?.(area.id);
+          },
+        }, ['×']),
+      );
+
+      overlay.append(mark);
+      this.nodes.redactionMarks.push(mark);
+    }
+  }
+
+  // =========================================================================
+  // The crop rectangle
+  //
+  // Not a placement: it never becomes an object in the document, it is an
+  // argument to a page command. So it lives here as one value with a marquee
+  // over the page, and the panel reads it when the user presses Crop.
+  // =========================================================================
+
+  /** Remember what was dragged, draw it, and tell the panel. */
+  setCropSelection(pageIndex, rect) {
+    this.cropBox = { pageIndex, ...rect };
+    this.drawCropBand();
+    this.cropWatcher?.();
+  }
+
+  /** The rectangle in PDF user space, or null. */
+  cropSelection() {
+    return this.cropBox ? { ...this.cropBox } : null;
+  }
+
+  /** Called whenever the rectangle changes, so the panel can restate it. */
+  onCropSelection(callback) {
+    this.cropWatcher = callback;
+  }
+
+  clearCropSelection() {
+    this.cropBox = null;
+    this.cropBand?.remove();
+    this.cropBand = null;
+    this.cropWatcher?.();
+  }
+
+  /**
+   * Show the rectangle after the drag has ended.
+   *
+   * Without this the band vanishes on pointer-up, and the user is left
+   * looking at the panel being asked to confirm a crop they can no longer
+   * see. Positioned in canvas pixels from the stored PDF-space rectangle, so
+   * it stays correct across a zoom and a page rotation.
+   */
+  drawCropBand() {
+    this.cropBand?.remove();
+    this.cropBand = null;
+    if (!this.cropBox) return;
+
+    const overlay = this.viewer?.overlayFor(this.cropBox.pageIndex);
+    const geometry = this.session?.geometryFor(this.cropBox.pageIndex);
+    if (!overlay || !geometry) return;
+
+    const box = pdfRectToCanvas(geometry, this.host.scale?.() ?? 1, this.cropBox);
+    const band = el('div', { class: 'cropband', 'aria-hidden': 'true' });
+    band.style.left = `${box.x}px`;
+    band.style.top = `${box.y}px`;
+    band.style.width = `${Math.max(2, box.width)}px`;
+    band.style.height = `${Math.max(2, box.height)}px`;
+    overlay.append(band);
+    this.cropBand = band;
   }
 
   // =========================================================================
@@ -1903,7 +2501,10 @@ export class EditorUI {
       if (!moved || !this.dragBox) return;
       const rect = canvasRectToPdf(geometry, scale, this.dragBox);
       this.dragBox = null;
-      this.update(placement.id, rect);
+      // Dragging a handle is the user saying what size the box should be, so
+      // a text object stops sizing itself from then on. Moving it is not:
+      // that says where, not how big.
+      this.update(placement.id, handle ? { ...rect, autoFit: false } : rect);
     };
 
     window.addEventListener('pointermove', move);
@@ -2037,6 +2638,32 @@ export class EditorUI {
         toggle(labelFor(['text.italic', 'Italic'], t), isItalic(current), toggleWeight(current, 'italic')),
       );
 
+      // Lists, on the kinds whose wording is more than a label. A stamp or a
+      // caret is a single phrase, so bulleting it would mean nothing.
+      if (['text', 'callout', 'note'].includes(kind)) {
+        const listButton = (mode, iconName, label) =>
+          el(
+            'button',
+            {
+              type: 'button',
+              class: 'objbar-btn',
+              'aria-pressed': String(placement.list === mode),
+              title: labelFor(label, t),
+              'aria-label': labelFor(label, t),
+              // Pressing it again turns the list off, which is what a toggle
+              // in every editor does and what stops the only way out being
+              // undo.
+              onclick: () => this.update(placement.id, { list: placement.list === mode ? null : mode }),
+            },
+            [icon(iconName, { size: 15 })],
+          );
+
+        controls.push(
+          listButton('bullet', 'listBullet', ['text.listBullet', 'Bulleted list']),
+          listButton('number', 'listNumber', ['text.listNumber', 'Numbered list']),
+        );
+      }
+
       const align = el('select', {
         'aria-label': labelFor(['text.align', 'Alignment'], t),
         onchange: (event) => this.update(placement.id, { align: event.target.value }),
@@ -2077,9 +2704,45 @@ export class EditorUI {
     }
 
     if (kind === 'table') {
+      // Row and column operations act on the cell last edited when there is
+      // one, so "remove a row" takes out the row being looked at rather than
+      // always the last. With nothing chosen it falls back to the end, which
+      // is what the add buttons did before and what an empty grid wants.
+      const spot = this.lastCell?.id === placement.id ? this.lastCell : null;
+      const btn = (label, iconName, axis, delta, at) =>
+        el(
+          'button',
+          {
+            type: 'button',
+            class: 'objbar-btn',
+            title: labelFor(label, t),
+            'aria-label': labelFor(label, t),
+            onclick: () => this.changeTable(placement, axis, delta, at),
+          },
+          [icon(iconName, { size: 15 })],
+        );
+
       controls.push(
-        el('button', { type: 'button', class: 'objbar-btn', title: labelFor(['table.addRow', 'Add a row'], t), onclick: () => this.changeTable(placement, 0, 1) }, [icon('addPage', { size: 15 })]),
-        el('button', { type: 'button', class: 'objbar-btn', title: labelFor(['table.addColumn', 'Add a column'], t), onclick: () => this.changeTable(placement, 1, 0) }, [icon('combine', { size: 15 })]),
+        btn(['table.addRow', 'Add a row'], 'rowAdd', 'row', 1, spot?.row),
+        btn(['table.removeRow', 'Remove a row'], 'rowRemove', 'row', -1, spot?.row),
+        btn(['table.addColumn', 'Add a column'], 'colAdd', 'col', 1, spot?.col),
+        btn(['table.removeColumn', 'Remove a column'], 'colRemove', 'col', -1, spot?.col),
+        el('span', { class: 'objbar-sep' }),
+        el(
+          'button',
+          {
+            type: 'button',
+            class: 'objbar-btn',
+            'aria-pressed': String(Boolean(placement.headerFill)),
+            title: labelFor(['table.header', 'Header row'], t),
+            'aria-label': labelFor(['table.header', 'Header row'], t),
+            onclick: () =>
+              this.update(placement.id, {
+                headerFill: placement.headerFill ? null : '#eceef2',
+              }),
+          },
+          [el('span', { text: 'H' })],
+        ),
       );
     }
 
@@ -2114,10 +2777,74 @@ export class EditorUI {
     this.place(copy);
   }
 
-  changeTable(placement, columns, rows) {
-    const nextColumns = tracks(placement.columns).length + columns;
-    const nextRows = tracks(placement.rows).length + rows;
-    this.update(placement.id, { columns: nextColumns, rows: nextRows });
+  /**
+   * Add or remove one row or one column, keeping each cell's wording.
+   *
+   * `cells` is a flat array indexed `row * columns + col`, so changing the
+   * number of columns re-points every entry after the first row. Adding a
+   * column used to leave that array untouched and replace the track list with
+   * a plain count, which did two visible things at once: the wording shuffled
+   * diagonally through the grid, and every column that had been given its own
+   * width snapped back to equal. Both are fixed by remapping the contents
+   * cell by cell and rebuilding the tracks rather than discarding them.
+   *
+   * @param {'row'|'col'} axis
+   * @param {1|-1} delta  add or remove
+   * @param {number} [at] which index to add after / remove; defaults to last
+   */
+  changeTable(placement, axis, delta, at) {
+    const cols = tracks(placement.columns);
+    const rows = tracks(placement.rows);
+    const colCount = cols.length;
+    const rowCount = rows.length;
+    const list = axis === 'col' ? cols : rows;
+    const count = list.length;
+
+    // A table needs at least one of each, and there is no sense in a grid so
+    // fine that no wording fits in a cell.
+    if (delta < 0 && count <= 1) return;
+    if (delta > 0 && count >= 32) return;
+
+    const index = Number.isInteger(at) ? Math.max(0, Math.min(at, count - 1)) : count - 1;
+
+    // Rebuild the track list. A new track takes the average of the existing
+    // ones so the table keeps its shape; `tracks` renormalises either way.
+    const nextList = list.slice();
+    if (delta > 0) nextList.splice(index + 1, 0, 1 / count);
+    else nextList.splice(index, 1);
+
+    const nextCols = axis === 'col' ? nextList.length : colCount;
+    const nextRows = axis === 'row' ? nextList.length : rowCount;
+
+    // Where each cell of the new grid reads from in the old one. A track that
+    // has just been inserted reads from nowhere and starts empty.
+    const sourceOf = (position) => {
+      if (delta > 0) {
+        if (position <= index) return position;
+        if (position === index + 1) return null;
+        return position - 1;
+      }
+      return position < index ? position : position + 1;
+    };
+
+    const values = Array.isArray(placement.cells) ? placement.cells : [];
+    const read = (row, col) =>
+      row < 0 || col < 0 || row >= rowCount || col >= colCount ? '' : values[row * colCount + col] ?? '';
+
+    const cells = [];
+    for (let row = 0; row < nextRows; row += 1) {
+      for (let col = 0; col < nextCols; col += 1) {
+        const fromRow = axis === 'row' ? sourceOf(row) : row;
+        const fromCol = axis === 'col' ? sourceOf(col) : col;
+        cells.push(fromRow === null || fromCol === null ? '' : read(fromRow, fromCol));
+      }
+    }
+
+    this.update(placement.id, {
+      columns: axis === 'col' ? nextList : placement.columns,
+      rows: axis === 'row' ? nextList : placement.rows,
+      cells,
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -2142,6 +2869,9 @@ export class EditorUI {
     const cols = tracks(placement.columns).length;
     const rows = tracks(placement.rows).length;
     if (row < 0 || col < 0 || row >= rows || col >= cols) return;
+
+    // Remembered so the row and column buttons act where the user is working.
+    this.lastCell = { id: placement.id, row, col };
 
     const overlay = this.viewer?.overlayFor(placement.pageIndex);
     const node = overlay?.querySelector(`.obj[data-id="${placement.id}"]`);
@@ -2219,6 +2949,50 @@ export class EditorUI {
     };
   }
 
+  /**
+   * The box a run of text needs, in points.
+   *
+   * The text tool places words, not a column: a fixed 180pt box meant a short
+   * line sat in a wide invisible rectangle and a long one wrapped in the
+   * middle of a sentence for no reason the user could see. The box follows
+   * the wording instead, stopping at the page edge, which is the point at
+   * which wrapping is something the page is doing rather than the tool.
+   *
+   * Only ever applied while `autoFit` is set, so a box the user has sized by
+   * hand is left exactly as they left it.
+   */
+  textFitBox(placement, text) {
+    const size = Number(placement.size) || 12;
+    const face = String(placement.face ?? 'helvetica');
+    const geometry = this.session?.geometryFor(placement.pageIndex);
+
+    // Room from the box's left edge to the page edge, less a small margin.
+    const pageWidth = Number(geometry?.width) || 0;
+    const room = pageWidth > 0 ? Math.max(24, pageWidth - placement.x - 12) : Infinity;
+
+    const paragraphs = String(text ?? '').split(NEWLINES);
+    const widest = paragraphs.reduce((most, line) => Math.max(most, measure(line, face, size)), 0);
+
+    // A list needs room for its markers as well as its wording, or turning a
+    // paragraph into a list would push the text straight out of the box.
+    const listKind = placement.list === 'bullet' || placement.list === 'number' ? placement.list : null;
+    const indent = listKind ? listLayout(text ?? '', face, size, room, listKind).indent : 0;
+
+    // A trailing allowance so the caret after the last character is inside
+    // the box rather than against its edge.
+    const width = Math.max(size * 2, Math.min(room, widest + indent + size * 0.6));
+
+    // Wrapping is what decides the height, so it is counted at the width the
+    // box has actually ended up with.
+    let lines = 0;
+    for (const paragraph of paragraphs) {
+      lines += paragraph ? wrap(paragraph, face, size, width - indent - size * 0.6).length : 1;
+    }
+    const height = Math.max(size * LINE_HEIGHT_RATIO, lines * size * LINE_HEIGHT_RATIO);
+
+    return { width, height };
+  }
+
   beginTextEdit(placement) {
     if (!['text', 'callout', 'stamp', 'note', 'caret'].includes(placement.kind)) return;
     const overlay = this.viewer?.overlayFor(placement.pageIndex);
@@ -2245,6 +3019,7 @@ export class EditorUI {
     const finish = () => {
       field.removeEventListener('blur', finish);
       field.removeEventListener('keydown', onKey);
+      field.removeEventListener('input', onInput);
       node.dataset.editing = 'false';
       field.removeAttribute('contenteditable');
       const text = field.textContent ?? '';
@@ -2262,11 +3037,17 @@ export class EditorUI {
 
       if (text === (placement.text ?? '')) return;
 
+      // A text object that has never been resized by hand takes the size of
+      // its own wording, so the invisible box is exactly the words and not a
+      // fixed column they happen to sit in.
+      const fitted =
+        placement.kind === 'text' && placement.autoFit !== false ? this.textFitBox(placement, text) : null;
+
       // A refusal — text in a script the built-in fonts cannot draw — leaves
       // a box that never held anything. Dropping it is the difference between
       // "that cannot be written" and "that cannot be written, and now there
       // is an invisible empty box where you tried".
-      const applied = this.update(placement.id, { text });
+      const applied = this.update(placement.id, fitted ? { text, ...fitted } : { text });
       if (!applied && placement.kind === 'text' && !(placement.text ?? '').trim()) {
         this.discard(placement);
       }
@@ -2288,6 +3069,20 @@ export class EditorUI {
         this.commitOpenEditor();
       }
     };
+
+    // Grow the box under the pointer as the words arrive, rather than only on
+    // commit. Done to the element rather than to the model: the model is
+    // written once when typing finishes, so a sentence is one undo entry and
+    // not one per keystroke.
+    const onInput = () => {
+      if (placement.kind !== 'text' || placement.autoFit === false) return;
+      const scale = this.host.scale?.() ?? 1;
+      const box = this.textFitBox(placement, field.textContent ?? '');
+      node.style.width = `${box.width * scale}px`;
+      node.style.height = `${box.height * scale}px`;
+      this.positionObjbar(node);
+    };
+    if (placement.kind === 'text') field.addEventListener('input', onInput);
 
     field.addEventListener('blur', finish, { once: true });
     field.addEventListener('keydown', onKey);
@@ -2595,7 +3390,7 @@ export class EditorUI {
       this.showObjbar(added);
       this.host.changed?.();
       this.syncBars();
-      if (!this.pinned) this.setMode('select');
+      if (!this.pinned && !MODES[this.mode]?.sticky) this.setMode('select');
       return added;
     } catch (err) {
       this.reportPlacementError(err);
@@ -2680,6 +3475,10 @@ export class EditorUI {
     this.showObjbar(null);
     this.hideSelectionPopup();
     this.renderAll();
+    // The rectangle named a page index, and the pages have just moved. Keeping
+    // it would let a second press of Crop apply yesterday's rectangle to
+    // whatever page now holds that index.
+    this.clearCropSelection();
     // Every thumbnail is of a page that may now be somewhere else, or gone.
     if (this.activePanel === 'pages') this.showPagesPanel();
     this.host.changed?.();
@@ -3230,6 +4029,12 @@ function tracks(value) {
 
 /** Kinds whose wording can be formatted. */
 const TEXT_KINDS = new Set(['text', 'callout', 'stamp', 'table', 'note', 'caret']);
+
+/** Paragraph breaks, in either convention. */
+const NEWLINES = /\r\n|[\r\n]/;
+
+/** Click-placed marks that sit under the pointer rather than hanging from it. */
+const CENTRED_KINDS = new Set(['check', 'cross', 'dot']);
 
 /** The three families the standard-14 set actually provides. */
 const FAMILIES = [

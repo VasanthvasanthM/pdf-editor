@@ -40,7 +40,10 @@
  */
 
 import { strokePath } from './pdf-content.js';
-import { wrap, DEFAULT_FACE, CAP_HEIGHT_RATIO, LINE_HEIGHT_RATIO } from './pdf-fonts.js';
+import { wrap, fitSize, DEFAULT_FACE, boldFace, CAP_HEIGHT_RATIO, LINE_HEIGHT_RATIO } from './pdf-fonts.js';
+
+/** Below this, a cell's wording is unreadable; it is clipped instead. */
+const TABLE_MIN_SIZE = 4;
 
 /** Kinds this module knows how to draw. */
 export const SHAPE_KINDS = new Set([
@@ -391,9 +394,27 @@ function drawHighlight(builder, placement, box) {
 }
 
 /** A rule along the bottom of the marked run. */
+/**
+ * Where the words actually sit inside the marked box.
+ *
+ * A snapped markup carries the line's baseline and font size, because the box
+ * on its own cannot say where the glyphs are: it stretches from under the
+ * descenders to above the ascenders, and the share of it the letters occupy
+ * changes with every typeface. The fractions below are the fallback for a
+ * mark the user dragged over something with no extractable text.
+ */
+function runMetrics(placement, box) {
+  const fontSize = placement.fontSize > 0 ? placement.fontSize : box.height / 1.18;
+  const baseline = placement.baseline > 0 ? placement.baseline : box.height * 0.186;
+  return { fontSize, baseline };
+}
+
 function drawUnderline(builder, placement, box) {
-  const weight = strokeWidth(placement, Math.max(0.7, box.height * 0.07));
-  const y = Math.max(weight / 2, box.height * 0.08);
+  const { fontSize, baseline } = runMetrics(placement, box);
+  const weight = strokeWidth(placement, Math.max(0.6, fontSize * 0.055));
+  // One eighth of an em below the baseline — close enough to touch the word
+  // without colliding with the descenders of g, p and y.
+  const y = Math.max(weight / 2, baseline - fontSize * 0.12);
   applyOpacity(builder, placement);
   builder
     .strokeColor(placement.color ?? '#d92b2b')
@@ -406,14 +427,18 @@ function drawUnderline(builder, placement, box) {
 
 /** A rule through the middle of the marked run. */
 function drawStrike(builder, placement, box) {
-  const weight = strokeWidth(placement, Math.max(0.7, box.height * 0.07));
+  const { fontSize, baseline } = runMetrics(placement, box);
+  const weight = strokeWidth(placement, Math.max(0.6, fontSize * 0.055));
+  // Half the x-height above the baseline, which is where a strike has to land
+  // to read as struck through rather than as a second underline.
+  const y = Math.min(box.height - weight / 2, baseline + fontSize * 0.26);
   applyOpacity(builder, placement);
   builder
     .strokeColor(placement.color ?? '#d92b2b')
     .lineWidth(weight)
     .lineCap(0)
-    .moveTo(0, box.height * 0.42)
-    .lineTo(box.width, box.height * 0.42)
+    .moveTo(0, y)
+    .lineTo(box.width, y)
     .stroke();
 }
 
@@ -687,6 +712,58 @@ function drawNoteIcon(builder, placement, box) {
  * table already in the file — a PDF has no table object to read back, only
  * lines and text that happen to look like one.
  */
+/**
+ * The type size at which every cell's wording fits the row it is in.
+ *
+ * A table has a box the user sets, so making one smaller shrinks the cells
+ * while the wording inside them stays the size it was. That used to be
+ * clipped on screen and to spill straight over the rules in the written file
+ * — the two disagreed with each other as well as with what was asked for.
+ *
+ * One size is chosen for the whole grid rather than one per cell, because a
+ * table whose cells are each set at a different size reads as a fault rather
+ * than as a fit. It is computed from the placement's own box in points, so
+ * the preview and the written page arrive at the same number from the same
+ * input and cannot drift apart.
+ */
+export function tableTextSize(placement, box = placement) {
+  const preferred = Number(placement.size) || 9;
+  const width = Number(box?.width) || 0;
+  const height = Number(box?.height) || 0;
+  if (!(width > 0) || !(height > 0)) return preferred;
+
+  const cols = normaliseTracks(placement.columns, 2);
+  const rows = normaliseTracks(placement.rows, 2);
+  const padding = Math.max(1.5, Number(placement.padding) || strokeWidth(placement, 0.75) * 3);
+  const values = Array.isArray(placement.cells) ? placement.cells : [];
+
+  const face = placement.face ?? DEFAULT_FACE;
+  // The header is set in bold, which is wider, so it has to be measured in
+  // the face it will actually be drawn in.
+  const headerCut = placement.headerFill ? boldFace(face) : face;
+
+  let size = preferred;
+  for (let row = 0; row < rows.length; row += 1) {
+    const innerHeight = rows[row] * height - padding * 2;
+    if (innerHeight <= 0) continue;
+
+    for (let col = 0; col < cols.length; col += 1) {
+      const value = values[row * cols.length + col];
+      if (value === undefined || value === null || value === '') continue;
+
+      const innerWidth = cols[col] * width - padding * 2;
+      if (innerWidth <= 0) continue;
+
+      size = Math.min(
+        size,
+        fitSize(String(value), row === 0 ? headerCut : face, innerWidth, innerHeight, size, TABLE_MIN_SIZE),
+      );
+      if (size <= TABLE_MIN_SIZE) return TABLE_MIN_SIZE;
+    }
+  }
+  return size;
+}
+
 function drawTable(builder, placement, box) {
   const cols = normaliseTracks(placement.columns, 2);
   const rows = normaliseTracks(placement.rows, 2);
@@ -722,7 +799,9 @@ function drawTable(builder, placement, box) {
   builder.stroke();
 
   const face = placement.face ?? DEFAULT_FACE;
-  const size = Number(placement.size) || 9;
+  // Shrunk to whatever the cells can actually hold, so the wording stays
+  // inside its own rules instead of running over the row below.
+  const size = tableTextSize(placement, box);
 
   for (let row = 0; row < rows.length; row += 1) {
     for (let col = 0; col < cols.length; col += 1) {
@@ -732,11 +811,16 @@ function drawTable(builder, placement, box) {
       const cellWidth = xs[col + 1] - xs[col] - padding * 2;
       if (cellWidth <= 0) continue;
 
-      const lines = wrap(String(value), face, size, cellWidth);
+      // A shaded first row is a header, so it is set in bold. Measuring with
+      // the same face it is drawn in matters: wrapping a bold string against
+      // the regular widths puts the break in the wrong place.
+      const cellFace = row === 0 && placement.headerFill ? boldFace(face) : face;
+
+      const lines = wrap(String(value), cellFace, size, cellWidth);
       builder.text(lines, {
         x: xs[col] + padding,
         y: ys[row] - padding - size * CAP_HEIGHT_RATIO,
-        face,
+        face: cellFace,
         size,
         color: placement.textColor ?? '#111111',
         width: cellWidth,

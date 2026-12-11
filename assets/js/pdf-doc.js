@@ -25,6 +25,7 @@ import {
   name,
 } from './pdf-lex.js';
 import { inflate, applyPredictor, asciiHexDecode, ascii85Decode, runLengthDecode } from './pdf-filters.js';
+import { openEncryption, decryptObject } from './pdf-crypt.js';
 
 export class PdfError extends Error {
   constructor(code, detail) {
@@ -36,6 +37,14 @@ export class PdfError extends Error {
 
 const dictGet = (dict, key) => (dict instanceof Map ? dict.get(key) : undefined);
 
+/**
+ * Keys of an xref stream's dictionary that describe the stream, not the file.
+ *
+ * Harvested as a trailer during recovery, these would describe a
+ * cross-reference section that is not being written out.
+ */
+const XREF_STREAM_ONLY = new Set(['Type', 'Length', 'Filter', 'DecodeParms', 'DP', 'W', 'Index']);
+
 export class PdfDocument {
   constructor(bytes) {
     this.bytes = bytes;
@@ -45,17 +54,77 @@ export class PdfDocument {
     this.cache = new Map();
     this.objStmCache = new Map();
     this.recovered = false;
+    /** The security handler, once an encrypted document has been opened. */
+    this.crypt = null;
+    /** /Encrypt's own object number, whose strings are never encrypted. */
+    this.encryptObjNum = null;
   }
 
-  static async load(bytes) {
+  /**
+   * Open a document, decrypting it when it is encrypted.
+   *
+   * The empty password is tried first and silently. A large share of
+   * "protected" PDFs carry only an owner password — the permissions kind —
+   * and those open with no prompt in every reader, so asking for a password
+   * the user does not have would be wrong. `needsPassword` is thrown only
+   * when an actual user password is required, and the caller can call again
+   * with one.
+   */
+  static async load(bytes, { password = '' } = {}) {
     const doc = new PdfDocument(bytes);
     await doc.#parseXref();
-    if (doc.encrypted) throw new PdfError('encrypted');
+    if (doc.encrypted) await doc.#unlock(password);
     return doc;
   }
 
   get encrypted() {
     return this.trailer.has('Encrypt');
+  }
+
+  /** True once an encrypted document has been opened successfully. */
+  get decrypted() {
+    return this.crypt !== null;
+  }
+
+  async #unlock(password) {
+    const encryptRef = this.trailer.get('Encrypt');
+
+    // The /Encrypt dictionary is never itself encrypted, so it is read with
+    // decryption still switched off — which is also why `this.crypt` is set
+    // only at the very end of this method.
+    const encrypt = await this.resolve(encryptRef);
+    if (!(encrypt instanceof Map)) throw new PdfError('malformed-encrypt');
+
+    // Resolve the dictionary's own indirect entries before handing it over.
+    const resolved = new Map();
+    for (const [key, value] of encrypt) resolved.set(key, await this.resolve(value));
+
+    const id = this.trailer.get('ID');
+    const idArray = Array.isArray(id) ? id : await this.resolve(id);
+    const first = Array.isArray(idArray) ? await this.resolve(idArray[0]) : null;
+
+    // The object number of /Encrypt, so its strings are left alone below.
+    this.encryptObjNum = encryptRef instanceof Ref ? encryptRef.num : null;
+
+    try {
+      this.crypt = await openEncryption(
+        resolved,
+        first instanceof PdfString ? first.bytes : new Uint8Array(0),
+        password,
+      );
+    } catch (err) {
+      if (err?.code === 'wrong-password') {
+        throw new PdfError(password ? 'wrong-password' : 'needs-password');
+      }
+      if (err?.code === 'unsupported-handler') {
+        throw new PdfError('unsupported-encryption', err.detail);
+      }
+      throw new PdfError('encrypted');
+    }
+
+    // Anything read while the key was being worked out was read undecrypted.
+    this.cache.clear();
+    this.objStmCache.clear();
   }
 
   // -------------------------------------------------------------------------
@@ -229,6 +298,8 @@ export class PdfDocument {
     this.xref.clear();
 
     const text = latin1(this.bytes);
+    /** Objects defined literally in the bytes, as `N G obj`. */
+    const literal = new Set();
     const re = /(\d+)\s+(\d+)\s+obj\b/g;
     let match;
     while ((match = re.exec(text)) !== null) {
@@ -237,7 +308,19 @@ export class PdfDocument {
       // Later definitions win during recovery: they are the newer revision.
       this.xref.set(`${num}:${gen}`, { offset: match.index });
       this.xref.set(`${num}`, { offset: match.index, gen });
+      literal.add(num);
     }
+
+    // Objects hidden inside object streams, which the scan above cannot see.
+    //
+    // This is what makes recovery work on a file written in the last fifteen
+    // years. A modern PDF keeps most of its small objects — the catalogue and
+    // the page tree among them — compressed inside `/Type /ObjStm` streams,
+    // so scanning for `N G obj` finds the stream but not one object in it.
+    // Without this step the hunt below would locate a catalogue, set /Root to
+    // it, and hand back a document whose /Root resolves to nothing: the
+    // recovery reports success and every read afterwards returns null.
+    await this.#indexObjectStreams(literal);
 
     // Find a trailer, or failing that, the catalog object itself.
     let trailerPos = text.lastIndexOf('trailer');
@@ -250,6 +333,12 @@ export class PdfDocument {
       }
       trailerPos = text.lastIndexOf('trailer', trailerPos - 1);
     }
+
+    // An xref stream's dictionary carries /Root, /Info and /Size: it is the
+    // trailer for a file that has no `trailer` keyword at all, which is every
+    // file using xref streams. Read in reverse so the newest revision wins,
+    // matching the `lastIndexOf('trailer')` rule above.
+    if (!this.trailer.has('Root')) await this.#harvestXrefStreamTrailer();
 
     if (!this.trailer.has('Root')) {
       // Look for an object stream holding the catalog, then for a plain one.
@@ -293,6 +382,89 @@ export class PdfDocument {
     if (!this.trailer.has('Root')) throw new PdfError('no-catalog');
   }
 
+  /**
+   * Register the contents of every object stream found by the scan.
+   *
+   * Only the streams the scan located can be opened, which is the right
+   * limit: a stream that is itself inside another stream cannot be reached
+   * without an xref, and the file being recovered has no usable one.
+   *
+   * A number defined literally in the bytes is left alone. An incremental
+   * update appends the new version of an object as a plain `N G obj` while
+   * the old version stays compressed in the original stream, so preferring
+   * the literal is what keeps recovery from reverting the user's last save.
+   *
+   * @param {Set<number>} literal object numbers found as `N G obj`
+   */
+  async #indexObjectStreams(literal) {
+    const candidates = [...this.xref.keys()]
+      .filter((key) => !key.includes(':'))
+      .map(Number)
+      .filter(Number.isFinite);
+
+    for (const num of candidates) {
+      const stream = await this.#objectQuietly(num);
+      if (!(stream instanceof PdfStream)) continue;
+
+      const type = dictGet(stream.dict, 'Type');
+      if (!(type instanceof Name) || type.name !== 'ObjStm') continue;
+
+      let entries;
+      try {
+        entries = await this.#loadObjectStream(num);
+      } catch {
+        continue;
+      }
+
+      for (const objNum of entries.keys()) {
+        if (literal.has(objNum)) continue;
+        this.xref.set(`${objNum}:0`, { objStm: num });
+        this.xref.set(`${objNum}`, { objStm: num, gen: 0 });
+      }
+    }
+
+    // Reads taken while indexing cached a null for every object that was not
+    // addressable yet — which is precisely the set this method just made
+    // addressable. `get` never retries a cached null, so leaving the cache in
+    // place would undo the whole exercise.
+    this.cache.clear();
+  }
+
+  /** The newest xref stream's dictionary, merged into the trailer. */
+  async #harvestXrefStreamTrailer() {
+    const candidates = [...this.xref.keys()]
+      .filter((key) => !key.includes(':'))
+      .map(Number)
+      .filter(Number.isFinite)
+      .reverse();
+
+    for (const num of candidates) {
+      const stream = await this.#objectQuietly(num);
+      if (!(stream instanceof PdfStream)) continue;
+
+      const type = dictGet(stream.dict, 'Type');
+      if (!(type instanceof Name) || type.name !== 'XRef') continue;
+
+      for (const [key, value] of stream.dict) {
+        // /Length, /Filter, /W and /Index describe the stream itself rather
+        // than the document, and carrying them into the trailer would
+        // describe a cross-reference section that is not being written.
+        if (XREF_STREAM_ONLY.has(key)) continue;
+        if (!this.trailer.has(key)) this.trailer.set(key, value);
+      }
+      if (this.trailer.has('Root')) return;
+    }
+  }
+
+  /** Fetch an object during recovery, where a failure is expected and fine. */
+  async #objectQuietly(num) {
+    try {
+      return await this.get(new Ref(num, this.xref.get(`${num}`)?.gen ?? 0));
+    } catch {
+      return null;
+    }
+  }
+
   // -------------------------------------------------------------------------
   // Object access
   // -------------------------------------------------------------------------
@@ -309,11 +481,26 @@ export class PdfDocument {
     }
 
     let value = null;
+    let fromObjectStream = false;
     if (entry.objStm !== undefined) {
       const entries = await this.#loadObjectStream(entry.objStm);
       value = entries.get(ref.num) ?? null;
+      fromObjectStream = true;
     } else {
       value = await this.#parseObjectAt(entry.offset, ref.num);
+    }
+
+    // Decryption happens here, as each object arrives, rather than in one
+    // pass over the file: the per-object key for revisions up to 4 is derived
+    // from the object's own number, so there is no single key that could
+    // decrypt the whole document at once.
+    //
+    // Objects inside an object stream are **not** decrypted individually —
+    // the containing stream was already decrypted as a whole, so doing it
+    // again would turn readable data into noise.
+    if (this.crypt && !fromObjectStream && ref.num !== this.encryptObjNum) {
+      value = await decryptObject(this.crypt, value, ref.num, ref.gen ?? 0);
+      if (value instanceof PdfStream) await this.#decryptStreamRaw(value, ref.num, ref.gen ?? 0);
     }
 
     this.cache.set(key, value);
@@ -365,6 +552,11 @@ export class PdfDocument {
     const stream = await this.#parseObjectAt(entry.offset, num);
     if (!(stream instanceof PdfStream)) return entries;
 
+    // This loader reads the container directly rather than through `get`, so
+    // it has to decrypt it itself. Everything inside is then in the clear,
+    // which is why `get` does not decrypt objects that came from here.
+    if (this.crypt) await this.#decryptStreamRaw(stream, num, 0);
+
     const data = await this.decodeStream(stream);
     const count = Number(await this.resolve(stream.dict.get('N')) ?? 0);
     const first = Number(await this.resolve(stream.dict.get('First')) ?? 0);
@@ -394,6 +586,48 @@ export class PdfDocument {
   // -------------------------------------------------------------------------
 
   /** Decode a stream through its full filter chain. */
+  /**
+   * Decrypt a stream's bytes in place, if they are encrypted at all.
+   *
+   * Three kinds of stream are exempt, and getting any of them wrong turns
+   * readable data into noise with no error:
+   *
+   *  - **Cross-reference streams** are never encrypted: a reader has to parse
+   *    one before it can know the file is encrypted. These are read before
+   *    `this.crypt` exists, so they are exempt by construction.
+   *  - **The metadata stream**, when `/EncryptMetadata` is false — which is
+   *    how a file stays searchable while its content is protected.
+   *  - **Streams whose crypt filter is `/Identity`**, which is how a file
+   *    marks one stream as deliberately in the clear.
+   */
+  async #decryptStreamRaw(stream, num, gen) {
+    if (!this.crypt || stream.cryptDone) return;
+    stream.cryptDone = true;
+
+    const type = await this.resolve(stream.dict.get('Type'));
+    if (type instanceof Name && type.name === 'XRef') return;
+    if (
+      type instanceof Name &&
+      type.name === 'Metadata' &&
+      !this.crypt.encryptMetadata
+    ) {
+      return;
+    }
+
+    const filters = await this.resolve(stream.dict.get('Filter'));
+    const list = filters instanceof Name ? [filters] : Array.isArray(filters) ? filters : [];
+    for (const entry of list) {
+      const filter = await this.resolve(entry);
+      if (filter instanceof Name && filter.name === 'Crypt') {
+        // The default crypt filter name is /Identity, so a /Crypt filter with
+        // no /Name means this stream is not encrypted.
+        return;
+      }
+    }
+
+    stream.raw = await this.crypt.decrypt(stream.raw, num, gen);
+  }
+
   async decodeStream(stream) {
     if (!(stream instanceof PdfStream)) throw new PdfError('not-a-stream');
     if (stream.decoded) return stream.decoded;

@@ -32,6 +32,7 @@
  */
 
 import { Lexer, Name, PdfStream, isWhite, isDelim, latin1 } from './pdf-lex.js';
+import { parseCMap } from './pdf-cmap.js';
 
 const asName = (value) => (value instanceof Name ? value.name : undefined);
 
@@ -233,6 +234,7 @@ async function pageFonts(doc, page, inheritedResources) {
       subset: /^[A-Z]{6}\+/.test(baseFont),
       standard14: isStandard14(baseFont),
       codes: await coveredCodes(doc, font, subtype),
+      characters: await coveredCharacters(doc, font, subtype),
     });
   }
   return fonts;
@@ -250,6 +252,28 @@ const STANDARD_14 = new Set([
 
 function isStandard14(baseFont) {
   return STANDARD_14.has(String(baseFont).replace(/^[A-Z]{6}\+/, ''));
+}
+
+/**
+ * The characters a composite font can be made to draw.
+ *
+ * A Type 0 font has no code space worth comparing against text: its codes are
+ * glyph indices. What it does have, when the producer wrote one, is a
+ * `/ToUnicode` map — and that map is the inventory of the embedded subset, so
+ * the characters it mentions are exactly the characters the file can show.
+ * Read backwards it is also how an edit is written; see `pdf-text-rewrite.js`.
+ */
+async function coveredCharacters(doc, font, subtype) {
+  if (subtype !== 'Type0') return null;
+  const stream = await doc.resolve(font.get('ToUnicode'));
+  if (!(stream instanceof PdfStream)) return null;
+  try {
+    const map = parseCMap(await doc.decodeStream(stream));
+    if (!map.hasText) return null;
+    return new Set(map.inverse().keys());
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -373,7 +397,21 @@ export async function analyse(doc, { maxPages = 40 } = {}) {
  */
 export function canRetypeWith(font, replacement) {
   if (!font || !font.embedded) return { ok: false, reason: 'font-not-embedded', missing: [] };
-  if (!font.codes) return { ok: false, reason: 'composite-font', missing: [] };
+
+  // A composite font is answered from its own character inventory rather than
+  // from a code range, which is the same test the rewriter applies — the two
+  // have to agree, or the explanation says no to an edit the editor allows.
+  if (font.subtype === 'Type0') {
+    if (!font.characters) return { ok: false, reason: 'no-character-map', missing: [] };
+    const absent = [];
+    for (const ch of String(replacement)) {
+      if (!font.characters.has(ch) && !absent.includes(ch)) absent.push(ch);
+    }
+    if (absent.length) return { ok: false, reason: 'glyph-not-in-subset', missing: absent };
+    return { ok: true, reason: 'ok', missing: [] };
+  }
+
+  if (!font.codes) return { ok: false, reason: 'no-character-map', missing: [] };
 
   const missing = [];
   for (const ch of String(replacement)) {

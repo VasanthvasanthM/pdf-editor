@@ -68,6 +68,21 @@ export async function deflate(bytes) {
 }
 
 /**
+ * Deflate without the zlib wrapper.
+ *
+ * PDF's /FlateDecode is zlib: a two-byte header, the deflate data, an
+ * Adler-32 checksum — which is what `deflate` above produces. **ZIP's method
+ * 8 is the deflate data on its own.** Hand a ZIP reader a zlib stream and it
+ * reads the header bytes as a block header and reports "invalid stored block
+ * lengths", so the Office exports need this one and the PDF writer needs the
+ * other. They are kept two lines apart on purpose.
+ */
+export async function deflateRaw(bytes) {
+  if (!hasCompressionStreams) throw new PdfFilterError('no-compression-streams');
+  return runStream(bytes, new CompressionStream('deflate-raw'));
+}
+
+/**
  * Undo a PNG predictor (predictor >= 10).
  *
  * Each row is prefixed with a filter-type byte and encoded relative to the row

@@ -238,6 +238,63 @@ export class ContentBuilder {
    * into, and pretending otherwise is the single most common disappointment
    * people report with PDF editors.
    */
+  /**
+   * Words nobody sees, each stretched to fit a box: an OCR text layer.
+   *
+   * ## Why render mode 3
+   *
+   * The page already *shows* the words — it is a photograph of them. What it
+   * lacks is text a reader can select, search and copy, so this writes the
+   * recognised words invisibly (`3 Tr`) exactly over the ink. Anything
+   * visible would double every letter on screen.
+   *
+   * ## Why each word is scaled horizontally
+   *
+   * A recognised word comes with the box the ink occupied. Helvetica at that
+   * height is almost never that width, and a selection rectangle that does
+   * not line up with the letters makes copying feel broken — so `Tz` stretches
+   * each word to its own box. Per word rather than per line, because OCR
+   * reports the spacing between words as part of the geometry and re-deriving
+   * it would move them.
+   *
+   * @param {{text: string, x: number, y: number, size: number, width: number}[]} words
+   *        positions are the baseline-left corner, in the current space
+   */
+  ocrWords(words, { face = 'helvetica' } = {}) {
+    const list = (words ?? []).filter((word) => word && word.text);
+    if (!list.length) return this;
+
+    const resource = resourceName(face);
+    this.fonts.add(face);
+
+    this.op('BT');
+    // Render mode 3: take part in selection and search, draw nothing.
+    this.op('3', 'Tr');
+
+    for (const word of list) {
+      const { bytes } = encodeWinAnsi(word.text);
+      if (!bytes.length) continue;
+
+      const size = Math.max(1, Number(word.size) || 10);
+      const natural = measure(word.text, face, size);
+      const wanted = Number(word.width) || natural;
+      // Clamped: a box ten times the natural width is a mis-detection, and
+      // honouring it would put one word across the whole page.
+      const scale = natural > 0 ? Math.max(10, Math.min(400, (wanted / natural) * 100)) : 100;
+
+      this.op(`/${resource}`, num(size), 'Tf');
+      this.op(num(scale), 'Tz');
+      this.op('1 0 0 1', num(word.x), num(word.y), 'Tm');
+      this.op(literalString(bytes), 'Tj');
+    }
+
+    // Back to the default, so anything appended later is not invisible and
+    // stretched — a page can be decorated after being made searchable.
+    this.op('100', 'Tz');
+    this.op('0', 'Tr');
+    return this.op('ET');
+  }
+
   text(lines, { x, y, face, size, color = '#000000', lineHeight = LINE_HEIGHT_RATIO, align = 'left', width = 0, charSpacing = 0 } = {}) {
     const list = Array.isArray(lines) ? lines : [String(lines)];
     const resource = resourceName(face);

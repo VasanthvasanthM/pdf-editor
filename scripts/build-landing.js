@@ -47,7 +47,22 @@ function relatedLinks(page, dict) {
     .join('\n');
 }
 
-function jsonLd(page, dict, title, description) {
+/**
+ * Copy that has to exist. `escapeHtml(undefined)` is the string "undefined",
+ * so a topic kind with no expectation text or tips does not fail the build —
+ * it publishes a page with the word "undefined" where the sentence should be.
+ * `npm run check` asserts these keys per kind; this is the same assertion at
+ * the point of use, for a build run on its own.
+ */
+function required(dict, key, page) {
+  const value = dict[key];
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new Error(`${page.locale.code}/${page.slug}: ${key} is missing from the dictionary`);
+  }
+  return value;
+}
+
+function jsonLd(page, dict, title, description, steps) {
   const canonical = `${SITE_URL}/${page.urlPath}/`;
   const howTo = {
     '@context': 'https://schema.org',
@@ -58,7 +73,7 @@ function jsonLd(page, dict, title, description) {
     inLanguage: page.locale.code,
     dateModified: BUILD_DATE,
     totalTime: 'PT1M',
-    step: [dict['lp.step1'], dict['lp.step2'], dict['lp.step3']].map((text, index) => ({
+    step: steps.map((text, index) => ({
       '@type': 'HowToStep',
       position: index + 1,
       text,
@@ -96,8 +111,8 @@ function jsonLd(page, dict, title, description) {
 }
 
 async function buildPage(template, page, dict, cssV) {
-  const topicName = dict[page.topic.titleKey];
-  const topicLower = dict[page.topic.lowerKey];
+  const topicName = required(dict, page.topic.titleKey, page);
+  const topicLower = required(dict, page.topic.lowerKey, page);
   const title = fillPlain(dict['lp.title'], { topic: topicName });
   const description = fillPlain(dict['lp.metaDescription'], { topic: topicName, topicLower });
   const up = upPrefix(page.urlPath);
@@ -109,7 +124,18 @@ async function buildPage(template, page, dict, cssV) {
   // form" are genuinely different answers — and a page that gives the generic
   // one is the kind of thin content that does not rank.
   const kind = page.topic.kind;
-  const tipPrefix = `lp.tip${kind[0].toUpperCase()}${kind.slice(1)}`;
+  const suffix = `${kind[0].toUpperCase()}${kind.slice(1)}`;
+  const tipPrefix = `lp.tip${suffix}`;
+
+  // Step one is the same for nearly every job — open the editor, choose your
+  // PDF — and wrong for the one job that starts without a PDF: a scan starts
+  // with a photograph. Steps two and three override the same way, because the
+  // generic pair ends at "press Save": right for the jobs that change the
+  // document, wrong for every conversion, which downloads a second file and
+  // leaves the PDF alone.
+  const stepOne = dict[`lp.step1${suffix}`] ?? required(dict, 'lp.step1', page);
+  const stepTwo = dict[`lp.step2${suffix}`] ?? required(dict, 'lp.step2', page);
+  const stepThree = dict[`lp.step3${suffix}`] ?? required(dict, 'lp.step3', page);
 
   let html = applyTranslationTokens(template, dict, page.locale.code);
 
@@ -134,18 +160,20 @@ async function buildPage(template, page, dict, cssV) {
     '{{AD_MID}}': adSlot('mid'),
     '{{AD_END}}': adSlot('end'),
     '{{HOME_HREF}}': '../',
-    '{{JSON_LD}}': jsonLd(page, dict, title, description),
+    '{{JSON_LD}}': jsonLd(page, dict, title, description, [stepOne, stepTwo, stepThree]),
     '{{PAGE_TITLE}}': escapeHtml(title),
     '{{PAGE_DESCRIPTION}}': escapeHtml(description),
     '{{PAGE_H1}}': escapeHtml(title),
     '{{PAGE_INTRO}}': fill(dict['lp.intro'], { topic: topicName, topicLower }),
     '{{TOPIC_NAME}}': escapeHtml(topicName),
     '{{HOW_HEADING}}': fill(dict['lp.howHeading'], { topic: topicName, topicLower }),
-    '{{STEP_1}}': fill(dict['lp.step1'], { topic: topicName, topicLower }),
-    '{{EXPECT}}': escapeHtml(dict[`expect.${kind}`]),
-    '{{TIP_1}}': escapeHtml(dict[`${tipPrefix}1`]),
-    '{{TIP_2}}': escapeHtml(dict[`${tipPrefix}2`]),
-    '{{TIP_3}}': escapeHtml(dict[`${tipPrefix}3`]),
+    '{{STEP_1}}': fill(stepOne, { topic: topicName, topicLower }),
+    '{{STEP_2}}': fill(stepTwo, { topic: topicName, topicLower }),
+    '{{STEP_3}}': fill(stepThree, { topic: topicName, topicLower }),
+    '{{EXPECT}}': escapeHtml(required(dict, `expect.${kind}`, page)),
+    '{{TIP_1}}': escapeHtml(required(dict, `${tipPrefix}1`, page)),
+    '{{TIP_2}}': escapeHtml(required(dict, `${tipPrefix}2`, page)),
+    '{{TIP_3}}': escapeHtml(required(dict, `${tipPrefix}3`, page)),
     '{{RELATED_LINKS}}': relatedLinks(page, dict),
     '{{CSS_V}}': cssV,
     '{{BUILD_DATE}}': BUILD_DATE,
