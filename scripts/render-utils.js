@@ -171,3 +171,34 @@ export function inlineScriptHashes(html) {
   }
   return [...hashes];
 }
+
+/**
+ * Where a search result stops showing the rest of the line.
+ *
+ * Neither number is a ranking rule and nothing is penalised for passing them —
+ * they are the width of the box Google draws. What they cost is the part of
+ * the line that gets cut, and on a page whose topic is already a sentence
+ * ("why can't I edit text in my PDF?") the part being cut is the whole of the
+ * value proposition, leaving a title that trails off for no gain.
+ */
+export const TITLE_BUDGET = 60;
+export const DESCRIPTION_BUDGET = 160;
+
+/**
+ * The most informative candidate that fits, in the order given.
+ *
+ * Candidates run longest-first, so a short topic keeps the full line and a
+ * long one drops to a shorter form rather than being cut by the search engine
+ * at whatever character it happens to reach. The last candidate is used even
+ * when it is over budget: a topic name on its own cannot be shortened here,
+ * and it is the one part of the line that has to survive, because it is what
+ * somebody searched for.
+ *
+ * Lengths are measured on the text, before HTML escaping — `&#39;` is five
+ * characters in the file and one on the screen, and it is the screen that has
+ * the limit.
+ */
+export function withinBudget(candidates, budget) {
+  const usable = (candidates ?? []).filter((text) => typeof text === 'string' && text.trim().length > 0);
+  return usable.find((text) => text.length <= budget) ?? usable[usable.length - 1] ?? '';
+}

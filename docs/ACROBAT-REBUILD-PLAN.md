@@ -989,7 +989,7 @@ cannot be verified by reading back what we wrote.
 
 ### Verification
 
-- `npm run check`: 16,886 assertions, including the CMap parser on its own, a
+- `npm run check`: 16,942 assertions, including the CMap parser on its own, a
   hand-built Identity-H document (`tests/text/type0-fixture.mjs`, shared with
   the browser suite), and the edit round-tripped through our own extractor.
   Each of the three mechanisms — code splitting, `/ToUnicode` decoding, CID
@@ -1001,3 +1001,48 @@ cannot be verified by reading back what we wrote.
 - `npm run check:browser`: 354, including a composite line retyped through the
   interface — because the engine being right is no use if the line still
   arrives locked.
+
+## 18. Titles that fit the box they are shown in (2026-12-12)
+
+`check:seo` had been reporting **167 titles over 60 characters and 56
+descriptions over 160** for weeks, and the note in the project memory said
+rewriting them was a translation decision across seven languages. It was not.
+Almost all of it was one missing idea.
+
+Neither limit is a ranking rule — they are the width of the box Google draws.
+What they cost is the part of the line that gets cut, and on a page whose topic
+is already a sentence the part being cut was the whole value proposition:
+
+```
+Pourquoi je ne peux pas modifier le texte de mon PDF ? — gratuit, dans…
+```
+
+### The idea
+
+Give each templated line a **second, shorter form** and let the builder pick
+the most informative one that fits. `withinBudget(candidates, budget)` lives in
+`render-utils.js`, takes candidates longest-first, and falls through to the bare
+topic name — which is over budget in a handful of cases and used anyway,
+because a topic name cannot be shortened here and it is the one part of the
+line that has to survive: it is what somebody searched for.
+
+That took the landing pages from **160 over to 0**, without touching a topic
+name or a translation. Only the seven home titles and six home descriptions
+were rewritten by hand, which is right: they are the most valuable lines on the
+site and there is one of each per language.
+
+### Three things worth keeping
+
+- **The title tag and the H1 were the same string.** They answer different
+  questions — the heading is the page's promise, the title is a line in a
+  result — so trimming one was trimming the other. They are separate now, and
+  the structured data names the heading.
+- **Measure the rendered text, not the HTML.** `&#39;` is five characters in
+  the file and one on the screen; a grep over the built pages reports a 57-
+  character title as 61. `check-seo.js` was already right about this, which is
+  how the discrepancy showed up.
+- **Assert the outcome, not a proxy.** The first version of the check limited
+  the *suffix* to 24 characters and failed six locales — including Hindi,
+  whose titles do in fact fit, because Devanagari spends more characters per
+  word. The assertion now measures what matters: that most of a locale's
+  titles keep the value proposition. Both new checks were negative-tested.

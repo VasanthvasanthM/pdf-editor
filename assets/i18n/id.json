@@ -1,6 +1,6 @@
 {
-  "meta.title": "Editor PDF Gratis — Tanda tangani, isi formulir, dan edit PDF di peramban",
-  "meta.description": "Tanda tangani PDF, isi formulir, tambah atau tutup teks, dan perbaiki halaman — semuanya di dalam peramban Anda. Tidak ada yang diunggah, tanpa pendaftaran, tanpa batas halaman, dan tanpa watermark.",
+  "meta.title": "Editor PDF gratis — tanda tangani dan edit di peramban",
+  "meta.description": "Tanda tangani PDF, isi formulir, tambah atau tutup teks, perbaiki halaman — semuanya di peramban. Tanpa unggahan, tanpa pendaftaran, tanpa watermark.",
   "meta.ogTitle": "Editor PDF yang tidak pernah mengunggah berkas Anda",
   "meta.keywords": "editor pdf, tanda tangan pdf, isi formulir pdf, tambah teks ke pdf, edit pdf, isi formulir hasil pindai, editor pdf tanpa unggah, editor pdf offline",
   "app.name": "Editor PDF",
@@ -936,5 +936,7 @@
   "lp.step2Pdfa": "Buka menu Lainnya dan pilih Simpan untuk arsip (PDF/A).",
   "lp.step3Pdfa": "Tekan Buat salinan arsip. Ia terunduh sebagai berkas terpisah — dokumen yang Anda kerjakan tetap dengan fontanya sendiri — dan panelnya melaporkan apa yang disertakan, apa yang diganti, dan apa pun yang tak bisa diperbaiki.",
   "edit.refuse.noMap": "Teks ini digambar dengan fonta yang tidak membawa peta karakternya, jadi tidak ada apa pun di berkas yang menyebutkan huruf mana untuk setiap bentuk. Ia tidak bisa dibaca kembali atau ditulis ulang — dan pencarian pun tidak akan menemukannya.",
-  "convert.unreadable": "{count} karakter tidak bisa dibaca: fontanya tidak membawa peta karakternya, jadi tidak ada apa pun di berkas yang menyebutkan huruf mana untuk setiap bentuk. Mereka hilang dari berkas hasil konversi, bukan salah di dalamnya."
+  "convert.unreadable": "{count} karakter tidak bisa dibaca: fontanya tidak membawa peta karakternya, jadi tidak ada apa pun di berkas yang menyebutkan huruf mana untuk setiap bentuk. Mereka hilang dari berkas hasil konversi, bukan salah di dalamnya.",
+  "lp.titleShort": "{topic} — gratis, tanpa unggahan",
+  "lp.metaDescriptionShort": "{topic} di peramban Anda. Tanpa unggahan, tanpa pendaftaran, tanpa batas halaman atau watermark."
 }

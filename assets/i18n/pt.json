@@ -1,6 +1,6 @@
 {
-  "meta.title": "Editor de PDF grátis — Assine, preencha formulários e edite PDFs no navegador",
-  "meta.description": "Assine um PDF, preencha um formulário, adicione ou cubra texto e ajuste páginas, tudo dentro do seu navegador. Nada é enviado, sem cadastro, sem limite de páginas e sem marca d'água.",
+  "meta.title": "Editor de PDF grátis — assine e edite no navegador",
+  "meta.description": "Assine um PDF, preencha um formulário, adicione ou cubra texto e ajuste páginas, tudo no navegador. Nada é enviado, sem cadastro nem marca d’água.",
   "meta.ogTitle": "Editor de PDF que nunca envia seu arquivo",
   "meta.keywords": "editor de pdf, assinar pdf, preencher formulário pdf, adicionar texto ao pdf, editar pdf, preencher formulário digitalizado, editor de pdf sem upload, editor de pdf offline",
   "app.name": "Editor de PDF",
@@ -936,5 +936,7 @@
   "lp.step2Pdfa": "Abra o menu Mais e escolha Salvar para arquivamento (PDF/A).",
   "lp.step3Pdfa": "Pressione Criar cópia de arquivamento. Ela é baixada como arquivo separado — o documento em que você trabalha mantém suas fontes — e o painel relata o que foi incorporado, o que foi substituído e o que não pôde ser corrigido.",
   "edit.refuse.noMap": "Este texto é desenhado com uma fonte que não traz um mapa dos seus caracteres, então nada no arquivo diz qual letra é cada forma. Não pode ser lido de volta nem redigitado — e uma busca também não o encontrará.",
-  "convert.unreadable": "Não foi possível ler {count} caracteres: a fonte deles não traz um mapa dos seus caracteres, então nada no arquivo diz qual letra é cada forma. Eles estão ausentes do arquivo convertido em vez de errados nele."
+  "convert.unreadable": "Não foi possível ler {count} caracteres: a fonte deles não traz um mapa dos seus caracteres, então nada no arquivo diz qual letra é cada forma. Eles estão ausentes do arquivo convertido em vez de errados nele.",
+  "lp.titleShort": "{topic} — grátis, sem enviar nada",
+  "lp.metaDescriptionShort": "{topic} no navegador. Nada é enviado, sem cadastro, sem limite de páginas nem marca d’água."
 }

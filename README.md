@@ -10,7 +10,7 @@ JavaScript shipped to the visitor's tab.
 npm install
 npm run build          # set SITE_URL before a real deploy (see docs/DEPLOY.md)
 npm run serve          # http://localhost:4173
-npm run check          # 16,886 engine and content assertions, in Node
+npm run check          # 16,942 engine and content assertions, in Node
 npm run check:browser  # 354 end-to-end assertions, in real Chrome (serve first)
 python tests/text/verify.py    # 31 more, in MuPDF and pypdf
 python tests/office/verify.py  # 44 more, in python-docx, python-pptx and openpyxl
@@ -196,7 +196,7 @@ refer to the same point.
 
 Two suites, split by what each can actually reach.
 
-**`npm run check`** — 16,886 assertions in Node. Everything that is a pure
+**`npm run check`** — 16,942 assertions in Node. Everything that is a pure
 function of its input: parsing, writing, geometry round-trips at every page
 rotation, font metrics against published AFM widths, form reading and filling,
 appearance streams, flattening, the object-graph rewrite, page-number and

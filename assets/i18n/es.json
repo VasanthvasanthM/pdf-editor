@@ -1,6 +1,6 @@
 {
-  "meta.title": "Editor de PDF gratis — Firma, rellena formularios y edita PDF en tu navegador",
-  "meta.description": "Firma un PDF, rellena un formulario, añade o tapa texto y arregla páginas, todo dentro de tu navegador. Nada se sube, sin registro, sin límite de páginas y sin marca de agua.",
+  "meta.title": "Editor de PDF gratis — firma y edita en tu navegador",
+  "meta.description": "Firma un PDF, rellena un formulario, añade o tapa texto y arregla páginas, todo en tu navegador. Nada se sube, sin registro ni marca de agua.",
   "meta.ogTitle": "Editor de PDF que nunca sube tu archivo",
   "meta.keywords": "editor pdf, firmar pdf, rellenar formulario pdf, añadir texto a pdf, editar pdf, rellenar formulario escaneado, editor pdf sin subir, editor pdf offline",
   "app.name": "Editor de PDF",
@@ -936,5 +936,7 @@
   "lp.step2Pdfa": "Abre el menú Más y elige Guardar para archivar (PDF/A).",
   "lp.step3Pdfa": "Pulsa Crear copia de archivo. Se descarga como un archivo aparte —el documento con el que trabajas conserva sus tipografías— y el panel informa de lo que se incrustó, lo que se sustituyó y lo que no pudo arreglarse.",
   "edit.refuse.noMap": "Este texto se dibuja con una tipografía que no incluye un mapa de sus caracteres, así que nada en el archivo dice qué letra es cada forma. No se puede leer ni reescribir, y una búsqueda tampoco lo encontrará.",
-  "convert.unreadable": "No se pudieron leer {count} caracteres: su tipografía no incluye un mapa de sus caracteres, así que nada en el archivo dice qué letra es cada forma. Faltan en el archivo convertido en vez de estar mal en él."
+  "convert.unreadable": "No se pudieron leer {count} caracteres: su tipografía no incluye un mapa de sus caracteres, así que nada en el archivo dice qué letra es cada forma. Faltan en el archivo convertido en vez de estar mal en él.",
+  "lp.titleShort": "{topic}: gratis, sin subir nada",
+  "lp.metaDescriptionShort": "{topic} en tu navegador. Nada se sube, sin registro, sin límite de páginas ni marca de agua."
 }

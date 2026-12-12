@@ -28,6 +28,9 @@ import {
   langLinks,
   assertNoTokensLeft,
   cssVersion,
+  withinBudget,
+  TITLE_BUDGET,
+  DESCRIPTION_BUDGET,
 } from './render-utils.js';
 
 import { pageGraph, preconnectTags } from './seo.js';
@@ -113,8 +116,25 @@ function jsonLd(page, dict, title, description, steps) {
 async function buildPage(template, page, dict, cssV) {
   const topicName = required(dict, page.topic.titleKey, page);
   const topicLower = required(dict, page.topic.lowerKey, page);
-  const title = fillPlain(dict['lp.title'], { topic: topicName });
-  const description = fillPlain(dict['lp.metaDescription'], { topic: topicName, topicLower });
+  // The heading is the page's own promise and is never trimmed; the title tag
+  // and the description are what a search result has room for, which is a
+  // different question and now answered separately.
+  const heading = fillPlain(required(dict, 'lp.title', page), { topic: topicName });
+  const title = withinBudget(
+    [
+      heading,
+      fillPlain(required(dict, 'lp.titleShort', page), { topic: topicName }),
+      topicName,
+    ],
+    TITLE_BUDGET,
+  );
+  const description = withinBudget(
+    [
+      fillPlain(required(dict, 'lp.metaDescription', page), { topic: topicName, topicLower }),
+      fillPlain(required(dict, 'lp.metaDescriptionShort', page), { topic: topicName, topicLower }),
+    ],
+    DESCRIPTION_BUDGET,
+  );
   const up = upPrefix(page.urlPath);
 
   const alternates = alternatesFor(page.topic);
@@ -160,10 +180,10 @@ async function buildPage(template, page, dict, cssV) {
     '{{AD_MID}}': adSlot('mid'),
     '{{AD_END}}': adSlot('end'),
     '{{HOME_HREF}}': '../',
-    '{{JSON_LD}}': jsonLd(page, dict, title, description, [stepOne, stepTwo, stepThree]),
+    '{{JSON_LD}}': jsonLd(page, dict, heading, description, [stepOne, stepTwo, stepThree]),
     '{{PAGE_TITLE}}': escapeHtml(title),
     '{{PAGE_DESCRIPTION}}': escapeHtml(description),
-    '{{PAGE_H1}}': escapeHtml(title),
+    '{{PAGE_H1}}': escapeHtml(heading),
     '{{PAGE_INTRO}}': fill(dict['lp.intro'], { topic: topicName, topicLower }),
     '{{TOPIC_NAME}}': escapeHtml(topicName),
     '{{HOW_HEADING}}': fill(dict['lp.howHeading'], { topic: topicName, topicLower }),

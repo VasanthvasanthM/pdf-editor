@@ -1,6 +1,6 @@
 {
-  "meta.title": "Free PDF Editor — Sign, Fill Forms & Edit PDFs in Your Browser",
-  "meta.description": "Sign a PDF, fill in a form, add or white out text, and fix pages — all inside your browser. Nothing is uploaded, there is no sign-in, no page limit and no watermark.",
+  "meta.title": "Free PDF Editor — Sign, Fill and Edit in Your Browser",
+  "meta.description": "Sign a PDF, fill in a form, add or white out text and fix pages — all in your browser. Nothing uploaded, no sign-in, no page limit, no watermark.",
   "meta.ogTitle": "PDF Editor that never uploads your file",
   "meta.keywords": "pdf editor, sign pdf, fill pdf form, add text to pdf, edit pdf, fill scanned form, pdf editor no upload, offline pdf editor",
   "app.name": "PDF Editor",
@@ -936,5 +936,7 @@
   "lp.step2Pdfa": "Open the More menu and choose Save for archiving (PDF/A).",
   "lp.step3Pdfa": "Press Make an archive copy. It downloads as a separate file — the document you are working on keeps its own fonts — and the panel reports what was embedded, what was substituted and anything it could not fix.",
   "edit.refuse.noMap": "This text is drawn with a font that carries no map of its characters, so nothing in the file says which letter each shape is. It cannot be read back or retyped — and a search will not find it either.",
-  "convert.unreadable": "{count} characters could not be read: their font carries no map of its characters, so nothing in the file says which letter each shape is. They are missing from the converted file rather than wrong in it."
+  "convert.unreadable": "{count} characters could not be read: their font carries no map of its characters, so nothing in the file says which letter each shape is. They are missing from the converted file rather than wrong in it.",
+  "lp.titleShort": "{topic} — free, nothing uploaded",
+  "lp.metaDescriptionShort": "{topic} in your browser. Nothing uploaded, no sign-in, no page limit, no watermark."
 }

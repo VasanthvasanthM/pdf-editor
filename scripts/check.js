@@ -2139,6 +2139,69 @@ async function imagesInFile(bytes) {
 }
 
 // ---------------------------------------------------------------------------
+// Titles and descriptions that fit the box they are shown in
+// ---------------------------------------------------------------------------
+
+{
+  const { withinBudget, TITLE_BUDGET, DESCRIPTION_BUDGET } = await import('./render-utils.js');
+
+  is(withinBudget(['short', 'shorter'], 10), 'short', 'the first candidate that fits is the one used');
+  is(
+    withinBudget(['a line that is far too long to fit', 'a short line'], 20),
+    'a short line',
+    'a long first candidate drops to the next',
+  );
+  // Over budget and used anyway: a topic name cannot be shortened here, and
+  // cutting it would lose the words somebody searched for.
+  is(
+    withinBudget(['much too long for this', 'also too long for this'], 5),
+    'also too long for this',
+    'when nothing fits, the shortest form is used rather than a truncation',
+  );
+  is(withinBudget([], 60), '', 'no candidates is an empty string, not a crash');
+  is(withinBudget(['', '   ', 'real'], 60), 'real', 'blank candidates are skipped');
+  is(TITLE_BUDGET, 60, 'the title budget is the width of a result line');
+  is(DESCRIPTION_BUDGET, 160, 'and the description budget is its two lines');
+
+  // Every locale's hand-written home copy has to fit, because nothing
+  // budgets it: the landing pages pick a shorter form when they must, the
+  // home page has only the one line and it is the most valuable on the site.
+  for (const locale of LOCALES) {
+    const dict = JSON.parse(await readFile(path.join(ROOT, 'assets', 'i18n', `${locale.code}.json`), 'utf8'));
+    ok(
+      dict['meta.title'].length <= TITLE_BUDGET,
+      `${locale.code}: the home title fits a result line (${dict['meta.title'].length})`,
+    );
+    ok(
+      dict['meta.description'].length <= DESCRIPTION_BUDGET,
+      `${locale.code}: the home description fits (${dict['meta.description'].length})`,
+    );
+
+    // And the short landing form has to leave room for a real topic name.
+    //
+    // Not measured as a suffix length: the budget is in characters and a
+    // Devanagari or Arabic suffix spends more of them per word, so a limit
+    // that suits English would fail a language whose titles do in fact fit.
+    // What matters is the outcome — how many of this locale's pages keep the
+    // value proposition rather than falling through to the bare topic. Some
+    // fall-through is right and unavoidable: the troubleshooting topics are
+    // whole questions, and "why can't I edit text in my PDF?" is 54
+    // characters before anything is added to it.
+    let kept = 0;
+    for (const topic of TOPICS) {
+      const name = dict[topic.titleKey];
+      const full = dict['lp.title'].replace('{topic}', name);
+      const short = dict['lp.titleShort'].replace('{topic}', name);
+      if (full.length <= TITLE_BUDGET || short.length <= TITLE_BUDGET) kept += 1;
+    }
+    ok(
+      kept >= Math.ceil(TOPICS.length / 2),
+      `${locale.code}: most titles keep the value proposition (${kept} of ${TOPICS.length})`,
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Composite fonts: the half of the world the text engine could not read
 //
 // A Type 0 font's code is neither a byte nor a character: it is usually a

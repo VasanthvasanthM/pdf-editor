@@ -1,6 +1,6 @@
 {
-  "meta.title": "Éditeur PDF gratuit — Signez, remplissez des formulaires et modifiez vos PDF dans le navigateur",
-  "meta.description": "Signez un PDF, remplissez un formulaire, ajoutez ou masquez du texte et corrigez des pages, le tout dans votre navigateur. Rien n'est envoyé, sans inscription, sans limite de pages et sans filigrane.",
+  "meta.title": "Éditeur PDF gratuit — signez et modifiez dans le navigateur",
+  "meta.description": "Signez un PDF, remplissez un formulaire, ajoutez ou masquez du texte, corrigez des pages — dans votre navigateur. Rien n’est envoyé, sans inscription.",
   "meta.ogTitle": "Un éditeur PDF qui n'envoie jamais votre fichier",
   "meta.keywords": "éditeur pdf, signer pdf, remplir formulaire pdf, ajouter du texte à un pdf, modifier pdf, remplir formulaire scanné, éditeur pdf sans envoi, éditeur pdf hors ligne",
   "app.name": "Éditeur PDF",
@@ -936,5 +936,7 @@
   "lp.step2Pdfa": "Ouvrez le menu Plus et choisissez Enregistrer pour l’archivage (PDF/A).",
   "lp.step3Pdfa": "Appuyez sur Créer une copie d’archivage. Elle se télécharge comme fichier séparé — le document sur lequel vous travaillez garde ses polices — et le panneau indique ce qui a été intégré, ce qui a été substitué et ce qui n’a pas pu être corrigé.",
   "edit.refuse.noMap": "Ce texte est dessiné avec une police qui ne contient aucune table de ses caractères : rien dans le fichier ne dit quelle lettre est chaque forme. Il ne peut être ni relu ni retapé — et une recherche ne le trouvera pas non plus.",
-  "convert.unreadable": "{count} caractères n’ont pas pu être lus : leur police ne contient aucune table de ses caractères, donc rien dans le fichier ne dit quelle lettre est chaque forme. Ils manquent dans le fichier converti plutôt que d’y être faux."
+  "convert.unreadable": "{count} caractères n’ont pas pu être lus : leur police ne contient aucune table de ses caractères, donc rien dans le fichier ne dit quelle lettre est chaque forme. Ils manquent dans le fichier converti plutôt que d’y être faux.",
+  "lp.titleShort": "{topic} — gratuit, sans rien envoyer",
+  "lp.metaDescriptionShort": "{topic} dans votre navigateur. Rien n’est envoyé, sans inscription, sans limite ni filigrane."
 }
